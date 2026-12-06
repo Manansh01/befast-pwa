@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Vitest V8 coverage thresholds (`95/87/95/95` in `vitest.config.ts`, `67` tests across `19` files covering `95.03%` statements, `87.28%` branches, `95.17%` functions) and accessible `ErrorBoundary` keeping `tel:108` unobstructed (`QUAL-002`, `QUAL-004`).
+
+### Changed
+
+- Stricter TypeScript (`noImplicitOverride`, `exactOptionalPropertyTypes`, isolated `@types/node` test config), ESLint flat config + Prettier (`npm run verify` & CI), component/hook split (`App.tsx`, `StrokePassportCard`, `BefastWizard`, `HospitalFinder`), centralized `src/constants/app.ts` & `src/utils/storage.ts`, `React.memo` on `HospitalCard`/`EmergencyHeader`, and lazy-loaded `StrokePassportCard` (`92.71 kB` gzipped entry JS, `11` Workbox precache entries) (`QUAL-001`–`QUAL-003`).
+
 ## [0.6.0] - 2026-12-06
 
 ### Added

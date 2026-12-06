@@ -5,7 +5,7 @@
 [![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF)](.github/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0F172A.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/Version-0.6.0-0F172A.svg)](CHANGELOG.md)
-[![Vitest](https://img.shields.io/badge/Vitest-49%20tests%20%2F%2011%20files-16A34A)](docs/testing.md)
+[![Vitest](https://img.shields.io/badge/Vitest-67%20tests%20%2F%2019%20files-16A34A)](docs/testing.md)
 [![Playwright](https://img.shields.io/badge/Playwright-18%20cases%20%289x2%29-16A34A)](docs/testing.md)
 
 > **Triage-Awareness Aid Only:** This app is not a medical diagnosis or medical device. See [MEDICAL_DISCLAIMER.md](MEDICAL_DISCLAIMER.md).
@@ -113,11 +113,13 @@ npm run verify
 
 Runs sequentially:
 
-1. `npm run typecheck` (`tsc --noEmit`)
-2. `npm test` (`vitest run` — **49 tests across 11 files**)
-3. `npm run build` (`scripts/validate-hospitals.mjs` + Vite + Workbox SW)
-4. `npm run test:e2e` (Playwright Chromium across `360×800` and `360×640` — **18 cases = 9 specs × 2 viewports**)
-5. `npm run check:docs` (`scripts/check-docs.mjs` — verifies links, layer counts, Lighthouse parity, and placeholders)
+1. `npm run typecheck` (`tsc --noEmit && tsc -p tsconfig.test.json --noEmit`)
+2. `npm run lint` (`eslint .` — flat config with `typescript-eslint`, `react-hooks`, `jsx-a11y`, and XSS/eval bans)
+3. `npm run format:check` (`prettier --check .`)
+4. `npm run test:coverage` (`vitest run --coverage` — **67 tests across 19 files**, enforcing `95/87/95/95` thresholds)
+5. `npm run build` (`scripts/validate-hospitals.mjs` + Vite + Workbox SW)
+6. `npm run test:e2e` (Playwright Chromium across `360×800` and `360×640` — **18 cases = 9 specs × 2 viewports**)
+7. `npm run check:docs` (`scripts/check-docs.mjs` — verifies links, layer counts, Lighthouse parity, and placeholders)
 
 Additional check: `npm run audit:prod` (`npm audit --omit=dev --audit-level=high` — `0` vulnerabilities).
 
@@ -161,10 +163,20 @@ Additional check: `npm run audit:prod` (`npm audit --omit=dev --audit-level=high
 
 | Layer                                                | Coverage                                                                                                                                                                                                                      | Result         |
 | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| TypeScript (`tsc --noEmit`)                          | Strict type checking + `TranslationSchema` `satisfies` check                                                                                                                                                                  | **PASS**       |
+| TypeScript (`tsc --noEmit`)                          | Strict type checking (`noImplicitOverride`, `exactOptionalPropertyTypes`, isolated `@types/node` test scope)                                                                                                                  | **PASS**       |
+| ESLint + Prettier (`lint`, `format:check`)           | `typescript-eslint`, `react-hooks`, `jsx-a11y`, zero `any`/suppression/console rules                                                                                                                                          | **PASS**       |
 | Dataset validator (`scripts/validate-hospitals.mjs`) | 10 Pune hospitals, bounds, `+91` phones, `BUG-012` duplicate-phone warning                                                                                                                                                    | **PASS**       |
-| **Vitest (`11` files)**                              | 1,024-combo triage engine, Haversine ranker, passport `v2`, security scans, design tokens, haptics, LKW timer, clipboard, install banner, TTS, `vitest-axe`                                                                   | **49/49 PASS** |
+| **Vitest (`19` files)**                              | 1,024-combo engine, Haversine ranker, passport `v2`, security, tokens, haptics, clipboard, LKW timer, hooks, `ErrorBoundary`, `HospitalFinder`, `EmergencyHeader`, `App` states, TTS, `vitest-axe`                            | **67/67 PASS** |
 | **Playwright Chromium (`360×800` & `360×640`)**      | `9` e2e specs × `2` viewports (5-step flow, Monitor, sticky `tel:108`, `en`/`hi`/`mr` matrix, WCAG invariants, Passport staleness, SW offline reload, 4s GPS fallback, Hadapsar/Magarpatta ranking, 0 console/network errors) | **18/18 PASS** |
+
+---
+
+## Code quality
+
+- **Strict TypeScript (`tsconfig.json`, `tsconfig.test.json`):** `strict`, `noUncheckedIndexedAccess`, `noImplicitAny`, `noImplicitOverride`, `exactOptionalPropertyTypes`, `noUnusedLocals`, `noUnusedParameters`, `noFallthroughCasesInSwitch`. Zero `@ts-ignore`/`@ts-expect-error`, zero `any`, zero non-null assertions in `src/`.
+- **Linting & Formatting:** `eslint.config.mjs` (`typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-jsx-a11y`, plus `no-eval` / `no-restricted-syntax` banning `dangerouslySetInnerHTML` and `new Function`), `.prettierrc`, `.editorconfig`.
+- **Coverage (`npm run test:coverage`):** **95.03% Statements**, **87.28% Branches**, **95.17% Functions**, **95.03% Lines** across `src/`, enforced by `vitest.config.ts` thresholds (`95/87/95/95`).
+- **Commands:** `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run test:coverage`.
 
 ---
 
@@ -172,15 +184,16 @@ Additional check: `npm run audit:prod` (`npm audit --omit=dev --audit-level=high
 
 Measured on `npm run build` (`vite build`) and headless Lighthouse against `http://localhost:4173` ([report](docs/reports/lighthouse.report.html)):
 
-| Metric / Asset                         | Measured Value                                                             |
-| -------------------------------------- | -------------------------------------------------------------------------- |
-| JS Bundle (`dist/assets/index-*.js`)   | `342.82 kB` (**`99.95 kB` gzipped**)                                       |
-| CSS Bundle (`dist/assets/index-*.css`) | `22.97 kB` (**`5.66 kB` gzipped**)                                         |
-| Precache (`dist/sw.js`)                | `10` entries (`406.13 KiB`), including `inter-var-latin.woff2` (`47.1 KB`) |
-| Lighthouse Performance                 | **99** (`FCP 0.9 s`, `LCP 2.0 s`, `TBT 0 ms`, `CLS 0.015`)                 |
-| Lighthouse Accessibility               | **100**                                                                    |
-| Lighthouse Best Practices              | **100**                                                                    |
-| Lighthouse SEO                         | **82** (missing `<meta name="description">` and `robots.txt`)              |
+| Metric / Asset                                        | Measured Value                                                                          |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Entry JS (`dist/assets/index-*.js`)                   | `316.03 kB` (**`92.71 kB` gzipped**)                                                    |
+| Lazy Passport (`dist/assets/StrokePassportCard-*.js`) | `34.05 kB` (**`10.69 kB` gzipped**, precached offline)                                  |
+| CSS Bundle (`dist/assets/index-*.css`)                | `22.88 kB` (**`5.62 kB` gzipped**)                                                      |
+| Precache (`dist/sw.js`)                               | `11` entries (`413.13 KiB`), including `inter-var-latin.woff2` (`47.1 KB`) & lazy chunk |
+| Lighthouse Performance                                | **99** (`FCP 0.9 s`, `LCP 2.0 s`, `TBT 0 ms`, `CLS 0.015`)                              |
+| Lighthouse Accessibility                              | **100**                                                                                 |
+| Lighthouse Best Practices                             | **100**                                                                                 |
+| Lighthouse SEO                                        | **82** (missing `<meta name="description">` and `robots.txt`)                           |
 
 ---
 

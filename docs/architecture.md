@@ -4,13 +4,18 @@
 
 **BE-FAST Stroke Check** is an offline-first, zero-backend React 19 + TypeScript PWA bundled with Vite and `vite-plugin-pwa` (Workbox `generateSW`). All triage evaluation, hospital distance sorting, QR generation, and multilingual copy run deterministically on-device.
 
-## Component Map
+## Component & Hook Map
 
-- `src/App.tsx`: Root shell (`min-h-dvh`, `overflow-x-clip`), `language` persistence (`befast_language`), `theme` persistence (`befast_theme`), `haptics` persistence (`befast_haptics`), `beforeinstallprompt` install banner + offline-ready toast, `triageEpisodeId` counter, mounted-once `aria-live="polite"` region, `<html lang>` and `document.title` sync, optional `navigator.wakeLock`, and Escalation/Monitor views.
-- `src/components/EmergencyHeader.tsx`: Sticky `<= 72px` header (`z-30`, `env(safe-area-inset-top)`) with `<a href="tel:108">` (`animate-pulse-once`) and segmented 3-way language toggle (`EN` | `हि` | `म`).
-- `src/components/BefastWizard.tsx`: 5-step sequential wizard (`balance` → `eyes` → `face` → `arm` → `speech`) with segmented `B-E-F-A-S` progress bar, inline SVG domain illustrations, `tabIndex={-1}` heading focus on step transitions, tap-only TTS (`speakPrompt`), optional tap haptics, and `Back` navigation.
-- `src/components/HospitalFinder.tsx`: Consumes `useStrokeLocation()` (4s GPS timeout + `errorReason` + Pune area fallback) and `rankHospitals()` over static `hospitals.json`, showing polite `"Locating you..."` status, non-shifting skeleton distance badges, call-button pressed state, localized hospital/area display names, and universal Maps/`tel:` links.
-- `src/components/StrokePassportCard.tsx`: Manages per-episode `lastKnownWell` with a live minute elapsed timer chip (component state only), semi-persistent `befast.passport.v2` fields with reload confirmation banner, storage-unavailable fallback notice, `QRCodeSVG` with white quiet zone, `Copy summary` clipboard fallback, and sanitized `wa.me`/`sms:` share links.
+- `src/App.tsx`: Root shell (`min-h-dvh`, `overflow-x-clip`), `language`/`theme`/`haptics` state, `triageEpisodeId` counter, mounted-once `aria-live="polite"` region, `<html lang>`/`document.title`/`data-theme` sync, `ErrorBoundary`, and lazy-loaded `StrokePassportCard` (`Suspense`).
+- `src/components/ErrorBoundary.tsx`: Localized crash fallback keeping `<a href="tel:108">` unobstructed and resetting episode state.
+- `src/components/EmergencyHeader.tsx`: Memoized sticky `<= 72px` header (`z-30`, `env(safe-area-inset-top)`) with `<a href="tel:108">` (`animate-pulse-once`) and segmented 3-way language toggle (`EN` | `हि` | `म`).
+- `src/components/BefastWizard.tsx` + `src/components/wizard/` (`BefastProgressBar.tsx`, `WizardDomainArtwork.tsx`): 5-step sequential wizard (`balance` → `eyes` → `face` → `arm` → `speech`), inline SVG artwork, `tabIndex={-1}` heading focus on transitions, tap-only TTS, optional tap haptics, and `Back` navigation.
+- `src/components/EscalationHero.tsx` & `src/components/MonitorView.tsx`: Dedicated Escalation red hero card (with `Call 108 now` + sign chips) and calm Monitor screen.
+- `src/components/HospitalFinder.tsx` + `src/components/hospital/HospitalCard.tsx`: Consumes `useStrokeLocation()` and `rankHospitals()` over static `hospitals.json`, rendering memoized `HospitalCard` items with polite `"Locating you..."` status, non-shifting skeleton distance badges, call-button pressed state, and universal Maps/`tel:` links.
+- `src/components/StrokePassportCard.tsx` + `src/components/passport/` (`LastKnownWellSection.tsx`, `PassportIntakeForm.tsx`, `PassportShareSection.tsx`): Lazy-loaded below-the-fold Passport managing per-episode `lastKnownWell` + live minute timer, reload-gated `befast.passport.v2` fields, `QRCodeSVG` with white quiet zone, `Copy summary` clipboard fallback, and sanitized `wa.me`/`sms:` share links.
+- `src/components/AppStatusBanners.tsx`: Dismissible `beforeinstallprompt` install banner, one-time offline-ready toast, and Theme/Haptics toggles.
+- `src/hooks/` (`useStrokeLocation.ts`, `usePwaLifecycle.ts`, `useWakeLock.ts`): Modular hooks for `4s`-timeout geolocation, PWA install/offline lifecycle, and optional screen wake lock.
+- `src/constants/app.ts` & `src/utils/` (`storage.ts`, `clipboard.ts`, `lkwTimer.ts`, `passport.ts`, `tts.ts`, `haptics.ts`): Centralized constants, safe `localStorage` wrapper, and pure formatters/sanitizers.
 
 ## Data Flow & Decision Engines
 
@@ -20,12 +25,12 @@
 
 ## Offline Strategy
 
-- `vite-plugin-pwa` (`registerType: 'autoUpdate'`) precaches all `dist/` JS, CSS, HTML, SVG, `woff2` font (`public/fonts/inter-var-latin.woff2`), and `manifest.webmanifest` assets (`10` entries, `406.13 KiB`) and registers a `NavigationRoute` bound to `index.html`.
+- `vite-plugin-pwa` (`registerType: 'autoUpdate'`) precaches all `dist/` JS (entry + lazy `StrokePassportCard` chunk), CSS, HTML, SVG, `woff2` font (`public/fonts/inter-var-latin.woff2`), and `manifest.webmanifest` assets (`11` entries, `413.13 KiB`) and registers a `NavigationRoute` bound to `index.html`.
 - No runtime API calls (`connect-src 'self'`). Geolocation and `speechSynthesis` degrade silently when offline or unsupported.
 
 ## Internationalization (`i18n`)
 
-- Single typed JSON dictionary (`src/data/i18n.json` validated by `src/data/i18n.ts` via `satisfies Record<Language, TranslationSchema>`) covering `en`, `hi`, and `mr`.
+- Single typed JSON dictionary (`src/data/i18n.json` validated by `src/data/i18n.ts` via `satisfies` check) covering `en`, `hi`, and `mr`.
 - Hospital and area transliterations live in `src/data/hospitals.json` (`name_hi`, `name_mr`, `areas[].hi/mr`) with English fallback in `src/data/hospitals.ts`.
 
 ## State & Storage Model

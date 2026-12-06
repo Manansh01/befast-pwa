@@ -6,12 +6,13 @@ import {
   useState,
   type MutableRefObject,
 } from 'react';
+import { TIMINGS_MS } from '../constants/app';
 import type { LocationInput } from '../engine/hospitalRanker';
 
-export type StrokeLocationStatus = 'locating' | 'gps_ready' | 'fallback_area';
-export type GeolocationErrorReason = 'denied' | 'unavailable' | null;
+type StrokeLocationStatus = 'locating' | 'gps_ready' | 'fallback_area';
+type GeolocationErrorReason = 'denied' | 'unavailable' | null;
 
-export interface UseStrokeLocationResult {
+interface UseStrokeLocationResult {
   locationInput: LocationInput;
   status: StrokeLocationStatus;
   errorReason: GeolocationErrorReason;
@@ -22,11 +23,9 @@ export interface UseStrokeLocationResult {
 
 const GEOLOCATION_OPTIONS: PositionOptions = {
   enableHighAccuracy: true,
-  timeout: 4000,
-  maximumAge: 60000,
+  timeout: TIMINGS_MS.gpsHardTimeout,
+  maximumAge: TIMINGS_MS.gpsMaxAge,
 };
-
-const HARD_TIMEOUT_MS = 4000;
 
 interface GeolocationHandlers {
   onSuccess: (coords: { lat: number; lng: number }) => void;
@@ -63,7 +62,7 @@ function startGeolocationProbe(
     }
     requestIdRef.current += 1;
     handlers.onFallback('unavailable');
-  }, HARD_TIMEOUT_MS);
+  }, TIMINGS_MS.gpsHardTimeout);
 
   try {
     navigator.geolocation.getCurrentPosition(
@@ -97,6 +96,10 @@ function startGeolocationProbe(
   }
 }
 
+/**
+ * Resolves user geolocation within a hard 4s cap, silently falling back to
+ * manual Pune area selection so emergency hospital browsing is never blocked.
+ */
 export function useStrokeLocation(): UseStrokeLocationResult {
   const [status, setStatus] = useState<StrokeLocationStatus>('locating');
   const [errorReason, setErrorReason] = useState<GeolocationErrorReason>(null);

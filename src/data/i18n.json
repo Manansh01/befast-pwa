@@ -49,6 +49,11 @@
       "dismissCta": "Dismiss",
       "offlineReadyToast": "Ready to use offline"
     },
+    "errorBoundary": {
+      "title": "Display Error — Call 108 if Urgent",
+      "body": "Part of the screen could not be shown. If anyone has sudden stroke signs, call 108 ambulance immediately.",
+      "retryCta": "Reset Screen"
+    },
     "handoff": {
       "escalateTitle": "Emergency Stroke Escalation",
       "escalateSubtitle": "Possible stroke sign detected. Call 108 ambulance immediately.",
@@ -208,6 +213,11 @@
       "dismissCta": "हटाएं",
       "offlineReadyToast": "ऑफ़लाइन उपयोग के लिए तैयार"
     },
+    "errorBoundary": {
+      "title": "स्क्रीन त्रुटि — आपातकाल में 108 कॉल करें",
+      "body": "स्क्रीन का एक हिस्सा नहीं दिख सका। अगर स्ट्रोक के कोई लक्षण दिखें, तो तुरंत 108 पर कॉल करें।",
+      "retryCta": "स्क्रीन रीसेट करें"
+    },
     "handoff": {
       "escalateTitle": "आपातकालीन स्ट्रोक चेतावनी",
       "escalateSubtitle": "स्ट्रोक का संभावित लक्षण मिला है। तुरंत 108 एम्बुलेंस को कॉल करें।",
@@ -366,6 +376,11 @@
       "installCta": "ॲप इन्स्टॉल करा",
       "dismissCta": "बंद करा",
       "offlineReadyToast": "ऑफलाइन वापरासाठी तयार"
+    },
+    "errorBoundary": {
+      "title": "स्क्रीन त्रुटी — आणीबाणीत 108 कॉल करा",
+      "body": "स्क्रीनचा काही भाग दाखवता आला नाही. कोणतीही लक्षणे दिसल्यास लगेच 108 वर कॉल करा.",
+      "retryCta": "स्क्रीन रीसेट करा"
     },
     "handoff": {
       "escalateTitle": "आणीबाणी स्ट्रोक इशारा",

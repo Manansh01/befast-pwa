@@ -1,17 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
+import { TIMINGS_MS } from '../constants/app';
 import { I18N } from '../data/i18n';
 import {
   BEFAST_DOMAINS,
   evaluateBefast,
   type TriageOutcome,
 } from '../engine/triageEngine';
-import type {
-  BefastAnswer,
-  BefastDomain,
-  BefastResponses,
-  Language,
-} from '../types/stroke';
+import type { BefastAnswer, BefastResponses, Language } from '../types/stroke';
 import { vibrateTap } from '../utils/haptics';
 import {
   speakPrompt,
@@ -20,8 +16,10 @@ import {
   type TtsActualLanguage,
   type TtsVoiceResolution,
 } from '../utils/tts';
+import { BefastProgressBar } from './wizard/BefastProgressBar';
+import { AnswerIcon, DomainIllustration } from './wizard/WizardDomainArtwork';
 
-export interface BefastWizardProps {
+interface BefastWizardProps {
   language: Language;
   responses: BefastResponses;
   currentStepIndex: number;
@@ -31,94 +29,10 @@ export interface BefastWizardProps {
   onOutcome: (outcome: TriageOutcome) => void;
 }
 
-function DomainIllustration({ domain }: { domain: BefastDomain }) {
-  const common = {
-    className: 'h-9 w-9 text-[var(--color-emergency)] shrink-0',
-    viewBox: '0 0 36 36',
-    fill: 'none',
-    stroke: 'currentColor',
-    strokeWidth: 2.2,
-    strokeLinecap: 'round' as const,
-    strokeLinejoin: 'round' as const,
-    'aria-hidden': true as const,
-  };
-
-  switch (domain) {
-    case 'balance':
-      return (
-        <svg {...common}>
-          <path d="M18 6v22M10 28h16M7 13l11-4 11 4" />
-          <path d="M7 13l-3 7h6l-3-7zM29 13l-3 7h6l-3-7z" />
-        </svg>
-      );
-    case 'eyes':
-      return (
-        <svg {...common}>
-          <path d="M4 18s5.5-8 14-8 14 8 14 8-5.5 8-14 8-14-8-14-8z" />
-          <circle cx="18" cy="18" r="4" />
-        </svg>
-      );
-    case 'face':
-      return (
-        <svg {...common}>
-          <circle cx="18" cy="18" r="13" />
-          <circle cx="13" cy="15" r="1.3" fill="currentColor" />
-          <circle cx="23" cy="15" r="1.3" fill="currentColor" />
-          <path d="M12 22c2 2.5 5 2.5 7 1.5 1.5-.8 3-2 4-1" />
-        </svg>
-      );
-    case 'arm':
-      return (
-        <svg {...common}>
-          <path d="M12 29V15l-4-4M12 15l4-5v9M24 29V13l4-3M24 17l-4-4" />
-          <path d="M8 29h20" />
-        </svg>
-      );
-    case 'speech':
-      return (
-        <svg {...common}>
-          <path d="M6 10a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v11a4 4 0 0 1-4 4H15l-6 5v-5H10a4 4 0 0 1-4-4V10z" />
-          <path d="M12 14h12M12 19h8" />
-        </svg>
-      );
-  }
-}
-
-function AnswerIcon({ kind }: { kind: 'yes' | 'unsure' | 'no' }) {
-  const base = {
-    className: 'h-6 w-6 shrink-0',
-    viewBox: '0 0 24 24',
-    fill: 'none',
-    stroke: 'currentColor',
-    strokeWidth: 2.5,
-    strokeLinecap: 'round' as const,
-    strokeLinejoin: 'round' as const,
-    'aria-hidden': true as const,
-  };
-  if (kind === 'yes') {
-    return (
-      <svg {...base}>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 8v5M12 16h.01" />
-      </svg>
-    );
-  }
-  if (kind === 'unsure') {
-    return (
-      <svg {...base}>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M9.5 9.5a2.5 2.5 0 0 1 5 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01" />
-      </svg>
-    );
-  }
-  return (
-    <svg {...base}>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M8.5 12.5l2.5 2.5 4.5-5" />
-    </svg>
-  );
-}
-
+/**
+ * Interactive 5-step BE-FAST questionnaire with tap-only TTS narration,
+ * heading focus management on transitions, and conservative completion routing.
+ */
 export function BefastWizard({
   language,
   responses,
@@ -183,7 +97,7 @@ export function BefastWizard({
     cancelPendingSpeakRef.current = null;
     stopSpeech();
 
-    const pending = waitForTtsResolution(language, 1000);
+    const pending = waitForTtsResolution(language, TIMINGS_MS.ttsVoicesWaitCap);
     void pending.promise.then((resolution) => {
       if (!isDisposed) {
         setTtsResolution(resolution);
@@ -246,11 +160,9 @@ export function BefastWizard({
     onUpdateResponses(nextResponses);
 
     if (safeStepIndex >= BEFAST_DOMAINS.length - 1) {
-      const finalOutcome = evaluateBefast(nextResponses);
-      onOutcome(finalOutcome);
+      onOutcome(evaluateBefast(nextResponses));
       return;
     }
-
     onStepChange(safeStepIndex + 1);
   };
 
@@ -284,39 +196,7 @@ export function BefastWizard({
         {copy.appTitle}
       </p>
 
-      {/* Segmented B-E-F-A-S progress bar */}
-      <div aria-hidden="true" className="grid grid-cols-5 gap-2 w-full">
-        {BEFAST_DOMAINS.map((domain, idx) => {
-          const letter = copy.befast[domain].letter;
-          const isCurrent = idx === safeStepIndex;
-          const isDone = idx < safeStepIndex;
-          return (
-            <div
-              key={domain}
-              className={`h-9 rounded-xl border flex items-center justify-center gap-1 text-[20px] font-bold leading-none ${
-                isCurrent
-                  ? 'border-[var(--color-emergency)] bg-[var(--color-emergency)] text-[#FFFFFF] shadow-sm'
-                  : isDone
-                    ? 'border-[var(--color-calm)] bg-[var(--color-calm-soft)] text-[var(--color-calm-text)]'
-                    : 'border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-text-muted)]'
-              }`}
-            >
-              <span>{letter}</span>
-              {isDone && (
-                <svg
-                  className="h-4 w-4 shrink-0"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2.5}
-                >
-                  <path d="M4 10.5l4 4 8-8" />
-                </svg>
-              )}
-            </div>
-          );
-        })}
-      </div>
+      <BefastProgressBar language={language} currentStepIndex={safeStepIndex} />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="text-[20px] font-bold text-[var(--color-text)] min-w-0">
@@ -423,10 +303,6 @@ export function BefastWizard({
           </button>
         </div>
       )}
-
-      <p className="text-[20px] font-semibold leading-snug text-[var(--color-emergency-text)] m-0 pt-1">
-        {copy.emergencyBanner}
-      </p>
     </section>
   );
 }

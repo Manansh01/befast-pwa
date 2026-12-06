@@ -1,3 +1,8 @@
+import {
+  AMBULANCE_TEL_URI,
+  PASSPORT_LIMITS,
+  STORAGE_KEYS,
+} from '../constants/app';
 import type { RankedHospital } from '../engine/hospitalRanker';
 import type {
   BefastDomain,
@@ -7,16 +12,17 @@ import type {
   StoredPassportV2,
 } from '../types/stroke';
 
-export const PASSPORT_STORAGE_KEY_V2 = 'befast.passport.v2';
-export const LEGACY_PASSPORT_STORAGE_KEY_V1 = 'befast_stroke_passport_v1';
+export const PASSPORT_STORAGE_KEY_V2 = STORAGE_KEYS.passportV2;
+export const LEGACY_PASSPORT_STORAGE_KEY_V1 = STORAGE_KEYS.passportLegacyV1;
 
+/** Blank initial values for reload-gated semi-persistent intake fields. */
 export const DEFAULT_SEMI_PERSISTENT_FIELDS: SemiPersistentPassportFields = {
   onBloodThinners: 'unknown',
   patientAge: '',
   emergencyContactPhone: '',
 };
 
-export interface PassportPayloadInput {
+interface PassportPayloadInput {
   positiveSigns: readonly BefastDomain[];
   unsureSigns: readonly BefastDomain[];
   lastKnownWell: string;
@@ -28,7 +34,7 @@ export interface PassportPayloadInput {
   nearestHospital?: RankedHospital | undefined;
 }
 
-export interface LoadedPassportState {
+interface LoadedPassportState {
   fields: SemiPersistentPassportFields;
   savedAtIso: string | null;
   hasSavedValues: boolean;
@@ -39,10 +45,6 @@ const LOCALE_MAP: Record<Language, string> = {
   hi: 'hi-IN',
   mr: 'mr-IN',
 };
-
-const MAX_AGE = 120;
-const MIN_PHONE_DIGITS = 7;
-const MAX_PHONE_DIGITS = 15;
 
 /**
  * Strips ASCII control characters (including CR/LF/TAB) and caps length
@@ -73,8 +75,8 @@ export function sanitizePhoneNumber(raw: unknown): string {
   const hasPlus = trimmed.startsWith('+');
   const digitsOnly = trimmed.replace(/[^\d]/g, '');
   if (
-    digitsOnly.length < MIN_PHONE_DIGITS ||
-    digitsOnly.length > MAX_PHONE_DIGITS
+    digitsOnly.length < PASSPORT_LIMITS.minPhoneDigits ||
+    digitsOnly.length > PASSPORT_LIMITS.maxPhoneDigits
   ) {
     return '';
   }
@@ -93,7 +95,11 @@ export function sanitizeAge(raw: unknown): string {
     return '';
   }
   const numeric = Number.parseInt(trimmed, 10);
-  if (Number.isNaN(numeric) || numeric < 0 || numeric > MAX_AGE) {
+  if (
+    Number.isNaN(numeric) ||
+    numeric < PASSPORT_LIMITS.minAgeYears ||
+    numeric > PASSPORT_LIMITS.maxAgeYears
+  ) {
     return '';
   }
   return String(numeric);
@@ -136,20 +142,24 @@ function sanitizeSemiPersistentFields(
   };
 }
 
+/** Builds a safe tel: URI, falling back to canonical 108 on invalid numbers. */
 export function buildSafeTelUri(phone: string): string {
   const safe = sanitizePhoneNumber(phone);
-  return safe ? `tel:${safe}` : 'tel:108';
+  return safe ? `tel:${safe}` : AMBULANCE_TEL_URI;
 }
 
+/** Builds an encoded WhatsApp universal share link for ER intake summaries. */
 export function buildSafeWhatsAppUrl(text: string): string {
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
+/** Builds a sanitized SMS URI targeting an optional sanitized contact phone. */
 export function buildSafeSmsUrl(text: string, phone?: string): string {
   const safePhone = phone ? sanitizePhoneNumber(phone) : '';
   return `sms:${safePhone}?body=${encodeURIComponent(text)}`;
 }
 
+/** Builds a bounded Google Maps directions universal URL with zero SDK dependency. */
 export function buildSafeMapsUrl(lat: number, lng: number): string {
   if (
     !Number.isFinite(lat) ||
@@ -164,7 +174,7 @@ export function buildSafeMapsUrl(lat: number, lng: number): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(String(lat))},${encodeURIComponent(String(lng))}`;
 }
 
-export function hasAnySemiPersistentValue(
+function hasAnySemiPersistentValue(
   fields: SemiPersistentPassportFields,
 ): boolean {
   return (
@@ -184,9 +194,18 @@ function resolveStorage(explicitStorage?: Storage): Storage | null {
       return window.localStorage;
     }
   } catch {
+    // Restricted browsing modes may block storage getters; fail silently.
     return null;
   }
   return null;
+}
+
+function safeRemoveKey(storage: Storage, key: string): void {
+  try {
+    storage.removeItem(key);
+  } catch {
+    // Ignore storage cleanup failures in restricted contexts.
+  }
 }
 
 function formatTimeHHmm(date: Date): string {
@@ -197,6 +216,7 @@ function formatTimeHHmm(date: Date): string {
       hour12: false,
     }).format(date);
   } catch {
+    // Fallback if Intl timeZone/locale formatting throws in older engines.
     const hours = String(date.getHours()).padStart(2, '0');
     const minutes = String(date.getMinutes()).padStart(2, '0');
     return `${hours}:${minutes}`;
@@ -217,8 +237,41 @@ function formatRecordedAt(now: Date): string {
     }).format(now);
     return `${human} (${iso})`;
   } catch {
+    // ISO timestamp alone remains unambiguous when Intl formatting fails.
     return iso;
   }
+}
+
+function formatLastKnownWellLine(
+  lastKnownWell: string,
+  selectedAt?: Date | null,
+): string {
+  const safeLkw = stripControlChars(
+    lastKnownWell,
+    PASSPORT_LIMITS.maxShortFieldChars,
+  );
+  if (safeLkw.length === 0) {
+    return 'Last known well: not provided';
+  }
+  if (selectedAt instanceof Date && !Number.isNaN(selectedAt.getTime())) {
+    return `Last known well: ${safeLkw} (selected at ${formatTimeHHmm(selectedAt)})`;
+  }
+  return `Last known well: ${safeLkw}`;
+}
+
+function formatHospitalLines(hospital: RankedHospital): [string, string] {
+  const safeHospitalName = stripControlChars(
+    hospital.name,
+    PASSPORT_LIMITS.maxHospitalNameChars,
+  );
+  const safeErPhone = sanitizePhoneNumber(hospital.emergencyPhone) || '108';
+  const safeMapsUrl = buildSafeMapsUrl(hospital.lat, hospital.lng);
+  const distPart =
+    hospital.distanceKm !== null ? ` (${hospital.distanceKm} km)` : '';
+  return [
+    `Nearest stroke hospital: ${safeHospitalName}${distPart} | ER: ${safeErPhone}`,
+    `Directions: ${safeMapsUrl}`,
+  ];
 }
 
 /**
@@ -234,17 +287,6 @@ export function buildPassportPayload(
     input.positiveSigns.length > 0 ? input.positiveSigns.join(', ') : 'none';
   const unsureText =
     input.unsureSigns.length > 0 ? input.unsureSigns.join(', ') : 'none';
-
-  const safeLkw = stripControlChars(input.lastKnownWell, 80);
-  let lkwLine = 'Last known well: not provided';
-  if (safeLkw.length > 0) {
-    const selectedAt = input.lastKnownWellSelectedAt;
-    if (selectedAt instanceof Date && !Number.isNaN(selectedAt.getTime())) {
-      lkwLine = `Last known well: ${safeLkw} (selected at ${formatTimeHHmm(selectedAt)})`;
-    } else {
-      lkwLine = `Last known well: ${safeLkw}`;
-    }
-  }
 
   const bloodThinnersValue =
     input.semiPersistentConfirmed &&
@@ -268,7 +310,7 @@ export function buildPassportPayload(
     'BE-FAST STROKE EMERGENCY PASSPORT',
     `Positive signs: ${positiveText}`,
     `Unsure signs: ${unsureText}`,
-    lkwLine,
+    formatLastKnownWellLine(input.lastKnownWell, input.lastKnownWellSelectedAt),
     `Blood thinners: ${bloodThinnersValue}`,
     `Patient age: ${ageValue}`,
     `Emergency contact: ${contactValue}`,
@@ -276,26 +318,13 @@ export function buildPassportPayload(
   ];
 
   if (input.nearestHospital) {
-    const safeHospitalName = stripControlChars(input.nearestHospital.name, 120);
-    const safeErPhone =
-      sanitizePhoneNumber(input.nearestHospital.emergencyPhone) || '108';
-    const safeMapsUrl = buildSafeMapsUrl(
-      input.nearestHospital.lat,
-      input.nearestHospital.lng,
-    );
-    const distPart =
-      input.nearestHospital.distanceKm !== null
-        ? ` (${input.nearestHospital.distanceKm} km)`
-        : '';
-    lines.push(
-      `Nearest stroke hospital: ${safeHospitalName}${distPart} | ER: ${safeErPhone}`,
-      `Directions: ${safeMapsUrl}`,
-    );
+    lines.push(...formatHospitalLines(input.nearestHospital));
   }
 
   return lines.join('\n');
 }
 
+/** Formats a saved ISO timestamp in the user's active UI locale for banner clarity. */
 export function formatSavedAtLocale(
   savedAtIso: string,
   language: Language,
@@ -313,7 +342,77 @@ export function formatSavedAtLocale(
       minute: '2-digit',
     }).format(parsed);
   } catch {
+    // Fall back to ISO date string if Intl throws.
     return savedAtIso;
+  }
+}
+
+function createEmptyPassportState(): LoadedPassportState {
+  return {
+    fields: { ...DEFAULT_SEMI_PERSISTENT_FIELDS },
+    savedAtIso: null,
+    hasSavedValues: false,
+  };
+}
+
+function tryLoadV2Passport(storage: Storage): LoadedPassportState | null {
+  try {
+    const rawV2 = storage.getItem(PASSPORT_STORAGE_KEY_V2);
+    if (!rawV2) {
+      return null;
+    }
+    const parsed: unknown = JSON.parse(rawV2);
+    if (!isPlainRecord(parsed)) {
+      safeRemoveKey(storage, PASSPORT_STORAGE_KEY_V2);
+      return createEmptyPassportState();
+    }
+    const fields = sanitizeSemiPersistentFields(parsed);
+    const savedAtIso = sanitizeIsoTimestamp(parsed.savedAtIso);
+
+    if (hasAnySemiPersistentValue(fields)) {
+      return { fields, savedAtIso, hasSavedValues: true };
+    }
+    safeRemoveKey(storage, PASSPORT_STORAGE_KEY_V2);
+    return createEmptyPassportState();
+  } catch {
+    // Corrupt JSON in v2 key; discard safely rather than crashing intake UI.
+    safeRemoveKey(storage, PASSPORT_STORAGE_KEY_V2);
+    return createEmptyPassportState();
+  }
+}
+
+function tryMigrateV1Passport(storage: Storage): LoadedPassportState {
+  try {
+    const rawV1 = storage.getItem(LEGACY_PASSPORT_STORAGE_KEY_V1);
+    if (!rawV1) {
+      return createEmptyPassportState();
+    }
+    const parsedV1: unknown = JSON.parse(rawV1);
+    safeRemoveKey(storage, LEGACY_PASSPORT_STORAGE_KEY_V1);
+
+    if (!isPlainRecord(parsedV1)) {
+      return createEmptyPassportState();
+    }
+
+    const migratedFields = sanitizeSemiPersistentFields(parsedV1);
+    if (!hasAnySemiPersistentValue(migratedFields)) {
+      return createEmptyPassportState();
+    }
+
+    const migratedV2: StoredPassportV2 = {
+      ...migratedFields,
+      savedAtIso: null,
+    };
+    try {
+      storage.setItem(PASSPORT_STORAGE_KEY_V2, JSON.stringify(migratedV2));
+    } catch {
+      // Write failure in quota-restricted mode still preserves in-memory migration.
+    }
+    return { fields: migratedFields, savedAtIso: null, hasSavedValues: true };
+  } catch {
+    // Corrupt v1 JSON; drop legacy key cleanly.
+    safeRemoveKey(storage, LEGACY_PASSPORT_STORAGE_KEY_V1);
+    return createEmptyPassportState();
   }
 }
 
@@ -324,89 +423,14 @@ export function formatSavedAtLocale(
 export function loadSemiPersistentPassport(
   explicitStorage?: Storage,
 ): LoadedPassportState {
-  const empty: LoadedPassportState = {
-    fields: { ...DEFAULT_SEMI_PERSISTENT_FIELDS },
-    savedAtIso: null,
-    hasSavedValues: false,
-  };
-
   const storage = resolveStorage(explicitStorage);
   if (!storage) {
-    return empty;
+    return createEmptyPassportState();
   }
-
-  try {
-    const rawV2 = storage.getItem(PASSPORT_STORAGE_KEY_V2);
-    if (rawV2) {
-      const parsed: unknown = JSON.parse(rawV2);
-      if (!isPlainRecord(parsed)) {
-        storage.removeItem(PASSPORT_STORAGE_KEY_V2);
-        return empty;
-      }
-      const fields = sanitizeSemiPersistentFields(parsed);
-      const savedAtIso = sanitizeIsoTimestamp(parsed.savedAtIso);
-
-      if (hasAnySemiPersistentValue(fields)) {
-        return { fields, savedAtIso, hasSavedValues: true };
-      }
-      storage.removeItem(PASSPORT_STORAGE_KEY_V2);
-      return empty;
-    }
-  } catch {
-    try {
-      storage.removeItem(PASSPORT_STORAGE_KEY_V2);
-    } catch {
-      // Ignore storage cleanup failures.
-    }
-    return empty;
-  }
-
-  try {
-    const rawV1 = storage.getItem(LEGACY_PASSPORT_STORAGE_KEY_V1);
-    if (!rawV1) {
-      return empty;
-    }
-
-    const parsedV1: unknown = JSON.parse(rawV1);
-    try {
-      storage.removeItem(LEGACY_PASSPORT_STORAGE_KEY_V1);
-    } catch {
-      // Ignore cleanup failures.
-    }
-
-    if (!isPlainRecord(parsedV1)) {
-      return empty;
-    }
-
-    const migratedFields = sanitizeSemiPersistentFields(parsedV1);
-    if (hasAnySemiPersistentValue(migratedFields)) {
-      const migratedV2: StoredPassportV2 = {
-        ...migratedFields,
-        savedAtIso: null,
-      };
-      try {
-        storage.setItem(PASSPORT_STORAGE_KEY_V2, JSON.stringify(migratedV2));
-      } catch {
-        // Ignore write failures in private mode or quota exceeded.
-      }
-      return {
-        fields: migratedFields,
-        savedAtIso: null,
-        hasSavedValues: true,
-      };
-    }
-
-    return empty;
-  } catch {
-    try {
-      storage.removeItem(LEGACY_PASSPORT_STORAGE_KEY_V1);
-    } catch {
-      // Ignore cleanup failures.
-    }
-    return empty;
-  }
+  return tryLoadV2Passport(storage) ?? tryMigrateV1Passport(storage);
 }
 
+/** Sanitizes and persists semi-persistent fields under v2 storage, returning saved ISO time. */
 export function saveSemiPersistentPassport(
   fields: SemiPersistentPassportFields,
   now: Date,
@@ -425,7 +449,7 @@ export function saveSemiPersistentPassport(
     };
 
     if (!hasAnySemiPersistentValue(sanitized)) {
-      storage.removeItem(PASSPORT_STORAGE_KEY_V2);
+      safeRemoveKey(storage, PASSPORT_STORAGE_KEY_V2);
       return null;
     }
     const savedAtIso = now.toISOString();
@@ -436,25 +460,17 @@ export function saveSemiPersistentPassport(
     storage.setItem(PASSPORT_STORAGE_KEY_V2, JSON.stringify(record));
     return savedAtIso;
   } catch {
+    // Quota or private-browsing write restriction; return null cleanly.
     return null;
   }
 }
 
+/** Removes both v2 and legacy v1 Passport keys from localStorage cleanly. */
 export function clearSemiPersistentPassport(explicitStorage?: Storage): void {
   const storage = resolveStorage(explicitStorage);
   if (!storage) {
     return;
   }
-
-  try {
-    storage.removeItem(PASSPORT_STORAGE_KEY_V2);
-  } catch {
-    // Ignore storage failures silently.
-  }
-
-  try {
-    storage.removeItem(LEGACY_PASSPORT_STORAGE_KEY_V1);
-  } catch {
-    // Ignore storage failures silently.
-  }
+  safeRemoveKey(storage, PASSPORT_STORAGE_KEY_V2);
+  safeRemoveKey(storage, LEGACY_PASSPORT_STORAGE_KEY_V1);
 }

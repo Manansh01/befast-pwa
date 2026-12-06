@@ -1,25 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  AlertCircle,
-  Check,
-  Clock,
-  Copy,
-  FileText,
-  MessageCircle,
-  QrCode,
-  Send,
-  Trash2,
-} from 'lucide-react';
-import { QRCodeSVG } from 'qrcode.react';
+import { FileText } from 'lucide-react';
+import { TIMINGS_MS } from '../constants/app';
 import { I18N } from '../data/i18n';
 import type { RankedHospital } from '../engine/hospitalRanker';
 import type { TriageOutcome } from '../engine/triageEngine';
 import type {
   BefastDomain,
-  BloodThinnerStatus,
   Language,
   SemiPersistentPassportFields,
 } from '../types/stroke';
+import { copyTextToClipboard } from '../utils/clipboard';
+import { formatElapsedLastKnownWell } from '../utils/lkwTimer';
 import {
   buildPassportPayload,
   buildSafeSmsUrl,
@@ -30,23 +21,10 @@ import {
   loadSemiPersistentPassport,
   saveSemiPersistentPassport,
 } from '../utils/passport';
-
-type LastKnownWellKey =
-  'within30Min' | 'min30To3Hr' | 'hr3To4Half' | 'over4HalfOrWakeUp' | 'unsure';
-
-const LAST_KNOWN_WELL_KEYS: readonly LastKnownWellKey[] = [
-  'within30Min',
-  'min30To3Hr',
-  'hr3To4Half',
-  'over4HalfOrWakeUp',
-  'unsure',
-];
-
-const BLOOD_THINNER_OPTIONS: readonly BloodThinnerStatus[] = [
-  'yes',
-  'no',
-  'unknown',
-];
+import { isStorageAvailable } from '../utils/storage';
+import { LastKnownWellSection } from './passport/LastKnownWellSection';
+import { PassportIntakeForm } from './passport/PassportIntakeForm';
+import { PassportShareSection } from './passport/PassportShareSection';
 
 function formatSigns(
   domains: readonly BefastDomain[],
@@ -59,27 +37,17 @@ function formatSigns(
   return domains.map((domain) => copy.befast[domain].title).join(', ');
 }
 
-export interface StrokePassportCardProps {
+interface StrokePassportCardProps {
   language: Language;
   outcome: TriageOutcome;
   nearestHospital?: RankedHospital | undefined;
   onAnnounce?: ((message: string) => void) | undefined;
 }
 
-function checkStorageAvailable(): boolean {
-  try {
-    if (typeof window === 'undefined' || !('localStorage' in window)) {
-      return false;
-    }
-    const probeKey = '__befast_probe__';
-    window.localStorage.setItem(probeKey, '1');
-    window.localStorage.removeItem(probeKey);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
+/**
+ * Displays per-episode BE-FAST summary, live Last Known Well timer,
+ * reload-gated patient intake fields, offline QR code, and safe share actions.
+ */
 export function StrokePassportCard({
   language,
   outcome,
@@ -88,7 +56,7 @@ export function StrokePassportCard({
 }: StrokePassportCardProps) {
   const copy = I18N[language];
 
-  const [storageAvailable] = useState<boolean>(checkStorageAvailable);
+  const [storageAvailable] = useState<boolean>(isStorageAvailable);
   const [lastKnownWell, setLastKnownWell] = useState<string>('');
   const [lastKnownWellSelectedAt, setLastKnownWellSelectedAt] =
     useState<Date | null>(null);
@@ -97,26 +65,6 @@ export function StrokePassportCard({
     'idle',
   );
   const copyTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    if (lastKnownWellSelectedAt === null) {
-      return;
-    }
-    const id = window.setInterval(() => {
-      setNowMs(Date.now());
-    }, 60_000);
-    return () => {
-      window.clearInterval(id);
-    };
-  }, [lastKnownWellSelectedAt]);
-
-  useEffect(() => {
-    return () => {
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-    };
-  }, []);
 
   const [initialLoaded] = useState(() => loadSemiPersistentPassport());
   const [fields, setFields] = useState<SemiPersistentPassportFields>(
@@ -130,6 +78,26 @@ export function StrokePassportCard({
   );
   const [semiPersistentConfirmed, setSemiPersistentConfirmed] =
     useState<boolean>(!initialLoaded.hasSavedValues);
+
+  useEffect(() => {
+    if (lastKnownWellSelectedAt === null) {
+      return;
+    }
+    const id = window.setInterval(() => {
+      setNowMs(Date.now());
+    }, TIMINGS_MS.minuteInterval);
+    return () => {
+      window.clearInterval(id);
+    };
+  }, [lastKnownWellSelectedAt]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const shareText = useMemo(
     () =>
@@ -181,8 +149,7 @@ export function StrokePassportCard({
     setFields((prev) => {
       const next = updater(prev);
       if (semiPersistentConfirmed) {
-        const nextSavedAt = saveSemiPersistentPassport(next, new Date());
-        setSavedAtIso(nextSavedAt);
+        setSavedAtIso(saveSemiPersistentPassport(next, new Date()));
       }
       return next;
     });
@@ -191,8 +158,7 @@ export function StrokePassportCard({
   const handleConfirmSavedDetails = () => {
     setSemiPersistentConfirmed(true);
     setShowSavedBanner(false);
-    const updatedSavedAt = saveSemiPersistentPassport(fields, new Date());
-    setSavedAtIso(updatedSavedAt);
+    setSavedAtIso(saveSemiPersistentPassport(fields, new Date()));
   };
 
   const handleClearSavedDetails = () => {
@@ -214,71 +180,28 @@ export function StrokePassportCard({
   };
 
   const handleCopySummary = async () => {
-    let copied = false;
-    try {
-      if (
-        typeof navigator !== 'undefined' &&
-        navigator.clipboard &&
-        typeof navigator.clipboard.writeText === 'function'
-      ) {
-        await navigator.clipboard.writeText(shareText);
-        copied = true;
-      }
-    } catch {
-      copied = false;
-    }
-
-    if (!copied && typeof document !== 'undefined') {
-      try {
-        const textarea = document.createElement('textarea');
-        textarea.value = shareText;
-        textarea.setAttribute('readonly', '');
-        textarea.style.position = 'fixed';
-        textarea.style.left = '-9999px';
-        document.body.appendChild(textarea);
-        textarea.select();
-        copied = document.execCommand('copy');
-        document.body.removeChild(textarea);
-      } catch {
-        copied = false;
-      }
-    }
-
+    const copied = await copyTextToClipboard(shareText);
     if (copyTimerRef.current !== null) {
       window.clearTimeout(copyTimerRef.current);
       copyTimerRef.current = null;
     }
-
     if (copied) {
       setCopyStatus('copied');
       onAnnounce?.(copy.passport.copiedAnnouncement);
       copyTimerRef.current = window.setTimeout(() => {
         setCopyStatus('idle');
         copyTimerRef.current = null;
-      }, 3000);
+      }, TIMINGS_MS.copyFeedback);
     } else {
       setCopyStatus('failed');
     }
   };
 
-  const lkwTimerText = useMemo(() => {
-    if (lastKnownWellSelectedAt === null) {
-      return copy.passport.lkwUnsetPrompt;
-    }
-    const elapsedMins = Math.max(
-      0,
-      Math.floor((nowMs - lastKnownWellSelectedAt.getTime()) / 60_000),
-    );
-    const hours = Math.floor(elapsedMins / 60);
-    const mins = elapsedMins % 60;
-    const formattedDuration =
-      hours > 0
-        ? copy.passport.lkwDurationHoursMins
-            .replace('{h}', String(hours))
-            .replace('{m}', String(mins))
-        : copy.passport.lkwDurationMins.replace('{m}', String(mins));
-    return copy.passport.lkwElapsedLabel.replace('{time}', formattedDuration);
-  }, [lastKnownWellSelectedAt, nowMs, copy.passport]);
+  const lkwTimerText = useMemo(
+    () =>
+      formatElapsedLastKnownWell(lastKnownWellSelectedAt, nowMs, copy.passport),
+    [lastKnownWellSelectedAt, nowMs, copy.passport],
+  );
 
   const bannerMessage = savedAtIso
     ? copy.passport.savedDetailsBannerWithDate.replace(
@@ -320,276 +243,58 @@ export function StrokePassportCard({
         </p>
       </div>
 
-      <div className="flex flex-col gap-3">
-        <span className="text-[20px] font-bold text-[var(--color-text)]">
-          {copy.lastKnownWell.label}
-        </span>
-        <p className="text-[20px] font-normal text-[var(--color-text-muted)] m-0">
-          {copy.lastKnownWell.hint}
-        </p>
+      <LastKnownWellSection
+        language={language}
+        lastKnownWell={lastKnownWell}
+        isSelectedTimestampSet={lastKnownWellSelectedAt !== null}
+        timerText={lkwTimerText}
+        onSelect={(canonicalValue, selectedAt) => {
+          setLastKnownWell(canonicalValue);
+          setLastKnownWellSelectedAt(selectedAt);
+          setNowMs(selectedAt.getTime());
+        }}
+      />
 
-        <div
-          role="status"
-          data-testid="lkw-timer-chip"
-          className={`inline-flex items-center gap-2 rounded-2xl border px-3 py-2 text-[20px] font-semibold ${
-            lastKnownWellSelectedAt !== null
-              ? 'border-[var(--color-emergency)] bg-[var(--color-emergency-soft)] text-[var(--color-emergency-text)]'
-              : 'border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[var(--color-text)]'
-          }`}
-        >
-          <Clock className="h-5 w-5 shrink-0" aria-hidden="true" />
-          <span>{lkwTimerText}</span>
-        </div>
-        <div className="flex flex-col gap-3">
-          {LAST_KNOWN_WELL_KEYS.map((optionKey) => {
-            const canonicalValue = I18N.en.lastKnownWell.options[optionKey];
-            const localizedLabel = copy.lastKnownWell.options[optionKey];
-            const isSelected = lastKnownWell === canonicalValue;
+      <PassportIntakeForm
+        language={language}
+        fields={fields}
+        showSavedBanner={showSavedBanner}
+        bannerMessage={bannerMessage}
+        semiPersistentConfirmed={semiPersistentConfirmed}
+        onConfirmSaved={handleConfirmSavedDetails}
+        onClearSaved={handleClearSavedDetails}
+        onBloodThinnerChange={(status) =>
+          updateSemiPersistentFields((prev) => ({
+            ...prev,
+            onBloodThinners: status,
+          }))
+        }
+        onAgeChange={(ageDigits) =>
+          updateSemiPersistentFields((prev) => ({
+            ...prev,
+            patientAge: ageDigits,
+          }))
+        }
+        onPhoneChange={(phone) =>
+          updateSemiPersistentFields((prev) => ({
+            ...prev,
+            emergencyContactPhone: phone,
+          }))
+        }
+      />
 
-            return (
-              <button
-                key={optionKey}
-                type="button"
-                aria-pressed={isSelected}
-                onClick={() => {
-                  const selectedNow = new Date();
-                  setLastKnownWell(canonicalValue);
-                  setLastKnownWellSelectedAt(selectedNow);
-                  setNowMs(selectedNow.getTime());
-                }}
-                className={`w-full min-h-[48px] min-w-[48px] rounded-2xl border-2 px-4 py-3 text-left text-[20px] font-semibold leading-snug break-words cursor-pointer transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-emergency)] ${
-                  isSelected
-                    ? 'border-[var(--color-emergency)] bg-[var(--color-emergency)] text-[#FFFFFF]'
-                    : 'border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-text)] hover:border-[var(--color-border)]'
-                }`}
-              >
-                {localizedLabel}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {showSavedBanner && (
-        <div
-          role="region"
-          aria-label={bannerMessage}
-          className="rounded-2xl border-2 border-[var(--color-unsure)] bg-[var(--color-unsure-soft)] p-3 flex flex-col gap-3"
-        >
-          <p className="text-[20px] font-bold leading-snug text-[var(--color-unsure-text)] m-0 break-words">
-            {bannerMessage}
-          </p>
-          <div className="flex flex-wrap w-full items-stretch gap-3">
-            <button
-              type="button"
-              onClick={handleConfirmSavedDetails}
-              className="flex-1 basis-[120px] min-w-0 min-h-[48px] rounded-2xl bg-[var(--color-text)] px-3 py-2 text-[20px] font-bold leading-tight text-[var(--color-surface)] break-words cursor-pointer active:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-emergency)]"
-            >
-              {copy.passport.confirmUseSavedCta}
-            </button>
-            <button
-              type="button"
-              onClick={handleClearSavedDetails}
-              className="flex-1 basis-[96px] min-w-0 min-h-[48px] rounded-2xl border-2 border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-[20px] font-bold leading-tight text-[var(--color-text)] break-words cursor-pointer active:bg-[var(--color-surface-muted)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]"
-            >
-              {copy.passport.clearBannerCta}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {!semiPersistentConfirmed && (
-        <p
-          role="status"
-          className="inline-flex items-start gap-2 rounded-2xl border-2 border-[var(--color-emergency)] bg-[var(--color-emergency-soft)] px-3 py-2 text-[20px] font-semibold leading-snug text-[var(--color-emergency-text)] m-0 break-words"
-        >
-          <AlertCircle className="h-5 w-5 shrink-0 mt-1" aria-hidden="true" />
-          <span>{copy.passport.unconfirmedBadge}</span>
-        </p>
-      )}
-
-      <div
-        data-unconfirmed={!semiPersistentConfirmed ? 'true' : 'false'}
-        className={`flex flex-col gap-4 rounded-2xl ${
-          !semiPersistentConfirmed
-            ? 'border-2 border-dashed border-[var(--color-emergency)] p-3 opacity-85'
-            : ''
-        }`}
-      >
-        <div className="flex flex-col gap-3">
-          <span className="text-[20px] font-bold text-[var(--color-text)]">
-            {copy.passport.bloodThinnersQuestion}
-          </span>
-          <div className="flex flex-wrap w-full items-stretch gap-3">
-            {BLOOD_THINNER_OPTIONS.map((option) => {
-              const isSelected = fields.onBloodThinners === option;
-              return (
-                <button
-                  key={option}
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={() =>
-                    updateSemiPersistentFields((prev) => ({
-                      ...prev,
-                      onBloodThinners: option,
-                    }))
-                  }
-                  className={`flex-1 basis-[88px] min-w-0 min-h-[48px] rounded-2xl border-2 px-2 py-2 text-[20px] font-bold leading-tight break-words whitespace-normal text-center cursor-pointer transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-emergency)] ${
-                    isSelected
-                      ? 'border-[var(--color-text)] bg-[var(--color-text)] text-[var(--color-surface)]'
-                      : 'border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-text)] hover:border-[var(--color-border)]'
-                  }`}
-                >
-                  {copy.passport.bloodThinnerOptions[option]}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-3">
-          <label
-            htmlFor="passport-patient-age"
-            className="text-[20px] font-bold text-[var(--color-text)]"
-          >
-            {copy.passport.patientAge}
-          </label>
-          <input
-            id="passport-patient-age"
-            type="text"
-            inputMode="numeric"
-            pattern="[0-9]*"
-            maxLength={3}
-            placeholder={copy.passport.patientAgePlaceholder}
-            value={fields.patientAge}
-            onChange={(event) => {
-              const digits = event.target.value.replace(/[^\d]/g, '');
-              updateSemiPersistentFields((prev) => ({
-                ...prev,
-                patientAge: digits,
-              }));
-            }}
-            className="w-full min-h-[48px] rounded-2xl border-2 border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-[20px] font-medium text-[var(--color-text)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-emergency)]"
-          />
-
-          <label
-            htmlFor="passport-family-contact"
-            className="text-[20px] font-bold text-[var(--color-text)]"
-          >
-            {copy.passport.familyContact}
-          </label>
-          <input
-            id="passport-family-contact"
-            type="tel"
-            inputMode="tel"
-            maxLength={16}
-            placeholder={copy.passport.familyContactPlaceholder}
-            value={fields.emergencyContactPhone}
-            onChange={(event) => {
-              const phone = event.target.value;
-              updateSemiPersistentFields((prev) => ({
-                ...prev,
-                emergencyContactPhone: phone,
-              }));
-            }}
-            className="w-full min-h-[48px] rounded-2xl border-2 border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-[20px] font-medium text-[var(--color-text)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-emergency)]"
-          />
-        </div>
-      </div>
-
-      <div className="rounded-2xl border-2 border-[var(--color-border)] bg-[#FFFFFF] p-4 flex flex-col items-center gap-3">
-        <div className="flex items-center gap-2 text-[20px] font-bold text-[#0F172A]">
-          <QrCode className="h-6 w-6 shrink-0" aria-hidden="true" />
-          <span>{copy.passport.showQrToErDoctor}</span>
-        </div>
-
-        <div className="rounded-xl bg-[#FFFFFF] p-2 border border-[#CBD5E1]">
-          <QRCodeSVG
-            value={shareText}
-            size={180}
-            level="M"
-            bgColor="#FFFFFF"
-            fgColor="#0F172A"
-            marginSize={2}
-            title={copy.passport.qrAltLabel}
-            aria-label={copy.passport.qrAltLabel}
-          />
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-3">
-        <p className="text-[20px] font-normal leading-snug text-[var(--color-text-muted)] m-0">
-          {copy.passport.privacyNote}
-        </p>
-
-        {!storageAvailable && (
-          <p
-            role="status"
-            className="rounded-2xl border border-[var(--color-unsure)] bg-[var(--color-unsure-soft)] px-3 py-2 text-[20px] font-medium text-[var(--color-unsure-text)] m-0"
-          >
-            {copy.passport.storageUnavailableNote}
-          </p>
-        )}
-
-        <button
-          type="button"
-          onClick={() => {
-            void handleCopySummary();
-          }}
-          className={`w-full min-h-[56px] min-w-[48px] inline-flex items-center justify-center gap-2 rounded-2xl border-2 px-4 py-3 text-[22px] font-bold leading-tight cursor-pointer transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)] ${
-            copyStatus === 'copied'
-              ? 'border-[var(--color-calm)] bg-[var(--color-calm-soft)] text-[var(--color-calm-text)]'
-              : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] active:bg-[var(--color-surface-muted)]'
-          }`}
-        >
-          {copyStatus === 'copied' ? (
-            <Check className="h-6 w-6 shrink-0" aria-hidden="true" />
-          ) : (
-            <Copy className="h-6 w-6 shrink-0" aria-hidden="true" />
-          )}
-          <span>
-            {copyStatus === 'copied'
-              ? copy.passport.copiedCta
-              : copy.passport.copySummaryCta}
-          </span>
-        </button>
-
-        {copyStatus === 'failed' && (
-          <p
-            role="status"
-            className="text-[20px] font-medium text-[var(--color-unsure-text)] m-0"
-          >
-            {copy.passport.copyFailedNote}
-          </p>
-        )}
-
-        <a
-          href={whatsAppUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="w-full min-h-[56px] min-w-[48px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--color-text)] px-4 py-3 text-[22px] font-bold leading-tight text-[var(--color-surface)] no-underline shadow-sm active:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-emergency)]"
-        >
-          <MessageCircle className="h-6 w-6 shrink-0" aria-hidden="true" />
-          <span className="text-center">{copy.passport.shareWhatsApp}</span>
-        </a>
-
-        <a
-          href={smsUrl}
-          className="w-full min-h-[56px] min-w-[48px] inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[22px] font-bold leading-tight text-[var(--color-text)] no-underline active:bg-[var(--color-surface-muted)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]"
-        >
-          <Send className="h-6 w-6 shrink-0" aria-hidden="true" />
-          <span className="text-center">{copy.passport.shareSms}</span>
-        </a>
-
-        <button
-          type="button"
-          onClick={handleClearPassport}
-          className="w-full min-h-[48px] min-w-[48px] inline-flex items-center justify-center gap-2 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[20px] font-semibold text-[var(--color-text)] cursor-pointer active:bg-[var(--color-surface-muted)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]"
-        >
-          <Trash2 className="h-5 w-5 shrink-0" aria-hidden="true" />
-          <span>{copy.passport.clearPassportCta}</span>
-        </button>
-      </div>
+      <PassportShareSection
+        language={language}
+        shareText={shareText}
+        whatsAppUrl={whatsAppUrl}
+        smsUrl={smsUrl}
+        storageAvailable={storageAvailable}
+        copyStatus={copyStatus}
+        onCopySummary={() => {
+          void handleCopySummary();
+        }}
+        onClearPassport={handleClearPassport}
+      />
     </section>
   );
 }

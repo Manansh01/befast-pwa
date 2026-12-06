@@ -1,14 +1,19 @@
 import { PhoneCall } from 'lucide-react';
+import { AMBULANCE_TEL_URI } from '../constants/app';
 import { I18N } from '../data/i18n';
 import type { Language } from '../types/stroke';
 
 const LANGUAGES: readonly Language[] = ['en', 'hi', 'mr'];
 
-export interface EmergencyHeaderProps {
+interface EmergencyHeaderProps {
   language: Language;
   onLanguageChange: (nextLanguage: Language) => void;
 }
 
+/**
+ * Compact sticky top bar preserving unobstructed 108 ambulance calling and
+ * 3-language switching across every viewport from 320px upwards.
+ */
 export function EmergencyHeader({
   language,
   onLanguageChange,
@@ -18,7 +23,7 @@ export function EmergencyHeader({
   return (
     <header className="safe-sticky-header w-full bg-[var(--color-surface)] border-b border-[var(--color-border-subtle)] shadow-[var(--shadow-card)] px-2 min-[360px]:px-3 pb-2 flex items-center justify-between gap-3">
       <a
-        href="tel:108"
+        href={AMBULANCE_TEL_URI}
         aria-label={copy.call108Cta}
         className="animate-pulse-once flex-1 min-w-[48px] min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-full bg-[var(--color-emergency)] px-3 py-2 text-[22px] font-bold leading-none text-[#FFFFFF] no-underline shadow-sm whitespace-nowrap active:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]"
       >

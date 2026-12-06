@@ -1,7 +1,8 @@
+import { TIMINGS_MS } from '../constants/app';
 import type { Language } from '../types/stroke';
 
 export type TtsActualLanguage = Language | 'other';
-export type TtsAvailabilityStatus = 'ready' | 'unsupported' | 'no_voices';
+type TtsAvailabilityStatus = 'ready' | 'unsupported' | 'no_voices';
 
 export interface TtsVoiceResolution {
   status: TtsAvailabilityStatus;
@@ -33,10 +34,9 @@ const PREFERRED_VOICE_KEYWORDS = [
   'microsoft',
 ] as const;
 
-const DEFAULT_VOICES_TIMEOUT_MS = 1000;
-
 const resolvedVoiceCache = new Map<Language, TtsVoiceResolution>();
 
+/** Clears the cached resolved voices (primarily for deterministic testing). */
 export function clearTtsVoiceCache(): void {
   resolvedVoiceCache.clear();
 }
@@ -144,7 +144,7 @@ function pickBestMatchForTiers(
  * Selects the clearest available speech synthesis voice for a target language.
  * For Marathi ('mr'), falls back to 'hi-IN'/'hi' first, then any available voice.
  */
-export function selectBestVoice(
+function selectBestVoice(
   voices: readonly SpeechSynthesisVoice[],
   lang: Language,
 ): SpeechSynthesisVoice | null {
@@ -215,7 +215,7 @@ export function resolveVoiceForLanguage(
  */
 export function waitForTtsResolution(
   lang: Language,
-  timeoutMs = DEFAULT_VOICES_TIMEOUT_MS,
+  timeoutMs: number = TIMINGS_MS.ttsVoicesWaitCap,
 ): { promise: Promise<TtsVoiceResolution>; cancel: () => void } {
   if (!isSpeechSynthesisSupported()) {
     return {
@@ -359,25 +359,24 @@ export function stopSpeech(): void {
   }
 }
 
-function dispatchUtterance(
+function speakUtterance(
   cleanedText: string,
   lang: Language,
-  resolution: TtsVoiceResolution,
+  voice: SpeechSynthesisVoice | null,
   onStateChange?: (speaking: boolean) => void,
 ): void {
-  if (resolution.status !== 'ready' || !resolution.voice) {
-    onStateChange?.(false);
-    return;
-  }
-
   try {
     window.speechSynthesis.cancel();
 
     const utterance = new SpeechSynthesisUtterance(cleanedText);
     const prosody = PROSODY_MAP[lang];
 
-    utterance.voice = resolution.voice;
-    utterance.lang = resolution.voice.lang || LANG_LOCALE_MAP[lang];
+    if (voice) {
+      utterance.voice = voice;
+      utterance.lang = voice.lang || LANG_LOCALE_MAP[lang];
+    } else {
+      utterance.lang = LANG_LOCALE_MAP[lang];
+    }
     utterance.rate = prosody.rate;
     utterance.pitch = prosody.pitch;
     utterance.volume = prosody.volume;
@@ -395,6 +394,7 @@ function dispatchUtterance(
     onStateChange?.(true);
     window.speechSynthesis.speak(utterance);
   } catch {
+    // Silent fallback (Invariant I4): never break UI on speechSynthesis failures.
     onStateChange?.(false);
   }
 }
@@ -428,7 +428,7 @@ export function speakPrompt(
   const cached = resolvedVoiceCache.get(lang);
   if (cached && cached.status === 'ready') {
     onVoiceResolved?.(cached);
-    dispatchUtterance(cleanedText, lang, cached, onStateChange);
+    speakUtterance(cleanedText, lang, cached.voice, onStateChange);
     return () => {};
   }
 
@@ -439,34 +439,16 @@ export function speakPrompt(
       resolvedVoiceCache.set(lang, resolution);
     }
     onVoiceResolved?.(resolution);
-    dispatchUtterance(cleanedText, lang, resolution, onStateChange);
+    if (resolution.status === 'ready' && resolution.voice) {
+      speakUtterance(cleanedText, lang, resolution.voice, onStateChange);
+    } else {
+      onStateChange?.(false);
+    }
     return () => {};
   }
 
-  // Cache isn't ready and getVoices() is still empty: speak synchronously
-  // immediately using the target locale so user-gesture activation is preserved.
-  try {
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(cleanedText);
-    const prosody = PROSODY_MAP[lang];
-    utterance.lang = LANG_LOCALE_MAP[lang];
-    utterance.rate = prosody.rate;
-    utterance.pitch = prosody.pitch;
-    utterance.volume = prosody.volume;
-    utterance.onstart = () => {
-      onStateChange?.(true);
-    };
-    utterance.onend = () => {
-      onStateChange?.(false);
-    };
-    utterance.onerror = () => {
-      onStateChange?.(false);
-    };
-    onStateChange?.(true);
-    window.speechSynthesis.speak(utterance);
-  } catch {
-    onStateChange?.(false);
-  }
-
+  // Cache isn't ready and getVoices() is empty: speak synchronously using target locale
+  // so mobile user-gesture activation is preserved.
+  speakUtterance(cleanedText, lang, null, onStateChange);
   return () => {};
 }

@@ -1,5 +1,7 @@
-export const HAPTICS_STORAGE_KEY = 'befast_haptics';
+import { HAPTIC_PATTERNS, STORAGE_KEYS } from '../constants/app';
+import { readStorageItem, writeStorageItem } from './storage';
 
+/** Returns true when the browser supports the Vibration API. */
 export function isHapticsSupported(): boolean {
   try {
     return (
@@ -8,11 +10,12 @@ export function isHapticsSupported(): boolean {
       typeof navigator.vibrate === 'function'
     );
   } catch {
+    // Restricted webviews may throw on navigator property access.
     return false;
   }
 }
 
-export function prefersReducedMotion(): boolean {
+function prefersReducedMotion(): boolean {
   try {
     return (
       typeof window !== 'undefined' &&
@@ -20,35 +23,23 @@ export function prefersReducedMotion(): boolean {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
     );
   } catch {
+    // Fallback to false if matchMedia is unavailable in headless contexts.
     return false;
   }
 }
 
+/** Reads the user's tactile vibration preference from localStorage (defaults to on). */
 export function readStoredHapticsEnabled(): boolean {
-  try {
-    if (typeof window !== 'undefined' && 'localStorage' in window) {
-      const stored = window.localStorage.getItem(HAPTICS_STORAGE_KEY);
-      if (stored === 'off') {
-        return false;
-      }
-      if (stored === 'on') {
-        return true;
-      }
-    }
-  } catch {
-    // Ignore storage access failures.
+  const stored = readStorageItem(STORAGE_KEYS.haptics);
+  if (stored === 'off') {
+    return false;
   }
   return true;
 }
 
+/** Saves the user's tactile vibration preference cleanly. */
 export function writeStoredHapticsEnabled(enabled: boolean): void {
-  try {
-    if (typeof window !== 'undefined' && 'localStorage' in window) {
-      window.localStorage.setItem(HAPTICS_STORAGE_KEY, enabled ? 'on' : 'off');
-    }
-  } catch {
-    // Ignore storage access failures.
-  }
+  writeStorageItem(STORAGE_KEYS.haptics, enabled ? 'on' : 'off');
 }
 
 function triggerPattern(pattern: number | number[], enabled: boolean): boolean {
@@ -58,14 +49,17 @@ function triggerPattern(pattern: number | number[], enabled: boolean): boolean {
   try {
     return navigator.vibrate(pattern);
   } catch {
+    // Some Android browsers block vibrate before user activation; fail quietly.
     return false;
   }
 }
 
+/** Triggers a short tap pulse when answering a wizard step. */
 export function vibrateTap(enabled: boolean): boolean {
-  return triggerPattern(10, enabled);
+  return triggerPattern(HAPTIC_PATTERNS.answerTapMs, enabled);
 }
 
+/** Triggers a distinct short pulse pattern when emergency escalation appears. */
 export function vibrateEscalation(enabled: boolean): boolean {
-  return triggerPattern([40, 40, 40], enabled);
+  return triggerPattern(HAPTIC_PATTERNS.escalationSequence, enabled);
 }

@@ -1,13 +1,13 @@
 import rawI18n from './i18n.json';
 import type { BefastDomain, Language } from '../types/stroke';
 
-export interface BefastPromptCopy {
+interface BefastPromptCopy {
   letter: string;
   title: string;
   instruction: string;
 }
 
-export interface TranslationSchema {
+interface TranslationSchema {
   appTitle: string;
   documentTitle: string;
   emergencyBanner: string;
@@ -43,6 +43,11 @@ export interface TranslationSchema {
     installCta: string;
     dismissCta: string;
     offlineReadyToast: string;
+  };
+  errorBoundary: {
+    title: string;
+    body: string;
+    retryCta: string;
   };
   handoff: {
     escalateTitle: string;

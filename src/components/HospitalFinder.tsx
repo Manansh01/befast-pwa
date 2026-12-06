@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { LocateFixed, MapPin } from 'lucide-react';
 import { TIMINGS_MS, TOP_HOSPITALS_COUNT } from '../constants/app';
 import { getLocalizedAreaOptions, PUNE_HOSPITALS } from '../data/hospitals';
@@ -45,7 +45,7 @@ export function HospitalFinder({
     };
   }, []);
 
-  const handleCallPress = (hospitalId: string) => {
+  const handleCallPress = useCallback((hospitalId: string) => {
     setPressedHospitalId(hospitalId);
     if (pressedTimerRef.current !== null) {
       window.clearTimeout(pressedTimerRef.current);
@@ -54,7 +54,7 @@ export function HospitalFinder({
       setPressedHospitalId(null);
       pressedTimerRef.current = null;
     }, TIMINGS_MS.callPressedFeedback);
-  };
+  }, []);
 
   const rankedHospitals = useMemo(
     () => rankHospitals(PUNE_HOSPITALS, locationInput),

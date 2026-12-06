@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { RotateCcw } from 'lucide-react';
 import {
   AppStatusBanners,
@@ -10,7 +17,12 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { EscalationHero } from './components/EscalationHero';
 import { HospitalFinder } from './components/HospitalFinder';
 import { MonitorView } from './components/MonitorView';
-import { StrokePassportCard } from './components/StrokePassportCard';
+
+const LazyStrokePassportCard = lazy(() =>
+  import('./components/StrokePassportCard').then((module) => ({
+    default: module.StrokePassportCard,
+  })),
+);
 import { STORAGE_KEYS } from './constants/app';
 import { I18N } from './data/i18n';
 import type { RankedHospital } from './engine/hospitalRanker';
@@ -125,27 +137,27 @@ export default function App() {
     }
   }, [outcome]);
 
-  const handleLanguageChange = (nextLanguage: Language) => {
+  const handleLanguageChange = useCallback((nextLanguage: Language) => {
     stopSpeech();
     setLanguage(nextLanguage);
     writeStorageItem(STORAGE_KEYS.language, nextLanguage);
-  };
+  }, []);
 
-  const handleToggleTheme = () => {
+  const handleToggleTheme = useCallback(() => {
     setTheme((prev) => {
       const next: ThemePreference = prev === 'dark' ? 'light' : 'dark';
       writeStorageItem(STORAGE_KEYS.theme, next);
       return next;
     });
-  };
+  }, []);
 
-  const handleToggleHaptics = () => {
+  const handleToggleHaptics = useCallback(() => {
     setHapticsEnabled((prev) => {
       const next = !prev;
       writeStoredHapticsEnabled(next);
       return next;
     });
-  };
+  }, []);
 
   const handleTopHospitalChange = useCallback(
     (hospital: RankedHospital | undefined) => {
@@ -171,7 +183,7 @@ export default function App() {
     );
   };
 
-  const handleStartOver = () => {
+  const handleStartOver = useCallback(() => {
     stopSpeech();
     setResponses({ ...DEFAULT_BEFAST_RESPONSES });
     setCurrentStepIndex(0);
@@ -179,7 +191,7 @@ export default function App() {
     setTriageEpisodeId((prev) => prev + 1);
     setTopHospital(undefined);
     setLiveAnnouncement(formatStepAnnouncement(0, language));
-  };
+  }, [language]);
 
   return (
     <div className="app-shell-enter min-h-dvh w-full overflow-x-clip bg-[var(--color-bg)] text-[var(--color-text)]">
@@ -229,13 +241,22 @@ export default function App() {
                   onTopHospitalChange={handleTopHospitalChange}
                 />
 
-                <StrokePassportCard
-                  key={triageEpisodeId}
-                  language={language}
-                  outcome={outcome}
-                  nearestHospital={topHospital}
-                  onAnnounce={setLiveAnnouncement}
-                />
+                <Suspense
+                  fallback={
+                    <div
+                      aria-hidden="true"
+                      className="min-h-[360px] w-full rounded-[20px] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] p-4 animate-pulse motion-reduce:animate-none"
+                    />
+                  }
+                >
+                  <LazyStrokePassportCard
+                    key={triageEpisodeId}
+                    language={language}
+                    outcome={outcome}
+                    nearestHospital={topHospital}
+                    onAnnounce={setLiveAnnouncement}
+                  />
+                </Suspense>
 
                 <button
                   type="button"

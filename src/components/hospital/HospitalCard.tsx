@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { AlertCircle, Navigation, PhoneCall } from 'lucide-react';
 import {
   getLocalizedAreaName,
@@ -20,7 +21,7 @@ interface HospitalCardProps {
  * Renders a single Pune stroke center card with max 2 primary CTAs (Maps &
  * Emergency Desk tel link) and non-shifting distance badge skeleton while GPS resolves.
  */
-export function HospitalCard({
+export const HospitalCard = memo(function HospitalCard({
   hospital,
   language,
   isLocating,
@@ -114,4 +115,4 @@ export function HospitalCard({
       </div>
     </article>
   );
-}
+});

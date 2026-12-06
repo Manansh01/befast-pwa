@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { PhoneCall } from 'lucide-react';
 import { AMBULANCE_TEL_URI } from '../constants/app';
 import { I18N } from '../data/i18n';
@@ -14,7 +15,7 @@ interface EmergencyHeaderProps {
  * Compact sticky top bar preserving unobstructed 108 ambulance calling and
  * 3-language switching across every viewport from 320px upwards.
  */
-export function EmergencyHeader({
+export const EmergencyHeader = memo(function EmergencyHeader({
   language,
   onLanguageChange,
 }: EmergencyHeaderProps) {
@@ -60,4 +61,4 @@ export function EmergencyHeader({
       </nav>
     </header>
   );
-}
+});

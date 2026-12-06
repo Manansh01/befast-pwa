@@ -264,6 +264,11 @@ describe('App accessibility, focus management, metadata, TTS honesty & axe', () 
       }),
     ).toBeTruthy();
 
+    await screen.findByRole('heading', {
+      level: 2,
+      name: 'Emergency Stroke Passport',
+    });
+
     const escalationResults = await axe(container, {
       rules: { 'color-contrast': { enabled: false } },
     });

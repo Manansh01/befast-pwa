@@ -128,18 +128,26 @@ export function BefastWizard({
   onStepChange,
   onOutcome,
 }: BefastWizardProps) {
-  const [isSpeaking, setIsSpeaking] = useState(false);
-  const [ttsResolution, setTtsResolution] = useState<TtsVoiceResolution | null>(
-    null,
-  );
-  const [playedFallbackLang, setPlayedFallbackLang] =
-    useState<TtsActualLanguage | null>(null);
-
-  const headingRef = useRef<HTMLHeadingElement>(null);
   const safeStepIndex = Math.min(
     Math.max(0, currentStepIndex),
     BEFAST_DOMAINS.length - 1,
   );
+  const activeStepKey = `${language}:${safeStepIndex}`;
+
+  const [speakingStepKey, setSpeakingStepKey] = useState<string | null>(null);
+  const [ttsResolution, setTtsResolution] = useState<TtsVoiceResolution | null>(
+    null,
+  );
+  const [playedFallback, setPlayedFallback] = useState<{
+    forLang: Language;
+    actualLang: TtsActualLanguage | null;
+  } | null>(null);
+
+  const isSpeaking = speakingStepKey === activeStepKey;
+  const playedFallbackLang =
+    playedFallback?.forLang === language ? playedFallback.actualLang : null;
+
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const prevStepRef = useRef<number>(safeStepIndex);
   const cancelPendingSpeakRef = useRef<(() => void) | null>(null);
 
@@ -167,7 +175,6 @@ export function BefastWizard({
     cancelPendingSpeakRef.current?.();
     cancelPendingSpeakRef.current = null;
     stopSpeech();
-    setIsSpeaking(false);
   }, [safeStepIndex]);
 
   useEffect(() => {
@@ -175,8 +182,6 @@ export function BefastWizard({
     cancelPendingSpeakRef.current?.();
     cancelPendingSpeakRef.current = null;
     stopSpeech();
-    setIsSpeaking(false);
-    setPlayedFallbackLang(null);
 
     const pending = waitForTtsResolution(language, 1000);
     void pending.promise.then((resolution) => {
@@ -202,22 +207,26 @@ export function BefastWizard({
       cancelPendingSpeakRef.current?.();
       cancelPendingSpeakRef.current = null;
       stopSpeech();
-      setIsSpeaking(false);
+      setSpeakingStepKey(null);
       return;
     }
 
     const spokenText = `${domainCopy.title}. ${domainCopy.instruction}`;
+    const stepKeyAtTap = activeStepKey;
     cancelPendingSpeakRef.current?.();
     cancelPendingSpeakRef.current = speakPrompt(
       spokenText,
       language,
-      setIsSpeaking,
+      (speaking) => setSpeakingStepKey(speaking ? stepKeyAtTap : null),
       (resolution) => {
         setTtsResolution(resolution);
         if (resolution.status === 'ready' && resolution.isFallback) {
-          setPlayedFallbackLang(resolution.actualLang);
+          setPlayedFallback({
+            forLang: language,
+            actualLang: resolution.actualLang,
+          });
         } else {
-          setPlayedFallbackLang(null);
+          setPlayedFallback(null);
         }
       },
     );
@@ -228,7 +237,7 @@ export function BefastWizard({
     cancelPendingSpeakRef.current?.();
     cancelPendingSpeakRef.current = null;
     stopSpeech();
-    setIsSpeaking(false);
+    setSpeakingStepKey(null);
 
     const nextResponses: BefastResponses = {
       ...responses,
@@ -252,7 +261,7 @@ export function BefastWizard({
     cancelPendingSpeakRef.current?.();
     cancelPendingSpeakRef.current = null;
     stopSpeech();
-    setIsSpeaking(false);
+    setSpeakingStepKey(null);
     onStepChange(safeStepIndex - 1);
   };
 
@@ -276,10 +285,7 @@ export function BefastWizard({
       </p>
 
       {/* Segmented B-E-F-A-S progress bar */}
-      <div
-        aria-hidden="true"
-        className="grid grid-cols-5 gap-2 w-full"
-      >
+      <div aria-hidden="true" className="grid grid-cols-5 gap-2 w-full">
         {BEFAST_DOMAINS.map((domain, idx) => {
           const letter = copy.befast[domain].letter;
           const isCurrent = idx === safeStepIndex;

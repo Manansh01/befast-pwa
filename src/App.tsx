@@ -22,11 +22,7 @@ import {
   DEFAULT_BEFAST_RESPONSES,
   type TriageOutcome,
 } from './engine/triageEngine';
-import type {
-  BefastDomain,
-  BefastResponses,
-  Language,
-} from './types/stroke';
+import type { BefastDomain, BefastResponses, Language } from './types/stroke';
 import {
   isHapticsSupported,
   readStoredHapticsEnabled,
@@ -229,7 +225,7 @@ export default function App() {
           setShowOfflineToast(false);
         }, 4000);
       })
-      .catch(() => { });
+      .catch(() => {});
     return () => {
       disposed = true;
       if (dismissTimer !== null) {
@@ -295,7 +291,7 @@ export default function App() {
     return () => {
       isDisposed = true;
       if (wakeLockSentinel) {
-        void wakeLockSentinel.release().catch(() => { });
+        void wakeLockSentinel.release().catch(() => {});
       }
     };
   }, [outcome]);
@@ -627,7 +623,9 @@ export default function App() {
               ) : (
                 <Moon className="h-5 w-5 shrink-0" aria-hidden="true" />
               )}
-              <span>{theme === 'dark' ? copy.theme.toLight : copy.theme.toDark}</span>
+              <span>
+                {theme === 'dark' ? copy.theme.toLight : copy.theme.toDark}
+              </span>
             </button>
           </div>
         </main>

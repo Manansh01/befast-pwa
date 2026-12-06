@@ -1,4 +1,3 @@
-// @ts-expect-error Node built-in available in Vitest node environment
 import { spawnSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
 import { rankHospitals } from '../engine/hospitalRanker';
@@ -114,7 +113,8 @@ describe('hospitals.json integrity, multi-area keys & display localization', () 
 
     for (const lang of ['en', 'hi', 'mr'] as const) {
       const options = getLocalizedAreaOptions(lang);
-      const locale = lang === 'en' ? 'en-IN' : lang === 'hi' ? 'hi-IN' : 'mr-IN';
+      const locale =
+        lang === 'en' ? 'en-IN' : lang === 'hi' ? 'hi-IN' : 'mr-IN';
       const labels = options.map((opt) => opt.label);
       const sortedLabels = [...labels].sort((a, b) =>
         a.localeCompare(b, locale),

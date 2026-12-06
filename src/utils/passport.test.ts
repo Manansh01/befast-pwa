@@ -111,8 +111,12 @@ describe('passport.ts pure payload & v2 storage migration', () => {
     expect(payload).toContain('Emergency contact: not provided');
     expect(payload).not.toContain('Patient age: 72');
     expect(payload).not.toContain('9876543210');
-    expect(payload).toContain('Nearest stroke hospital: Ruby Hall Clinic, Sassoon Road');
-    expect(payload).toContain('Directions: https://www.google.com/maps/dir/?api=1&destination=');
+    expect(payload).toContain(
+      'Nearest stroke hospital: Ruby Hall Clinic, Sassoon Road',
+    );
+    expect(payload).toContain(
+      'Directions: https://www.google.com/maps/dir/?api=1&destination=',
+    );
   });
 
   it('migrates v1 storage to v2, drops LKW/createdAtIso, sets savedAtIso=null, and deletes v1', () => {

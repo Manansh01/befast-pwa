@@ -7,7 +7,8 @@ const LOCALE_COLLATE_MAP: Record<Language, string> = {
   mr: 'mr-IN',
 };
 
-export const PUNE_HOSPITALS: StrokeHospital[] = rawHospitals as StrokeHospital[];
+export const PUNE_HOSPITALS: StrokeHospital[] =
+  rawHospitals as StrokeHospital[];
 
 export interface LocalizedAreaOption {
   key: string;

@@ -109,9 +109,6 @@ describe('StrokePassportCard confirmation & episode reset', () => {
     expect(afterConfirmPayload).toContain('Blood thinners: yes');
     expect(afterConfirmPayload).toContain('Patient age: 68');
     expect(afterConfirmPayload).toContain('Emergency contact: 9876543210');
-
-    console.info('SAMPLE_BEFORE_CONFIRM:\n' + beforeConfirmPayload);
-    console.info('SAMPLE_AFTER_CONFIRM:\n' + afterConfirmPayload);
   });
 
   it('shows dateless banner for migrated v1 data and removes values when "Clear" is tapped', () => {
@@ -142,7 +139,9 @@ describe('StrokePassportCard confirmation & episode reset', () => {
       ),
     ).toBeNull();
     expect(window.localStorage.getItem(PASSPORT_STORAGE_KEY_V2)).toBeNull();
-    expect(window.localStorage.getItem(LEGACY_PASSPORT_STORAGE_KEY_V1)).toBeNull();
+    expect(
+      window.localStorage.getItem(LEGACY_PASSPORT_STORAGE_KEY_V1),
+    ).toBeNull();
     expect(
       (screen.getByLabelText('Patient Age') as HTMLInputElement).value,
     ).toBe('');
@@ -150,11 +149,7 @@ describe('StrokePassportCard confirmation & episode reset', () => {
 
   it('resets per-episode LKW on Start Over remount (new key) and clears everything on Clear Saved Passport', () => {
     const { rerender } = render(
-      <StrokePassportCard
-        key={1}
-        language="en"
-        outcome={ESCALATION_OUTCOME}
-      />,
+      <StrokePassportCard key={1} language="en" outcome={ESCALATION_OUTCOME} />,
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Within 30 mins' }));
@@ -168,11 +163,7 @@ describe('StrokePassportCard confirmation & episode reset', () => {
 
     // Simulate Start Over -> new triageEpisodeId remount
     rerender(
-      <StrokePassportCard
-        key={2}
-        language="en"
-        outcome={ESCALATION_OUTCOME}
-      />,
+      <StrokePassportCard key={2} language="en" outcome={ESCALATION_OUTCOME} />,
     );
 
     // LKW must be reset for the new episode while saved age requires confirmation

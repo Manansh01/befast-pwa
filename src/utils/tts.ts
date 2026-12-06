@@ -160,7 +160,9 @@ export function selectBestVoice(
         null
       );
     case 'hi':
-      return pickBestMatchForTiers(voices, ['hi-in', 'hi']) ?? voices[0] ?? null;
+      return (
+        pickBestMatchForTiers(voices, ['hi-in', 'hi']) ?? voices[0] ?? null
+      );
     case 'mr':
       return (
         pickBestMatchForTiers(voices, ['mr-in', 'mr']) ??

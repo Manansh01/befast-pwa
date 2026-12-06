@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
-// @ts-expect-error Node built-in module without @types/node in tsconfig
 import fs from 'node:fs';
-// @ts-expect-error Node built-in module without @types/node in tsconfig
 import path from 'node:path';
-// @ts-expect-error Node built-in module without @types/node in tsconfig
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -89,25 +86,72 @@ describe('Design system tokens & WCAG AA contrast', () => {
     const checkPairs = (mode: string, tokens: Record<string, string>) => {
       const textPairs: Array<[string, string, string]> = [
         ['text on bg', tok(tokens, '--color-text'), tok(tokens, '--color-bg')],
-        ['text on surface', tok(tokens, '--color-text'), tok(tokens, '--color-surface')],
-        ['text on surface-muted', tok(tokens, '--color-text'), tok(tokens, '--color-surface-muted')],
-        ['text-muted on bg', tok(tokens, '--color-text-muted'), tok(tokens, '--color-bg')],
-        ['text-muted on surface', tok(tokens, '--color-text-muted'), tok(tokens, '--color-surface')],
-        ['text-muted on surface-muted', tok(tokens, '--color-text-muted'), tok(tokens, '--color-surface-muted')],
+        [
+          'text on surface',
+          tok(tokens, '--color-text'),
+          tok(tokens, '--color-surface'),
+        ],
+        [
+          'text on surface-muted',
+          tok(tokens, '--color-text'),
+          tok(tokens, '--color-surface-muted'),
+        ],
+        [
+          'text-muted on bg',
+          tok(tokens, '--color-text-muted'),
+          tok(tokens, '--color-bg'),
+        ],
+        [
+          'text-muted on surface',
+          tok(tokens, '--color-text-muted'),
+          tok(tokens, '--color-surface'),
+        ],
+        [
+          'text-muted on surface-muted',
+          tok(tokens, '--color-text-muted'),
+          tok(tokens, '--color-surface-muted'),
+        ],
         ['white on emergency', '#FFFFFF', tok(tokens, '--color-emergency')],
         ['white on unsure', '#FFFFFF', tok(tokens, '--color-unsure')],
         ['white on calm', '#FFFFFF', tok(tokens, '--color-calm')],
-        ['emergency-text on emergency-soft', tok(tokens, '--color-emergency-text'), tok(tokens, '--color-emergency-soft')],
-        ['emergency-text on surface', tok(tokens, '--color-emergency-text'), tok(tokens, '--color-surface')],
-        ['unsure-text on unsure-soft', tok(tokens, '--color-unsure-text'), tok(tokens, '--color-unsure-soft')],
-        ['unsure-text on surface', tok(tokens, '--color-unsure-text'), tok(tokens, '--color-surface')],
-        ['calm-text on calm-soft', tok(tokens, '--color-calm-text'), tok(tokens, '--color-calm-soft')],
-        ['calm-text on surface', tok(tokens, '--color-calm-text'), tok(tokens, '--color-surface')],
+        [
+          'emergency-text on emergency-soft',
+          tok(tokens, '--color-emergency-text'),
+          tok(tokens, '--color-emergency-soft'),
+        ],
+        [
+          'emergency-text on surface',
+          tok(tokens, '--color-emergency-text'),
+          tok(tokens, '--color-surface'),
+        ],
+        [
+          'unsure-text on unsure-soft',
+          tok(tokens, '--color-unsure-text'),
+          tok(tokens, '--color-unsure-soft'),
+        ],
+        [
+          'unsure-text on surface',
+          tok(tokens, '--color-unsure-text'),
+          tok(tokens, '--color-surface'),
+        ],
+        [
+          'calm-text on calm-soft',
+          tok(tokens, '--color-calm-text'),
+          tok(tokens, '--color-calm-soft'),
+        ],
+        [
+          'calm-text on surface',
+          tok(tokens, '--color-calm-text'),
+          tok(tokens, '--color-surface'),
+        ],
       ];
 
       for (const [label, fg, bg] of textPairs) {
         const ratio = contrastRatio(fg, bg);
-        expect(ratio, `${mode}: ${label} (${fg} on ${bg}) = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(4.5);
+        expect(
+          ratio,
+          `${mode}: ${label} (${fg} on ${bg}) = ${ratio.toFixed(2)}`,
+        ).toBeGreaterThanOrEqual(4.5);
       }
     };
 
@@ -118,16 +162,39 @@ describe('Design system tokens & WCAG AA contrast', () => {
   it('meets WCAG AA >= 3.0:1 for UI/border pairs in light and dark modes', () => {
     const checkUi = (mode: string, tokens: Record<string, string>) => {
       const uiPairs: Array<[string, string, string]> = [
-        ['border on bg', tok(tokens, '--color-border'), tok(tokens, '--color-bg')],
-        ['border on surface', tok(tokens, '--color-border'), tok(tokens, '--color-surface')],
-        ['emergency on surface', tok(tokens, '--color-emergency'), tok(tokens, '--color-surface')],
-        ['unsure on surface', tok(tokens, '--color-unsure'), tok(tokens, '--color-surface')],
-        ['calm on surface', tok(tokens, '--color-calm'), tok(tokens, '--color-surface')],
+        [
+          'border on bg',
+          tok(tokens, '--color-border'),
+          tok(tokens, '--color-bg'),
+        ],
+        [
+          'border on surface',
+          tok(tokens, '--color-border'),
+          tok(tokens, '--color-surface'),
+        ],
+        [
+          'emergency on surface',
+          tok(tokens, '--color-emergency'),
+          tok(tokens, '--color-surface'),
+        ],
+        [
+          'unsure on surface',
+          tok(tokens, '--color-unsure'),
+          tok(tokens, '--color-surface'),
+        ],
+        [
+          'calm on surface',
+          tok(tokens, '--color-calm'),
+          tok(tokens, '--color-surface'),
+        ],
       ];
 
       for (const [label, fg, bg] of uiPairs) {
         const ratio = contrastRatio(fg, bg);
-        expect(ratio, `${mode}: ${label} (${fg} on ${bg}) = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(3.0);
+        expect(
+          ratio,
+          `${mode}: ${label} (${fg} on ${bg}) = ${ratio.toFixed(2)}`,
+        ).toBeGreaterThanOrEqual(3.0);
       }
     };
 
@@ -136,7 +203,10 @@ describe('Design system tokens & WCAG AA contrast', () => {
   });
 
   it('bundles self-hosted Inter variable font <= 150 KB', () => {
-    const fontPath = path.join(projectRoot, 'public/fonts/inter-var-latin.woff2');
+    const fontPath = path.join(
+      projectRoot,
+      'public/fonts/inter-var-latin.woff2',
+    );
     expect(fs.existsSync(fontPath)).toBe(true);
     const stat = fs.statSync(fontPath);
     expect(stat.size).toBeGreaterThan(0);

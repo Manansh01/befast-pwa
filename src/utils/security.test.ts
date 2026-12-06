@@ -1,6 +1,4 @@
-// @ts-expect-error Node built-ins available in Vitest node environment
 import fs from 'node:fs';
-// @ts-expect-error Node built-ins available in Vitest node environment
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {

@@ -32,11 +32,7 @@ import {
 } from '../utils/passport';
 
 type LastKnownWellKey =
-  | 'within30Min'
-  | 'min30To3Hr'
-  | 'hr3To4Half'
-  | 'over4HalfOrWakeUp'
-  | 'unsure';
+  'within30Min' | 'min30To3Hr' | 'hr3To4Half' | 'over4HalfOrWakeUp' | 'unsure';
 
 const LAST_KNOWN_WELL_KEYS: readonly LastKnownWellKey[] = [
   'within30Min',
@@ -66,8 +62,8 @@ function formatSigns(
 export interface StrokePassportCardProps {
   language: Language;
   outcome: TriageOutcome;
-  nearestHospital?: RankedHospital;
-  onAnnounce?: (message: string) => void;
+  nearestHospital?: RankedHospital | undefined;
+  onAnnounce?: ((message: string) => void) | undefined;
 }
 
 function checkStorageAvailable(): boolean {
@@ -106,7 +102,6 @@ export function StrokePassportCard({
     if (lastKnownWellSelectedAt === null) {
       return;
     }
-    setNowMs(Date.now());
     const id = window.setInterval(() => {
       setNowMs(Date.now());
     }, 60_000);
@@ -357,8 +352,10 @@ export function StrokePassportCard({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => {
+                  const selectedNow = new Date();
                   setLastKnownWell(canonicalValue);
-                  setLastKnownWellSelectedAt(new Date());
+                  setLastKnownWellSelectedAt(selectedNow);
+                  setNowMs(selectedNow.getTime());
                 }}
                 className={`w-full min-h-[48px] min-w-[48px] rounded-2xl border-2 px-4 py-3 text-left text-[20px] font-semibold leading-snug break-words cursor-pointer transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-emergency)] ${
                   isSelected

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+.vite/
+docs/reports/
+docs/sbom.json
+package-lock.json
+src/engine/decisionEngine.test.ts
+debug.log

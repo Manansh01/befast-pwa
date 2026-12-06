@@ -25,7 +25,7 @@ export interface PassportPayloadInput {
   patientAge: string;
   emergencyContactPhone: string;
   semiPersistentConfirmed: boolean;
-  nearestHospital?: RankedHospital;
+  nearestHospital?: RankedHospital | undefined;
 }
 
 export interface LoadedPassportState {
@@ -49,8 +49,12 @@ const MAX_PHONE_DIGITS = 15;
  * so manipulated inputs cannot inject extra lines or forged fields.
  */
 export function stripControlChars(value: string, maxLength: number): string {
-  // eslint-disable-next-line no-control-regex
-  const cleaned = value.replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim();
+  let noControls = '';
+  for (let i = 0; i < value.length; i += 1) {
+    const code = value.charCodeAt(i);
+    noControls += code <= 0x1f || code === 0x7f ? ' ' : (value[i] ?? '');
+  }
+  const cleaned = noControls.replace(/\s+/g, ' ').trim();
   return cleaned.slice(0, maxLength);
 }
 

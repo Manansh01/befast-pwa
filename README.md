@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-0F172A.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/Version-0.6.0-0F172A.svg)](CHANGELOG.md)
 [![Vitest](https://img.shields.io/badge/Vitest-49%20tests%20%2F%2011%20files-16A34A)](docs/testing.md)
-[![Playwright](https://img.shields.io/badge/Playwright-18%20cases%20(9x2)-16A34A)](docs/testing.md)
+[![Playwright](https://img.shields.io/badge/Playwright-18%20cases%20%289x2%29-16A34A)](docs/testing.md)
 
 > **Triage-Awareness Aid Only:** This app is not a medical diagnosis or medical device. See [MEDICAL_DISCLAIMER.md](MEDICAL_DISCLAIMER.md).
 
@@ -14,7 +14,7 @@
 
 ## The problem
 
-In acute ischemic stroke, an estimated ~1.9–2.0 million neurons are lost every minute without treatment ([Saver, *Stroke* 2006](https://pubmed.ncbi.nlm.nih.gov/16339467/)). Traditional FAST screening misses ~14.1% of acute strokes—often balance or vision symptoms—compared with 4.4% when **Balance** and **Eyes** are added (`BE-FAST`, [Aroor et al., *Stroke* 2017](https://pubmed.ncbi.nlm.nih.gov/28082668/)).
+In acute ischemic stroke, an estimated ~1.9–2.0 million neurons are lost every minute without treatment ([Saver, _Stroke_ 2006](https://pubmed.ncbi.nlm.nih.gov/16339467/)). Traditional FAST screening misses ~14.1% of acute strokes—often balance or vision symptoms—compared with 4.4% when **Balance** and **Eyes** are added (`BE-FAST`, [Aroor et al., _Stroke_ 2017](https://pubmed.ncbi.nlm.nih.gov/28082668/)).
 
 During an emergency in India, bystanders often face panic, low-connectivity mobile zones, unfamiliarity with English medical terms, and delays communicating symptom-onset time or blood-thinner status to emergency responders.
 
@@ -23,6 +23,7 @@ During an emergency in India, bystanders often face panic, low-connectivity mobi
 ## The solution
 
 **BE-FAST Stroke Check** is a zero-backend Progressive Web App built for low-end Android phones (`360px` width) that runs completely offline after first visit:
+
 - Walks bystanders through all **5 BE-FAST domains** (`Balance`, `Eyes`, `Face`, `Arm`, `Speech`) in plain **English, हिन्दी, or मराठी**.
 - Keeps a red **`108` ambulance call button** sticky and unobstructed on every screen (`top >= 0`).
 - Routes any `Yes` or conservative `Not Sure` sign to an **Emergency Escalation** view with nearest **Pune stroke hospitals** (`4s` GPS timeout + manual area fallback) and a scannable **QR Stroke Passport** with live `Last known well` elapsed timer, clipboard copy, and WhatsApp/SMS share links.
@@ -45,12 +46,12 @@ During an emergency in India, bystanders often face panic, low-connectivity mobi
 - **Live URL:** _Not deployed yet (run locally via `npm run preview`)_
 - **Demo Video:** _Not recorded yet_
 
-| Wizard (`en`) | Wizard (`hi`) | Wizard (`mr`) |
-|---|---|---|
+| Wizard (`en`)                                                                  | Wizard (`hi`)                                                                | Wizard (`mr`)                                                                  |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | ![BE-FAST Wizard Step 1 in English at 360x800](docs/screenshots/wizard-en.png) | ![BE-FAST Wizard Step 1 in Hindi at 360x800](docs/screenshots/wizard-hi.png) | ![BE-FAST Wizard Step 1 in Marathi at 360x800](docs/screenshots/wizard-mr.png) |
 
-| Escalation & `108` | Monitor (`All No`) | Pune Hospital Finder | Stroke Passport & QR |
-|---|---|---|---|
+| Escalation & `108`                                                                               | Monitor (`All No`)                                                                         | Pune Hospital Finder                                                            | Stroke Passport & QR                                                                        |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | ![Emergency Stroke Escalation screen with sticky 108 header](docs/screenshots/escalation-en.png) | ![Calm Monitor screen when no BE-FAST signs are reported](docs/screenshots/monitor-en.png) | ![Pune Hospital Finder filtered to Hadapsar](docs/screenshots/hospitals-en.png) | ![Emergency Stroke Passport with QR code and share links](docs/screenshots/passport-en.png) |
 
 ---
@@ -111,6 +112,7 @@ npm run verify
 ```
 
 Runs sequentially:
+
 1. `npm run typecheck` (`tsc --noEmit`)
 2. `npm test` (`vitest run` — **49 tests across 11 files**)
 3. `npm run build` (`scripts/validate-hospitals.mjs` + Vite + Workbox SW)
@@ -157,12 +159,12 @@ Additional check: `npm run audit:prod` (`npm audit --omit=dev --audit-level=high
 
 ## Testing
 
-| Layer | Coverage | Result |
-|---|---|---|
-| TypeScript (`tsc --noEmit`) | Strict type checking + `TranslationSchema` `satisfies` check | **PASS** |
-| Dataset validator (`scripts/validate-hospitals.mjs`) | 10 Pune hospitals, bounds, `+91` phones, `BUG-012` duplicate-phone warning | **PASS** |
-| **Vitest (`11` files)** | 1,024-combo triage engine, Haversine ranker, passport `v2`, security scans, design tokens, haptics, LKW timer, clipboard, install banner, TTS, `vitest-axe` | **49/49 PASS** |
-| **Playwright Chromium (`360×800` & `360×640`)** | `9` e2e specs × `2` viewports (5-step flow, Monitor, sticky `tel:108`, `en`/`hi`/`mr` matrix, WCAG invariants, Passport staleness, SW offline reload, 4s GPS fallback, Hadapsar/Magarpatta ranking, 0 console/network errors) | **18/18 PASS** |
+| Layer                                                | Coverage                                                                                                                                                                                                                      | Result         |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| TypeScript (`tsc --noEmit`)                          | Strict type checking + `TranslationSchema` `satisfies` check                                                                                                                                                                  | **PASS**       |
+| Dataset validator (`scripts/validate-hospitals.mjs`) | 10 Pune hospitals, bounds, `+91` phones, `BUG-012` duplicate-phone warning                                                                                                                                                    | **PASS**       |
+| **Vitest (`11` files)**                              | 1,024-combo triage engine, Haversine ranker, passport `v2`, security scans, design tokens, haptics, LKW timer, clipboard, install banner, TTS, `vitest-axe`                                                                   | **49/49 PASS** |
+| **Playwright Chromium (`360×800` & `360×640`)**      | `9` e2e specs × `2` viewports (5-step flow, Monitor, sticky `tel:108`, `en`/`hi`/`mr` matrix, WCAG invariants, Passport staleness, SW offline reload, 4s GPS fallback, Hadapsar/Magarpatta ranking, 0 console/network errors) | **18/18 PASS** |
 
 ---
 
@@ -170,15 +172,15 @@ Additional check: `npm run audit:prod` (`npm audit --omit=dev --audit-level=high
 
 Measured on `npm run build` (`vite build`) and headless Lighthouse against `http://localhost:4173` ([report](docs/reports/lighthouse.report.html)):
 
-| Metric / Asset | Measured Value |
-|---|---|
-| JS Bundle (`dist/assets/index-*.js`) | `342.82 kB` (**`99.95 kB` gzipped**) |
-| CSS Bundle (`dist/assets/index-*.css`) | `22.97 kB` (**`5.66 kB` gzipped**) |
-| Precache (`dist/sw.js`) | `10` entries (`406.13 KiB`), including `inter-var-latin.woff2` (`47.1 KB`) |
-| Lighthouse Performance | **99** (`FCP 0.9 s`, `LCP 2.0 s`, `TBT 0 ms`, `CLS 0.015`) |
-| Lighthouse Accessibility | **100** |
-| Lighthouse Best Practices | **100** |
-| Lighthouse SEO | **82** (missing `<meta name="description">` and `robots.txt`) |
+| Metric / Asset                         | Measured Value                                                             |
+| -------------------------------------- | -------------------------------------------------------------------------- |
+| JS Bundle (`dist/assets/index-*.js`)   | `342.82 kB` (**`99.95 kB` gzipped**)                                       |
+| CSS Bundle (`dist/assets/index-*.css`) | `22.97 kB` (**`5.66 kB` gzipped**)                                         |
+| Precache (`dist/sw.js`)                | `10` entries (`406.13 KiB`), including `inter-var-latin.woff2` (`47.1 KB`) |
+| Lighthouse Performance                 | **99** (`FCP 0.9 s`, `LCP 2.0 s`, `TBT 0 ms`, `CLS 0.015`)                 |
+| Lighthouse Accessibility               | **100**                                                                    |
+| Lighthouse Best Practices              | **100**                                                                    |
+| Lighthouse SEO                         | **82** (missing `<meta name="description">` and `robots.txt`)              |
 
 ---
 
@@ -238,6 +240,6 @@ Licensed under the [MIT License](LICENSE).
 
 ## Acknowledgements
 
-- Clinical BE-FAST sensitivity evidence: Aroor, Singh, & Goldstein (*Stroke* 2017, PMID `28082668`); Saver (*Stroke* 2006, PMID `16339467`).
+- Clinical BE-FAST sensitivity evidence: Aroor, Singh, & Goldstein (_Stroke_ 2017, PMID `28082668`); Saver (_Stroke_ 2006, PMID `16339467`).
 - Font: `Inter` (`@fontsource-variable/inter`, SIL Open Font License 1.1).
 - Built with React, Vite, Tailwind CSS, `vite-plugin-pwa`, `lucide-react`, and `qrcode.react`.

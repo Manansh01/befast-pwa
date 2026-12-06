@@ -32,7 +32,9 @@ test.describe('BE-FAST PWA End-to-End Safety & Regression Suite', () => {
       }),
     ).toBeVisible();
 
-    const alertBox = page.locator('section[aria-labelledby="escalate-screen-heading"]');
+    const alertBox = page.locator(
+      'section[aria-labelledby="escalate-screen-heading"]',
+    );
     await expect(alertBox).toContainText('Positive Signs: Balance, Arm');
     await expect(alertBox).toContainText('Unsure Signs: Eyes, Speech');
     guards.assertClean();
@@ -57,7 +59,9 @@ test.describe('BE-FAST PWA End-to-End Safety & Regression Suite', () => {
         .locator('section[aria-labelledby="monitor-screen-heading"]')
         .getByRole('link', { name: 'Call 108 Ambulance' }),
     ).toHaveAttribute('href', 'tel:108');
-    await expect(page.getByRole('button', { name: 'Start Over' })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Start Over' }),
+    ).toBeVisible();
     guards.assertClean();
   });
 
@@ -193,24 +197,28 @@ test.describe('BE-FAST PWA End-to-End Safety & Regression Suite', () => {
           const h = el as HTMLElement;
           if (h.offsetWidth <= 0 || h.offsetHeight <= 0) continue;
           const hasDirectText = Array.from(el.childNodes).some(
-            (n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim().length > 0,
+            (n) =>
+              n.nodeType === Node.TEXT_NODE &&
+              (n.textContent ?? '').trim().length > 0,
           );
           if (hasDirectText) {
             const fs = parseFloat(getComputedStyle(h).fontSize);
             if (fs < 20) {
-              smallFonts.push(`${h.tagName}(${fs}px):${h.textContent?.trim().slice(0, 25)}`);
+              smallFonts.push(
+                `${h.tagName}(${fs}px):${h.textContent?.trim().slice(0, 25)}`,
+              );
             }
           }
         }
 
         const smallTargets: string[] = [];
         const tightGaps: string[] = [];
-        const controls = Array.from(document.querySelectorAll('a, button')).filter(
-          (el) => {
-            const r = el.getBoundingClientRect();
-            return r.width > 0 && r.height > 0;
-          },
-        );
+        const controls = Array.from(
+          document.querySelectorAll('a, button'),
+        ).filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.width > 0 && r.height > 0;
+        });
         for (const el of controls) {
           const r = el.getBoundingClientRect();
           if (r.width < 47.5 || r.height < 47.5) {
@@ -248,7 +256,9 @@ test.describe('BE-FAST PWA End-to-End Safety & Regression Suite', () => {
         )) {
           const ctaCount = card.querySelectorAll('a, button').length;
           if (ctaCount > 2) {
-            overCtaCards.push(`${card.querySelector('h3')?.textContent}:${ctaCount}`);
+            overCtaCards.push(
+              `${card.querySelector('h3')?.textContent}:${ctaCount}`,
+            );
           }
         }
 
@@ -266,7 +276,9 @@ test.describe('BE-FAST PWA End-to-End Safety & Regression Suite', () => {
     await expect(page.getByTestId('lkw-timer-chip')).toContainText(
       'Set when they were last well',
     );
-    await expect(page.getByRole('button', { name: 'Copy summary' })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Copy summary' }),
+    ).toBeVisible();
     await checkScreenInvariants();
     guards.assertClean();
   });
@@ -288,7 +300,9 @@ test.describe('BE-FAST PWA End-to-End Safety & Regression Suite', () => {
     await page.reload();
     await completeWizard(page, ['Yes', 'No', 'No', 'No', 'No']);
 
-    await expect(page.getByText(/Saved details from .*Still correct\?/)).toBeVisible();
+    await expect(
+      page.getByText(/Saved details from .*Still correct\?/),
+    ).toBeVisible();
     const beforePayload = await getWhatsAppPayload(page);
     expect(beforePayload).toContain('Last known well: not provided');
     expect(beforePayload).toContain('Blood thinners: not provided');
@@ -346,7 +360,9 @@ test.describe('BE-FAST PWA End-to-End Safety & Regression Suite', () => {
         }),
       ).toBeVisible();
       await expect(
-        page.locator('section[aria-labelledby="hospital-finder-heading"] article').first(),
+        page
+          .locator('section[aria-labelledby="hospital-finder-heading"] article')
+          .first(),
       ).toBeVisible();
     } finally {
       await context.setOffline(false);
@@ -374,14 +390,18 @@ test.describe('BE-FAST PWA End-to-End Safety & Regression Suite', () => {
     await completeWizard(page, ['Yes', 'No', 'No', 'No', 'No']);
 
     await expect(
-      page.getByText('GPS unavailable — choose your area or call a hospital below'),
+      page.getByText(
+        'GPS unavailable — choose your area or call a hospital below',
+      ),
     ).toBeVisible({ timeout: 6000 });
     await expect(page.locator('[role="dialog"]')).toHaveCount(0);
 
     await page.locator('#pune-area-select').selectOption('hadapsar');
     await expect(
       page
-        .locator('section[aria-labelledby="hospital-finder-heading"] article h3')
+        .locator(
+          'section[aria-labelledby="hospital-finder-heading"] article h3',
+        )
         .first(),
     ).toContainText('Hadapsar');
 

@@ -4,7 +4,10 @@ import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const defaultDatasetPath = path.resolve(__dirname, '../src/data/hospitals.json');
+const defaultDatasetPath = path.resolve(
+  __dirname,
+  '../src/data/hospitals.json',
+);
 const datasetPath = process.argv[2]
   ? path.resolve(process.cwd(), process.argv[2])
   : defaultDatasetPath;
@@ -87,7 +90,11 @@ if (!Array.isArray(hospitals) || hospitals.length === 0) {
       checkNoEdgeWhitespace(hospital.area_mr, `${prefix}.area_mr`, errors);
     }
 
-    checkNoEdgeWhitespace(hospital.capabilities, `${prefix}.capabilities`, errors);
+    checkNoEdgeWhitespace(
+      hospital.capabilities,
+      `${prefix}.capabilities`,
+      errors,
+    );
 
     if (
       typeof hospital.lat !== 'number' ||

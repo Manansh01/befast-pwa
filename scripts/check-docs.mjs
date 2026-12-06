@@ -79,7 +79,11 @@ function collectMarkdownFiles(dirRel) {
   for (const entry of fs.readdirSync(dirAbs, { withFileTypes: true })) {
     const rel = dirRel ? `${dirRel}/${entry.name}` : entry.name;
     if (entry.isDirectory()) {
-      if (['node_modules', 'dist', 'test-results', 'playwright-report'].includes(entry.name)) {
+      if (
+        ['node_modules', 'dist', 'test-results', 'playwright-report'].includes(
+          entry.name,
+        )
+      ) {
         continue;
       }
       if (dirRel === '' && entry.name !== 'docs') {
@@ -137,7 +141,9 @@ for (const rel of mdFiles) {
 // 3. Verify separate layer counts against real test runs / source files
 function countSourceFiles(dirRel, pattern) {
   let count = 0;
-  for (const entry of fs.readdirSync(path.join(root, dirRel), { withFileTypes: true })) {
+  for (const entry of fs.readdirSync(path.join(root, dirRel), {
+    withFileTypes: true,
+  })) {
     const rel = `${dirRel}/${entry.name}`;
     if (entry.isDirectory()) {
       count += countSourceFiles(rel, pattern);
@@ -149,10 +155,17 @@ function countSourceFiles(dirRel, pattern) {
 }
 
 const vitestFileCount = countSourceFiles('src', /\.test\.tsx?$/);
-const e2eContent = fs.readFileSync(path.join(root, 'e2e/befast.spec.ts'), 'utf8');
+const e2eContent = fs.readFileSync(
+  path.join(root, 'e2e/befast.spec.ts'),
+  'utf8',
+);
 const e2eSpecCount = (e2eContent.match(/^\s*test\s*\(/gm) ?? []).length;
-const pwConfig = fs.readFileSync(path.join(root, 'playwright.config.ts'), 'utf8');
-const viewportProjectsCount = (pwConfig.match(/name:\s*['"]chromium-/g) ?? []).length;
+const pwConfig = fs.readFileSync(
+  path.join(root, 'playwright.config.ts'),
+  'utf8',
+);
+const viewportProjectsCount = (pwConfig.match(/name:\s*['"]chromium-/g) ?? [])
+  .length;
 const expectedE2eCases = e2eSpecCount * viewportProjectsCount;
 
 // Run vitest with JSON output in memory/tmp to cross-check real Vitest test count
@@ -160,7 +173,11 @@ let realVitestTests = null;
 try {
   const vitestOut = execFileSync(
     process.execPath,
-    [path.join(root, 'node_modules/vitest/vitest.mjs'), 'run', '--reporter=json'],
+    [
+      path.join(root, 'node_modules/vitest/vitest.mjs'),
+      'run',
+      '--reporter=json',
+    ],
     { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
   );
   const parsed = JSON.parse(vitestOut);
@@ -191,7 +208,9 @@ for (const rel of countCheckedDocs) {
     errors.push(`${rel}: missing Vitest file count (${vitestFileCount})`);
   }
   if (!content.includes(String(expectedE2eCases))) {
-    errors.push(`${rel}: missing Playwright e2e case count (${expectedE2eCases})`);
+    errors.push(
+      `${rel}: missing Playwright e2e case count (${expectedE2eCases})`,
+    );
   }
 }
 
@@ -204,7 +223,11 @@ if (fs.existsSync(lhPath)) {
   const bp = Math.round((lh.categories?.['best-practices']?.score ?? 0) * 100);
   const seo = Math.round((lh.categories?.seo?.score ?? 0) * 100);
 
-  for (const rel of ['README.md', 'docs/JUDGES.md', 'docs/releases/v0.6.0.md']) {
+  for (const rel of [
+    'README.md',
+    'docs/JUDGES.md',
+    'docs/releases/v0.6.0.md',
+  ]) {
     const abs = path.join(root, rel);
     if (!fs.existsSync(abs)) continue;
     const content = fs.readFileSync(abs, 'utf8');

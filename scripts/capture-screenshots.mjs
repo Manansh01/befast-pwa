@@ -89,7 +89,9 @@ async function main() {
     await page.getByRole('button', { name: 'Within 30 mins' }).click();
     await page.locator('#passport-patient-age').fill('64');
     await page
-      .locator('section[aria-labelledby="stroke-passport-heading"] svg[height="180"]')
+      .locator(
+        'section[aria-labelledby="stroke-passport-heading"] svg[height="180"]',
+      )
       .scrollIntoViewIfNeeded();
     await page.screenshot({
       path: path.join(OUT_DIR, 'passport-en.png'),
@@ -101,9 +103,7 @@ async function main() {
     for (let i = 0; i < 5; i += 1) {
       await page.getByRole('button', { name: 'No', exact: true }).click();
     }
-    await page
-      .locator('#monitor-screen-heading')
-      .waitFor({ state: 'visible' });
+    await page.locator('#monitor-screen-heading').waitFor({ state: 'visible' });
     await page.screenshot({
       path: path.join(OUT_DIR, 'monitor-en.png'),
       fullPage: false,

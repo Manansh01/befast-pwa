@@ -95,7 +95,10 @@ describe('App accessibility, focus management, metadata, TTS honesty & axe', () 
 
     Object.defineProperty(navigator, 'geolocation', {
       value: {
-        getCurrentPosition: (_success: PositionCallback, error: PositionErrorCallback) => {
+        getCurrentPosition: (
+          _success: PositionCallback,
+          error: PositionErrorCallback,
+        ) => {
           error({
             code: 1,
             message: 'denied',
@@ -137,7 +140,10 @@ describe('App accessibility, focus management, metadata, TTS honesty & axe', () 
 
     // Step 1 -> Step 2 (Next) moves focus to new <h1> and updates same mounted live region
     fireEvent.click(screen.getByRole('button', { name: 'Yes' }));
-    const step2Heading = screen.getByRole('heading', { level: 1, name: 'Eyes' });
+    const step2Heading = screen.getByRole('heading', {
+      level: 1,
+      name: 'Eyes',
+    });
     expect(document.activeElement).toBe(step2Heading);
     expect(container.querySelector('[aria-live="polite"]')).toBe(liveRegion);
     expect(liveRegion?.textContent).toBe('Step 2 of 5: Eyes');
@@ -191,9 +197,7 @@ describe('App accessibility, focus management, metadata, TTS honesty & axe', () 
       fireEvent.click(listenBtnMr);
     });
 
-    expect(
-      screen.getByText('या फोनवर आवाज हिंदी मध्ये ऐकवली गेली.'),
-    ).toBeTruthy();
+    expect(screen.getByText('या फोनवर आवाज हिंदी मध्ये ऐकवली गेली.')).toBeTruthy();
 
     // Language switch cancels active speech
     fireEvent.click(screen.getByRole('button', { name: 'English' }));
@@ -237,7 +241,9 @@ describe('App accessibility, focus management, metadata, TTS honesty & axe', () 
 
     // Wizard screen
     await waitFor(() => {
-      expect(screen.getByRole('heading', { level: 1, name: 'Balance' })).toBeTruthy();
+      expect(
+        screen.getByRole('heading', { level: 1, name: 'Balance' }),
+      ).toBeTruthy();
     });
     const wizardResults = await axe(container, {
       rules: { 'color-contrast': { enabled: false } },

@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [0.6.0] - 2026-12-06
 
 ### Added
+
 - Haptics (`src/utils/haptics.ts`), live Last-Known-Well elapsed timer chip, dismissible `beforeinstallprompt` install banner + offline-ready toast, `Copy summary` clipboard action with `aria-live` announcement, skeleton distance placeholders, geolocation-denied & storage-unavailable states, `prefers-contrast: more` rules, and non-blocking CSS shell fade-in (`8119b0a`).
 - Playwright e2e regression suite (`9` specs × `2` viewports = `18` cases) and duplicate-phone warning (`BUG-012`) in `scripts/validate-hospitals.mjs` (`b27ee58`).
 - Threat model (`docs/threat-model.md`), deployment headers (`public/_headers`, `docs/deployment.md`), license inventory (`docs/licenses.md`), and CycloneDX SBOM (`docs/sbom.json`) (`SEC-001`, `SEC-005`, `dd2155a`).
@@ -19,9 +20,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Complete documentation & governance suite (`README.md`, `docs/JUDGES.md`, `docs/SUBMISSION.md`, `docs/architecture.md`, `docs/clinical-basis.md`, `docs/accessibility.md`, `docs/testing.md`, `docs/data-sources.md`, `docs/i18n-guide.md`, `docs/known-issues.md`, `docs/traceability.md`, `docs/adr/`, `docs/releases/v0.6.0.md`, `LICENSE`, `SECURITY.md`, `PRIVACY.md`, `MEDICAL_DISCLAIMER.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `CODEOWNERS`, `SUPPORT.md`, `CITATION.cff`, `llms.txt`), CI/Release GitHub Actions workflows (`.github/workflows/ci.yml`, `.github/workflows/release.yml`), `scripts/check-docs.mjs`, Playwright `360×800` screenshots, and Lighthouse report (`Performance 99`, `Accessibility 100`, `Best Practices 100`, `SEO 82`).
 
 ### Changed
+
 - Visual design system (`docs/design-system.md`, `95b9c66`): semantic light and dark color tokens in `src/index.css` (`>= 4.5:1` text and `>= 3:1` UI WCAG AA contrast, verified by `src/utils/themeTokens.test.ts`), self-hosted `Inter` variable font (`public/fonts/inter-var-latin.woff2`, precached offline), `<= 72px` sticky header with segmented `EN | हि | म` switcher, 5-step `B E F A S` progress bar, inline SVG step illustrations, tactile answer cards, red Escalation hero card with primary `Call 108 now` CTA and sign chips, calm green Monitor card, and global `prefers-reduced-motion: reduce` support.
 
 ### Security
+
 - Enforced strict Content Security Policy in `index.html` and HTTP header templates without `'unsafe-eval'` or script/style `'unsafe-inline'` (`SEC-001`, `dd2155a`).
 - Hardened `localStorage` parsing with strict schema validation and added control-character stripping + length caps + URI sanitization (`tel:`, `sms:`, `wa.me`, Google Maps) (`SEC-002`, `SEC-003`, `dd2155a`).
 - Added `.nvmrc`, `engines`, `audit:prod`, and applied non-breaking `npm audit fix` (`SEC-005`, `dd2155a`).
@@ -29,6 +32,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [0.5.0] - 2026-12-06
 
 ### Added
+
 - Multi-key localized `areas` array in `src/data/hospitals.json` (`hadapsar` + `magarpatta` on Noble Hospitals, `hadapsar` on Sahyadri Hadapsar) and locale-sorted `getLocalizedAreaOptions()` in `src/data/hospitals.ts` (`BUG-004`).
 - Prebuild dataset validation script `scripts/validate-hospitals.mjs` wired to `npm run prebuild` (`validate:hospitals`).
 - Hospital phone/coordinate verification log `docs/data-verification.md` (including open `BUG-012`).
@@ -36,6 +40,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Unit and component tests in `src/data/hospitals.test.ts` and `src/components/HospitalFinder.test.tsx`.
 
 ### Changed
+
 - `rankHospitals()` in `src/engine/hospitalRanker.ts` area-match check now matches both `hospital.area` and `hospital.areas[].key` (`BUG-004`).
 - `speakPrompt()` in `src/utils/tts.ts` now invokes `speechSynthesis.speak()` synchronously from the pre-warmed voice cache without awaiting `voiceschanged` inside the tap handler (`BUG-011`).
 - Replaced `"अंग्रेज़ी (English)"` with `"अंग्रेज़ी"` in `src/data/i18n.json`.
@@ -43,6 +48,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [0.4.0] - 2026-12-06
 
 ### Added
+
 - Visually hidden mounted-once `aria-live="polite"` region in `src/App.tsx` announcing step transitions and outcomes (`BUG-008`).
 - `documentTitle` i18n keys and `document.documentElement.lang` / `document.title` syncing in `src/App.tsx` (`BUG-010`).
 - Devanagari hospital/area transliterations (`name_hi`, `name_mr`) and `docs/translation-review.md` (`BUG-006`).
@@ -50,23 +56,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Accessibility and TTS unit tests (`src/App.accessibility.test.tsx` with `vitest-axe`, `src/utils/tts.test.ts`).
 
 ### Fixed
+
 - Focus management on wizard step transitions (Next/Back) and Escalation/Monitor `<h1>` headings without stealing focus on initial load or language switch (`BUG-008`).
 - `QRCodeSVG` missing accessible name (`svg-img-alt`) via `title` and `aria-label` (`BUG-010`).
 
 ## [0.3.0] - 2026-12-06
 
 ### Added
+
 - Pure `buildPassportPayload(input, now)` in `src/utils/passport.ts` shared across QR, WhatsApp, and SMS (`BUG-002`).
 - Versioned storage `befast.passport.v2` with automatic migration from legacy `befast_stroke_passport_v1` and localized confirmation banner (`Yes, use` / `Clear`) (`BUG-002`).
 - Unit and component tests in `src/utils/passport.test.ts` and `src/components/StrokePassportCard.test.tsx`.
 
 ### Fixed
+
 - Eliminated stale `lastKnownWell`, `createdAtIso`, and unconfirmed clinical fields leaking into new triage episodes (`BUG-002`).
 - Shortened `"Unknown"` Blood Thinners option to `"Not sure"` with wrapping layout (`BUG-003`).
 
 ## [0.2.0] - 2026-12-06
 
 ### Fixed
+
 - Sticky `tel:108` `EmergencyHeader` scrolling off-screen by replacing `overflow-x-hidden` with `overflow-x-clip` (`BUG-001`).
 - Compacted sticky header to `<= 72px` with `env(safe-area-inset-top)` and `viewport-fit=cover` (`BUG-001`).
 - Tightened `BefastWizard` vertical spacing so Step 1 `Yes`, `Not Sure`, and `No` buttons all fit above `640px` without scrolling (`BUG-007`).
@@ -75,4 +85,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [0.1.0] - 2026-12-06
 
 ### Added
+
 - Initial MVP build tested in adversarial mobile QA: 5-step BE-FAST wizard, 1,024-combination pure TypeScript decision engine, offline Pune hospital ranker, QR Stroke Passport, multilingual (`en`/`hi`/`mr`) TTS, and Workbox PWA precaching.

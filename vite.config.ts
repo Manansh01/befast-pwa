@@ -13,7 +13,8 @@ export default defineConfig({
       manifest: {
         name: 'BE-FAST Stroke Triage & Pune Hospital Finder',
         short_name: 'BE-FAST 108',
-        description: 'Offline-first BE-FAST stroke check, 108 escalation, and Pune stroke hospital finder.',
+        description:
+          'Offline-first BE-FAST stroke check, 108 escalation, and Pune stroke hospital finder.',
         lang: 'en',
         categories: ['medical', 'health', 'utilities'],
         theme_color: '#DC2626',
@@ -25,21 +26,21 @@ export default defineConfig({
             src: 'icon.svg',
             sizes: 'any',
             type: 'image/svg+xml',
-            purpose: 'any'
+            purpose: 'any',
           },
           {
             src: 'icon.svg',
             sizes: 'any',
             type: 'image/svg+xml',
-            purpose: 'maskable'
-          }
-        ]
+            purpose: 'maskable',
+          },
+        ],
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,json,webmanifest,woff2}'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
-      }
-    })
-  ]
+      },
+    }),
+  ],
 });

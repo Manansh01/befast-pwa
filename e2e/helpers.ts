@@ -33,7 +33,9 @@ export function attachStrictGuards(page: Page): PageGuards {
   });
 
   page.on('requestfailed', (req) => {
-    failedRequests.push(`${req.url()} (${req.failure()?.errorText ?? 'failed'})`);
+    failedRequests.push(
+      `${req.url()} (${req.failure()?.errorText ?? 'failed'})`,
+    );
   });
 
   return {

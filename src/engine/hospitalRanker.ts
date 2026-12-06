@@ -94,7 +94,9 @@ export function rankHospitals(
     });
   }
 
-  return enriched.sort((a, b) => tierRank(a.strokeTier) - tierRank(b.strokeTier));
+  return enriched.sort(
+    (a, b) => tierRank(a.strokeTier) - tierRank(b.strokeTier),
+  );
 }
 
 export function buildPassportShareText(

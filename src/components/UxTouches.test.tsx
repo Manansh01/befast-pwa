@@ -1,5 +1,11 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
 import { StrokePassportCard } from './StrokePassportCard';
@@ -72,7 +78,9 @@ describe('UX touches: LKW timer, clipboard fallback, install banner', () => {
     act(() => {
       vi.advanceTimersByTime(80 * 60_000);
     });
-    expect(chip.textContent).toContain('Time since last known well: 1 h 20 min');
+    expect(chip.textContent).toContain(
+      'Time since last known well: 1 h 20 min',
+    );
 
     unmount();
     expect(clearIntervalSpy).toHaveBeenCalled();
@@ -148,21 +156,15 @@ describe('UX touches: LKW timer, clipboard fallback, install banner', () => {
     });
 
     // Must not auto-show on step 1
-    expect(
-      screen.queryByRole('button', { name: 'Install app' }),
-    ).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Install app' })).toBeNull();
 
     // Advance to step 2
     fireEvent.click(screen.getByRole('button', { name: 'No' }));
-    expect(
-      screen.getByRole('button', { name: 'Install app' }),
-    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Install app' })).toBeTruthy();
 
     // Dismiss and verify persistence
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
-    expect(
-      screen.queryByRole('button', { name: 'Install app' }),
-    ).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Install app' })).toBeNull();
     expect(window.localStorage.getItem('befast_install_dismissed')).toBe(
       'true',
     );

@@ -8,33 +8,33 @@ All color tokens are defined as CSS custom properties in `:root` (light default)
 
 ### Light Mode Tokens
 
-| Role | Token | Hex | Paired Against | Contrast Ratio | WCAG AA Target |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Primary text on canvas | `--color-text` on `--color-bg` | `#0F172A` on `#F8FAFC` | Canvas background | **17.06:1** | >= 4.5:1 (AAA) |
-| Primary text on surface | `--color-text` on `--color-surface` | `#0F172A` on `#FFFFFF` | Card surface | **17.85:1** | >= 4.5:1 (AAA) |
-| Muted text on surface | `--color-text-muted` on `--color-surface` | `#334155` on `#FFFFFF` | Card surface | **10.35:1** | >= 4.5:1 (AAA) |
-| Emergency CTA | `#FFFFFF` on `--color-emergency` | `#FFFFFF` on `#DC2626` | 108 / Yes button | **4.83:1** | >= 4.5:1 (AA) |
-| Unsure CTA | `#FFFFFF` on `--color-unsure` | `#FFFFFF` on `#B45309` | Not Sure button | **5.02:1** | >= 4.5:1 (AA) |
-| Calm / No CTA | `#FFFFFF` on `--color-calm` | `#FFFFFF` on `#15803D` | No / Monitor accent | **5.02:1** | >= 4.5:1 (AA) |
-| Emergency chip / banner | `--color-emergency-text` on `--color-emergency-soft` | `#991B1B` on `#FEF2F2` | Soft emergency tint | **7.60:1** | >= 4.5:1 (AAA) |
-| Unsure chip / banner | `--color-unsure-text` on `--color-unsure-soft` | `#92400E` on `#FFFBEB` | Soft unsure tint | **6.84:1** | >= 4.5:1 (AA+) |
-| Calm banner | `--color-calm-text` on `--color-calm-soft` | `#166534` on `#F0FDF4` | Soft calm tint | **6.81:1** | >= 4.5:1 (AA+) |
-| UI border on surface | `--color-border` on `--color-surface` | `#64748B` on `#FFFFFF` | Card / control border | **4.76:1** | >= 3.0:1 (AA UI) |
+| Role                    | Token                                                | Hex                    | Paired Against        | Contrast Ratio | WCAG AA Target   |
+| :---------------------- | :--------------------------------------------------- | :--------------------- | :-------------------- | :------------- | :--------------- |
+| Primary text on canvas  | `--color-text` on `--color-bg`                       | `#0F172A` on `#F8FAFC` | Canvas background     | **17.06:1**    | >= 4.5:1 (AAA)   |
+| Primary text on surface | `--color-text` on `--color-surface`                  | `#0F172A` on `#FFFFFF` | Card surface          | **17.85:1**    | >= 4.5:1 (AAA)   |
+| Muted text on surface   | `--color-text-muted` on `--color-surface`            | `#334155` on `#FFFFFF` | Card surface          | **10.35:1**    | >= 4.5:1 (AAA)   |
+| Emergency CTA           | `#FFFFFF` on `--color-emergency`                     | `#FFFFFF` on `#DC2626` | 108 / Yes button      | **4.83:1**     | >= 4.5:1 (AA)    |
+| Unsure CTA              | `#FFFFFF` on `--color-unsure`                        | `#FFFFFF` on `#B45309` | Not Sure button       | **5.02:1**     | >= 4.5:1 (AA)    |
+| Calm / No CTA           | `#FFFFFF` on `--color-calm`                          | `#FFFFFF` on `#15803D` | No / Monitor accent   | **5.02:1**     | >= 4.5:1 (AA)    |
+| Emergency chip / banner | `--color-emergency-text` on `--color-emergency-soft` | `#991B1B` on `#FEF2F2` | Soft emergency tint   | **7.60:1**     | >= 4.5:1 (AAA)   |
+| Unsure chip / banner    | `--color-unsure-text` on `--color-unsure-soft`       | `#92400E` on `#FFFBEB` | Soft unsure tint      | **6.84:1**     | >= 4.5:1 (AA+)   |
+| Calm banner             | `--color-calm-text` on `--color-calm-soft`           | `#166534` on `#F0FDF4` | Soft calm tint        | **6.81:1**     | >= 4.5:1 (AA+)   |
+| UI border on surface    | `--color-border` on `--color-surface`                | `#64748B` on `#FFFFFF` | Card / control border | **4.76:1**     | >= 3.0:1 (AA UI) |
 
 ### Dark Mode Tokens
 
-| Role | Token | Hex | Paired Against | Contrast Ratio | WCAG AA Target |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Primary text on canvas | `--color-text` on `--color-bg` | `#F8FAFC` on `#0B1120` | Canvas background | **18.00:1** | >= 4.5:1 (AAA) |
-| Primary text on surface | `--color-text` on `--color-surface` | `#F8FAFC` on `#0F172A` | Card surface | **17.06:1** | >= 4.5:1 (AAA) |
-| Muted text on surface | `--color-text-muted` on `--color-surface` | `#CBD5E1` on `#0F172A` | Card surface | **12.02:1** | >= 4.5:1 (AAA) |
-| Emergency CTA | `#FFFFFF` on `--color-emergency` | `#FFFFFF` on `#DC2626` | 108 / Yes button | **4.83:1** | >= 4.5:1 (AA) |
-| Unsure CTA | `#FFFFFF` on `--color-unsure` | `#FFFFFF` on `#B45309` | Not Sure button | **5.02:1** | >= 4.5:1 (AA) |
-| Calm / No CTA | `#FFFFFF` on `--color-calm` | `#FFFFFF` on `#15803D` | No / Monitor accent | **5.02:1** | >= 4.5:1 (AA) |
-| Emergency chip / banner | `--color-emergency-text` on `--color-emergency-soft` | `#FCA5A5` on `#450A0A` | Soft emergency tint | **8.51:1** | >= 4.5:1 (AAA) |
-| Unsure chip / banner | `--color-unsure-text` on `--color-unsure-soft` | `#FCD34D` on `#451A03` | Soft unsure tint | **10.39:1** | >= 4.5:1 (AAA) |
-| Calm banner | `--color-calm-text` on `--color-calm-soft` | `#86EFAC` on `#052E16` | Soft calm tint | **10.62:1** | >= 4.5:1 (AAA) |
-| UI border on surface | `--color-border` on `--color-surface` | `#94A3B8` on `#0F172A` | Card / control border | **6.96:1** | >= 3.0:1 (AA UI) |
+| Role                    | Token                                                | Hex                    | Paired Against        | Contrast Ratio | WCAG AA Target   |
+| :---------------------- | :--------------------------------------------------- | :--------------------- | :-------------------- | :------------- | :--------------- |
+| Primary text on canvas  | `--color-text` on `--color-bg`                       | `#F8FAFC` on `#0B1120` | Canvas background     | **18.00:1**    | >= 4.5:1 (AAA)   |
+| Primary text on surface | `--color-text` on `--color-surface`                  | `#F8FAFC` on `#0F172A` | Card surface          | **17.06:1**    | >= 4.5:1 (AAA)   |
+| Muted text on surface   | `--color-text-muted` on `--color-surface`            | `#CBD5E1` on `#0F172A` | Card surface          | **12.02:1**    | >= 4.5:1 (AAA)   |
+| Emergency CTA           | `#FFFFFF` on `--color-emergency`                     | `#FFFFFF` on `#DC2626` | 108 / Yes button      | **4.83:1**     | >= 4.5:1 (AA)    |
+| Unsure CTA              | `#FFFFFF` on `--color-unsure`                        | `#FFFFFF` on `#B45309` | Not Sure button       | **5.02:1**     | >= 4.5:1 (AA)    |
+| Calm / No CTA           | `#FFFFFF` on `--color-calm`                          | `#FFFFFF` on `#15803D` | No / Monitor accent   | **5.02:1**     | >= 4.5:1 (AA)    |
+| Emergency chip / banner | `--color-emergency-text` on `--color-emergency-soft` | `#FCA5A5` on `#450A0A` | Soft emergency tint   | **8.51:1**     | >= 4.5:1 (AAA)   |
+| Unsure chip / banner    | `--color-unsure-text` on `--color-unsure-soft`       | `#FCD34D` on `#451A03` | Soft unsure tint      | **10.39:1**    | >= 4.5:1 (AAA)   |
+| Calm banner             | `--color-calm-text` on `--color-calm-soft`           | `#86EFAC` on `#052E16` | Soft calm tint        | **10.62:1**    | >= 4.5:1 (AAA)   |
+| UI border on surface    | `--color-border` on `--color-surface`                | `#94A3B8` on `#0F172A` | Card / control border | **6.96:1**     | >= 3.0:1 (AA UI) |
 
 ## 2. Typography & Self-Hosted Font
 

@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MutableRefObject,
+} from 'react';
 import type { LocationInput } from '../engine/hospitalRanker';
 
 export type StrokeLocationStatus = 'locating' | 'gps_ready' | 'fallback_area';
@@ -21,6 +28,75 @@ const GEOLOCATION_OPTIONS: PositionOptions = {
 
 const HARD_TIMEOUT_MS = 4000;
 
+interface GeolocationHandlers {
+  onSuccess: (coords: { lat: number; lng: number }) => void;
+  onFallback: (reason: 'denied' | 'unavailable') => void;
+}
+
+function startGeolocationProbe(
+  requestIdRef: MutableRefObject<number>,
+  timeoutTimerRef: MutableRefObject<number | null>,
+  clearHardTimeout: () => void,
+  handlers: GeolocationHandlers,
+): void {
+  clearHardTimeout();
+  requestIdRef.current += 1;
+  const activeRequestId = requestIdRef.current;
+
+  if (
+    typeof navigator === 'undefined' ||
+    !('geolocation' in navigator) ||
+    typeof navigator.geolocation?.getCurrentPosition !== 'function'
+  ) {
+    // Defer fallback transition so mount effects never set state synchronously.
+    timeoutTimerRef.current = window.setTimeout(() => {
+      if (requestIdRef.current === activeRequestId) {
+        handlers.onFallback('unavailable');
+      }
+    }, 0);
+    return;
+  }
+
+  timeoutTimerRef.current = window.setTimeout(() => {
+    if (requestIdRef.current !== activeRequestId) {
+      return;
+    }
+    requestIdRef.current += 1;
+    handlers.onFallback('unavailable');
+  }, HARD_TIMEOUT_MS);
+
+  try {
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        if (requestIdRef.current !== activeRequestId) {
+          return;
+        }
+        clearHardTimeout();
+        handlers.onSuccess({
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+        });
+      },
+      (err) => {
+        if (requestIdRef.current !== activeRequestId) {
+          return;
+        }
+        clearHardTimeout();
+        handlers.onFallback(err && err.code === 1 ? 'denied' : 'unavailable');
+      },
+      GEOLOCATION_OPTIONS,
+    );
+  } catch {
+    // Defer fallback transition cleanly if geolocation throws synchronously.
+    clearHardTimeout();
+    timeoutTimerRef.current = window.setTimeout(() => {
+      if (requestIdRef.current === activeRequestId) {
+        handlers.onFallback('unavailable');
+      }
+    }, 0);
+  }
+}
+
 export function useStrokeLocation(): UseStrokeLocationResult {
   const [status, setStatus] = useState<StrokeLocationStatus>('locating');
   const [errorReason, setErrorReason] = useState<GeolocationErrorReason>(null);
@@ -39,78 +115,28 @@ export function useStrokeLocation(): UseStrokeLocationResult {
     }
   }, []);
 
-  const requestGps = useCallback(() => {
-    clearHardTimeout();
-    requestIdRef.current += 1;
-    const activeRequestId = requestIdRef.current;
-
-    if (
-      typeof navigator === 'undefined' ||
-      !('geolocation' in navigator) ||
-      typeof navigator.geolocation?.getCurrentPosition !== 'function'
-    ) {
-      setGpsCoords(null);
-      setErrorReason('unavailable');
-      setStatus('fallback_area');
-      return;
-    }
-
+  const handleSuccess = useCallback((coords: { lat: number; lng: number }) => {
+    setGpsCoords(coords);
     setErrorReason(null);
-    setStatus('locating');
+    setStatus('gps_ready');
+  }, []);
 
-    timeoutTimerRef.current = window.setTimeout(() => {
-      if (requestIdRef.current !== activeRequestId) {
-        return;
-      }
-      requestIdRef.current += 1;
-      setGpsCoords(null);
-      setErrorReason('unavailable');
-      setStatus('fallback_area');
-    }, HARD_TIMEOUT_MS);
-
-    try {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          if (requestIdRef.current !== activeRequestId) {
-            return;
-          }
-          clearHardTimeout();
-          setGpsCoords({
-            lat: position.coords.latitude,
-            lng: position.coords.longitude,
-          });
-          setErrorReason(null);
-          setStatus('gps_ready');
-        },
-        (err) => {
-          if (requestIdRef.current !== activeRequestId) {
-            return;
-          }
-          clearHardTimeout();
-          setGpsCoords(null);
-          setErrorReason(err && err.code === 1 ? 'denied' : 'unavailable');
-          setStatus('fallback_area');
-        },
-        GEOLOCATION_OPTIONS,
-      );
-    } catch {
-      if (requestIdRef.current !== activeRequestId) {
-        return;
-      }
-      clearHardTimeout();
-      setGpsCoords(null);
-      setErrorReason('unavailable');
-      setStatus('fallback_area');
-    }
-  }, [clearHardTimeout]);
+  const handleFallback = useCallback((reason: 'denied' | 'unavailable') => {
+    setGpsCoords(null);
+    setErrorReason(reason);
+    setStatus('fallback_area');
+  }, []);
 
   useEffect(() => {
-    requestGps();
+    startGeolocationProbe(requestIdRef, timeoutTimerRef, clearHardTimeout, {
+      onSuccess: handleSuccess,
+      onFallback: handleFallback,
+    });
     return () => {
       requestIdRef.current += 1;
       clearHardTimeout();
     };
-  }, [requestGps, clearHardTimeout]);
+  }, [clearHardTimeout, handleSuccess, handleFallback]);
 
   const selectManualArea = useCallback(
     (area: string) => {
@@ -125,8 +151,13 @@ export function useStrokeLocation(): UseStrokeLocationResult {
   );
 
   const retryGps = useCallback(() => {
-    requestGps();
-  }, [requestGps]);
+    setErrorReason(null);
+    setStatus('locating');
+    startGeolocationProbe(requestIdRef, timeoutTimerRef, clearHardTimeout, {
+      onSuccess: handleSuccess,
+      onFallback: handleFallback,
+    });
+  }, [clearHardTimeout, handleSuccess, handleFallback]);
 
   const locationInput = useMemo<LocationInput>(() => {
     if (status === 'gps_ready' && gpsCoords !== null) {

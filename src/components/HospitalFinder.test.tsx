@@ -8,7 +8,10 @@ describe('HospitalFinder area dropdown', () => {
   beforeEach(() => {
     Object.defineProperty(navigator, 'geolocation', {
       value: {
-        getCurrentPosition: (_s: PositionCallback, error: PositionErrorCallback) => {
+        getCurrentPosition: (
+          _s: PositionCallback,
+          error: PositionErrorCallback,
+        ) => {
           error({
             code: 1,
             message: 'denied',

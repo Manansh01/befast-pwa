@@ -1,0 +1,479 @@
+{
+  "en": {
+    "appTitle": "BE-FAST Stroke Check",
+    "documentTitle": "BE-FAST Stroke Check | Call 108",
+    "emergencyBanner": "Every minute matters. If ANY sign appears, call 108 right away.",
+    "call108Cta": "Call 108 Ambulance",
+    "headerCall108Cta": "Call 108",
+    "headerCall108Compact": "108",
+    "languageLabels": {
+      "en": "English",
+      "hi": "हिन्दी",
+      "mr": "मराठी"
+    },
+    "shortLanguageLabels": {
+      "en": "EN",
+      "hi": "हि",
+      "mr": "म"
+    },
+    "answers": {
+      "yes": "Yes",
+      "no": "No",
+      "unsure": "Not Sure"
+    },
+    "wizard": {
+      "stepIndicator": "Step {current} of {total}",
+      "stepAnnouncement": "{step}: {title}",
+      "listenCta": "Listen",
+      "stopListeningCta": "Stop Audio",
+      "backCta": "Back",
+      "languageGroupLabel": "Select language",
+      "ttsUnavailableNote": "Audio readout is unavailable on this device. Read the check below.",
+      "ttsFallbackNote": "Voice played in {voiceLang} on this device.",
+      "voiceLanguageNames": {
+        "en": "English",
+        "hi": "Hindi",
+        "mr": "Marathi",
+        "other": "another language"
+      }
+    },
+    "theme": {
+      "toDark": "Dark theme",
+      "toLight": "Light theme",
+      "hapticsOn": "Haptics: On",
+      "hapticsOff": "Haptics: Off"
+    },
+    "pwa": {
+      "installBannerText": "Install for instant offline access",
+      "installCta": "Install app",
+      "dismissCta": "Dismiss",
+      "offlineReadyToast": "Ready to use offline"
+    },
+    "handoff": {
+      "escalateTitle": "Emergency Stroke Escalation",
+      "escalateSubtitle": "Possible stroke sign detected. Call 108 ambulance immediately.",
+      "call108NowCta": "Call 108 now",
+      "reasonLabel": "Reason",
+      "reasonPositive": "Positive BE-FAST sign reported",
+      "reasonUnsure": "Conservative escalation for unsure sign",
+      "reasonNoSigns": "No BE-FAST signs reported",
+      "monitorTitle": "No BE-FAST Signs Reported",
+      "monitorBody": "No stroke signs were reported right now. Watch closely—if ANY sudden balance, eye, face, arm, or speech symptom appears, call 108 immediately.",
+      "startOverCta": "Start Over"
+    },
+    "befast": {
+      "balance": {
+        "letter": "B",
+        "title": "Balance",
+        "instruction": "Did the person suddenly lose balance, feel dizzy, or struggle to walk straight?"
+      },
+      "eyes": {
+        "letter": "E",
+        "title": "Eyes",
+        "instruction": "Did they suddenly lose vision, see double, or have blurry sight in one or both eyes?"
+      },
+      "face": {
+        "letter": "F",
+        "title": "Face",
+        "instruction": "Ask them to smile. Does one side of the face droop or look uneven?"
+      },
+      "arm": {
+        "letter": "A",
+        "title": "Arm",
+        "instruction": "Ask them to raise both arms. Does one arm drift down or feel weak or numb?"
+      },
+      "speech": {
+        "letter": "S",
+        "title": "Speech",
+        "instruction": "Ask them to repeat a simple sentence. Is their speech slurred, strange, or hard to understand?"
+      }
+    },
+    "lastKnownWell": {
+      "label": "Time — When were they last seen completely normal?",
+      "hint": "Doctors need this exact time window to give clot-busting medicine safely.",
+      "options": {
+        "within30Min": "Within 30 mins",
+        "min30To3Hr": "30 mins – 3 hours",
+        "hr3To4Half": "3 – 4.5 hours",
+        "over4HalfOrWakeUp": "Over 4.5 hours / Woke up with symptoms",
+        "unsure": "Not sure when it started"
+      }
+    },
+    "escalation": {
+      "sectionTitle": "Nearest Pune Stroke Hospitals",
+      "findingNearest": "Finding nearest stroke hospitals...",
+      "locatingStatus": "Locating you...",
+      "gpsActiveNotice": "Sorted by GPS distance",
+      "fallbackNotice": "GPS unavailable — choose your area or call a hospital below",
+      "gpsDeniedNotice": "Location permission denied — choose your area or tap Retry GPS",
+      "selectAreaPune": "Select your area in Pune",
+      "allAreasOption": "All areas",
+      "retryGpsCta": "Retry GPS",
+      "kmAway": "km away",
+      "selectedAreaBadge": "Selected Area",
+      "comprehensiveCenter": "Comprehensive Stroke Center",
+      "primaryCenter": "Primary Stroke Center",
+      "unverifiedPhoneNote": "Emergency number unverified — call 108 if no reply",
+      "openMapsDirections": "Open Maps Directions",
+      "callEmergencyDesk": "Call Emergency Desk",
+      "callingLabel": "Calling...",
+      "showAllHospitals": "Show All 10 Hospitals",
+      "showTopFive": "Show Top 5"
+    },
+    "passport": {
+      "title": "Emergency Stroke Passport",
+      "positiveSigns": "Positive Signs",
+      "unsureSigns": "Unsure Signs",
+      "noneReported": "None",
+      "lastKnownWell": "Last Known Well",
+      "bloodThinnersQuestion": "Blood Thinners?",
+      "bloodThinnerOptions": {
+        "yes": "Yes",
+        "no": "No",
+        "unknown": "Not sure"
+      },
+      "patientAge": "Patient Age",
+      "patientAgePlaceholder": "e.g. 64",
+      "familyContact": "Family Contact",
+      "familyContactPlaceholder": "10-digit phone",
+      "shareWhatsApp": "Share via WhatsApp",
+      "shareSms": "Share via SMS",
+      "copySummaryCta": "Copy summary",
+      "copiedCta": "Copied",
+      "copiedAnnouncement": "Summary copied to clipboard",
+      "copyFailedNote": "Could not copy automatically — use Share below",
+      "lkwUnsetPrompt": "Set when they were last well",
+      "lkwElapsedLabel": "Time since last known well: {time}",
+      "lkwDurationHoursMins": "{h} h {m} min",
+      "lkwDurationMins": "{m} min",
+      "storageUnavailableNote": "Device storage is unavailable. Details stay on this screen only.",
+      "showQrToErDoctor": "Show QR to ER Doctor",
+      "qrAltLabel": "Emergency Stroke Passport QR Code",
+      "clearPassportCta": "Clear Saved Passport",
+      "savedDetailsBannerWithDate": "Saved details from {date}. Still correct?",
+      "savedDetailsBannerNoDate": "Saved details from a previous session. Still correct?",
+      "confirmUseSavedCta": "Yes, use",
+      "clearBannerCta": "Clear",
+      "unconfirmedBadge": "Unconfirmed — excluded until confirmed",
+      "privacyNote": "Details are saved only on this phone and shared only when you tap Share."
+    }
+  },
+  "hi": {
+    "appTitle": "BE-FAST ब्रेन स्ट्रोक जांच",
+    "documentTitle": "BE-FAST ब्रेन स्ट्रोक जांच | 108 कॉल",
+    "emergencyBanner": "हर मिनट कीमती है। अगर कोई भी लक्षण दिखे, तो तुरंत 108 पर कॉल करें।",
+    "call108Cta": "108 एम्बुलेंस को कॉल करें",
+    "headerCall108Cta": "108 कॉल",
+    "headerCall108Compact": "108",
+    "languageLabels": {
+      "en": "English",
+      "hi": "हिन्दी",
+      "mr": "मराठी"
+    },
+    "shortLanguageLabels": {
+      "en": "EN",
+      "hi": "हि",
+      "mr": "म"
+    },
+    "answers": {
+      "yes": "हाँ",
+      "no": "नहीं",
+      "unsure": "पता नहीं"
+    },
+    "wizard": {
+      "stepIndicator": "चरण {current} / {total}",
+      "stepAnnouncement": "{step}: {title}",
+      "listenCta": "सुनें",
+      "stopListeningCta": "आवाज़ रोकें",
+      "backCta": "पीछे",
+      "languageGroupLabel": "भाषा चुनें",
+      "ttsUnavailableNote": "इस फ़ोन पर आवाज़ उपलब्ध नहीं है। नीचे लिखा जांच विवरण पढ़ें।",
+      "ttsFallbackNote": "इस फ़ोन पर आवाज़ {voiceLang} में सुनाई गई।",
+      "voiceLanguageNames": {
+        "en": "अंग्रेज़ी",
+        "hi": "हिन्दी",
+        "mr": "मराठी",
+        "other": "अन्य भाषा"
+      }
+    },
+    "theme": {
+      "toDark": "डार्क मोड",
+      "toLight": "लाइट मोड",
+      "hapticsOn": "वाइब्रेशन: चालू",
+      "hapticsOff": "वाइब्रेशन: बंद"
+    },
+    "pwa": {
+      "installBannerText": "तुरंत ऑफ़लाइन उपयोग के लिए इंस्टॉल करें",
+      "installCta": "ऐप इंस्टॉल करें",
+      "dismissCta": "हटाएं",
+      "offlineReadyToast": "ऑफ़लाइन उपयोग के लिए तैयार"
+    },
+    "handoff": {
+      "escalateTitle": "आपातकालीन स्ट्रोक चेतावनी",
+      "escalateSubtitle": "स्ट्रोक का संभावित लक्षण मिला है। तुरंत 108 एम्बुलेंस को कॉल करें।",
+      "call108NowCta": "अभी 108 कॉल करें",
+      "reasonLabel": "कारण",
+      "reasonPositive": "BE-FAST जांच में लक्षण मिला",
+      "reasonUnsure": "अनिश्चित लक्षण के कारण तुरंत आपातकालीन सलाह",
+      "reasonNoSigns": "कोई BE-FAST लक्षण नहीं मिला",
+      "monitorTitle": "कोई BE-FAST लक्षण नहीं मिला",
+      "monitorBody": "अभी स्ट्रोक का कोई लक्षण नहीं मिला है। ध्यान रखें—अगर अचानक संतुलन, आँख, चेहरा, हाथ या बोलने में कोई भी दिक्कत आए, तो तुरंत 108 पर कॉल करें।",
+      "startOverCta": "फिर से जांच करें"
+    },
+    "befast": {
+      "balance": {
+        "letter": "B",
+        "title": "संतुलन (Balance)",
+        "instruction": "क्या व्यक्ति का अचानक संतुलन बिगड़ गया है, चक्कर आ रहा है, या सीधा चलने में दिक्कत हो रही है?"
+      },
+      "eyes": {
+        "letter": "E",
+        "title": "आँखें (Eyes)",
+        "instruction": "क्या अचानक एक या दोनों आँखों से दिखना बंद हुआ है, धुंधला दिख रहा है, या दो-दो दिख रहे हैं?"
+      },
+      "face": {
+        "letter": "F",
+        "title": "चेहरा (Face)",
+        "instruction": "उन्हें मुस्कुराने को कहें। क्या चेहरे का एक हिस्सा लटका या टेढ़ा दिख रहा है?"
+      },
+      "arm": {
+        "letter": "A",
+        "title": "हाथ (Arm)",
+        "instruction": "उन्हें दोनों हाथ ऊपर उठाने को कहें। क्या एक हाथ नीचे झुक रहा है, कमजोर है, या सुन्न लग रहा है?"
+      },
+      "speech": {
+        "letter": "S",
+        "title": "बोली (Speech)",
+        "instruction": "उन्हें एक आसान वाक्य दोहराने को कहें। क्या आवाज़ लड़खड़ा रही है, अजीब लग रही है, या बोलने में दिक्कत है?"
+      }
+    },
+    "lastKnownWell": {
+      "label": "समय — वे आखिरी बार पूरी तरह ठीक कब दिखे थे?",
+      "hint": "थक्का घुलाने वाली दवा सुरक्षित रूप से देने के लिए डॉक्टर को यह सही समय जानना ज़रूरी है।",
+      "options": {
+        "within30Min": "30 मिनट के अंदर",
+        "min30To3Hr": "30 मिनट – 3 घंटे",
+        "hr3To4Half": "3 – 4.5 घंटे",
+        "over4HalfOrWakeUp": "4.5 घंटे से ज़्यादा / सोकर उठने पर लक्षण दिखे",
+        "unsure": "शुरुआत कब हुई, पता नहीं"
+      }
+    },
+    "escalation": {
+      "sectionTitle": "पुणे के नज़दीकी स्ट्रोक अस्पताल",
+      "findingNearest": "नज़दीकी स्ट्रोक अस्पताल खोजे जा रहे हैं...",
+      "locatingStatus": "आपकी लोकेशन खोजी जा रही है...",
+      "gpsActiveNotice": "GPS दूरी के अनुसार क्रमबद्ध",
+      "fallbackNotice": "GPS उपलब्ध नहीं — अपना इलाका चुनें या नीचे अस्पताल को कॉल करें",
+      "gpsDeniedNotice": "लोकेशन अनुमति अस्वीकृत — अपना इलाका चुनें या GPS फिर से आज़माएं",
+      "selectAreaPune": "पुणे में अपना इलाका चुनें",
+      "allAreasOption": "सभी इलाके",
+      "retryGpsCta": "GPS फिर से आज़माएं",
+      "kmAway": "किमी दूर",
+      "selectedAreaBadge": "चुना हुआ इलाका",
+      "comprehensiveCenter": "कम्प्रिहेंसिव स्ट्रोक सेंटर (पूर्ण सुविधा)",
+      "primaryCenter": "प्राइमरी स्ट्रोक सेंटर",
+      "unverifiedPhoneNote": "आपातकालीन नंबर असत्यापित — जवाब न मिलने पर 108 पर कॉल करें",
+      "openMapsDirections": "मैप्स पर रास्ता खोलें",
+      "callEmergencyDesk": "इमरजेंसी डेस्क पर कॉल करें",
+      "callingLabel": "कॉल हो रहा है...",
+      "showAllHospitals": "सभी 10 अस्पताल देखें",
+      "showTopFive": "शीर्ष 5 देखें"
+    },
+    "passport": {
+      "title": "इमरजेंसी स्ट्रोक पासपोर्ट",
+      "positiveSigns": "दिखे हुए लक्षण",
+      "unsureSigns": "संदिग्ध लक्षण",
+      "noneReported": "कोई नहीं",
+      "lastKnownWell": "आखिरी बार ठीक होने का समय",
+      "bloodThinnersQuestion": "क्या खून पतला करने की दवा चल रही है?",
+      "bloodThinnerOptions": {
+        "yes": "हाँ",
+        "no": "नहीं",
+        "unknown": "पता नहीं"
+      },
+      "patientAge": "मरीज़ की उम्र",
+      "patientAgePlaceholder": "जैसे 64",
+      "familyContact": "परिवार का संपर्क नंबर",
+      "familyContactPlaceholder": "10 अंकों का नंबर",
+      "shareWhatsApp": "WhatsApp पर भेजें",
+      "shareSms": "SMS से भेजें",
+      "copySummaryCta": "सारांश कॉपी करें",
+      "copiedCta": "कॉपी हो गया",
+      "copiedAnnouncement": "सारांश क्लिपबोर्ड पर कॉपी हो गया",
+      "copyFailedNote": "अपने आप कॉपी नहीं हो सका — नीचे शेयर का उपयोग करें",
+      "lkwUnsetPrompt": "आखिरी बार ठीक होने का समय चुनें",
+      "lkwElapsedLabel": "आखिरी बार ठीक दिखने के बाद बीता समय: {time}",
+      "lkwDurationHoursMins": "{h} घंटे {m} मिनट",
+      "lkwDurationMins": "{m} मिनट",
+      "storageUnavailableNote": "डिवाइस स्टोरेज उपलब्ध नहीं है। जानकारी केवल इसी स्क्रीन पर रहेगी।",
+      "showQrToErDoctor": "इमरजेंसी डॉक्टर को QR दिखाएं",
+      "qrAltLabel": "इमरजेंसी स्ट्रोक पासपोर्ट QR कोड",
+      "clearPassportCta": "सेव पासपोर्ट मिटाएं",
+      "savedDetailsBannerWithDate": "{date} की सेव की गई जानकारी। क्या यह अभी भी सही है?",
+      "savedDetailsBannerNoDate": "पिछली जांच की सेव की गई जानकारी। क्या यह अभी भी सही है?",
+      "confirmUseSavedCta": "हाँ, उपयोग करें",
+      "clearBannerCta": "हटाएं",
+      "unconfirmedBadge": "अपुष्ट — पुष्टि तक शामिल नहीं",
+      "privacyNote": "जानकारी केवल इसी फ़ोन में सेव होती है और केवल आपके शेयर करने पर ही भेजी जाती है।"
+    }
+  },
+  "mr": {
+    "appTitle": "BE-FAST ब्रेन स्ट्रोक तपासणी",
+    "documentTitle": "BE-FAST ब्रेन स्ट्रोक तपासणी | 108 कॉल",
+    "emergencyBanner": "प्रत्येक मिनिट महत्त्वाचा आहे. कोणतेही एक लक्षण दिसल्यास लगेच 108 वर कॉल करा.",
+    "call108Cta": "108 रुग्णवाहिकेला कॉल करा",
+    "headerCall108Cta": "108 कॉल",
+    "headerCall108Compact": "108",
+    "languageLabels": {
+      "en": "English",
+      "hi": "हिन्दी",
+      "mr": "मराठी"
+    },
+    "shortLanguageLabels": {
+      "en": "EN",
+      "hi": "हि",
+      "mr": "म"
+    },
+    "answers": {
+      "yes": "होय",
+      "no": "नाही",
+      "unsure": "खात्री नाही"
+    },
+    "wizard": {
+      "stepIndicator": "पायरी {current} / {total}",
+      "stepAnnouncement": "{step}: {title}",
+      "listenCta": "ऐका",
+      "stopListeningCta": "आवाज थांबवा",
+      "backCta": "मागे",
+      "languageGroupLabel": "भाषा निवडा",
+      "ttsUnavailableNote": "या फोनवर आवाज उपलब्ध नाही. खालील तपासणी मजकूर वाचा.",
+      "ttsFallbackNote": "या फोनवर आवाज {voiceLang} मध्ये ऐकवली गेली.",
+      "voiceLanguageNames": {
+        "en": "इंग्रजी (English)",
+        "hi": "हिंदी",
+        "mr": "मराठी",
+        "other": "इतर भाषा"
+      }
+    },
+    "theme": {
+      "toDark": "डार्क मोड",
+      "toLight": "लाइट मोड",
+      "hapticsOn": "कंपन: सुरू",
+      "hapticsOff": "कंपन: बंद"
+    },
+    "pwa": {
+      "installBannerText": "त्वरित ऑफलाइन वापरासाठी इन्स्टॉल करा",
+      "installCta": "ॲप इन्स्टॉल करा",
+      "dismissCta": "बंद करा",
+      "offlineReadyToast": "ऑफलाइन वापरासाठी तयार"
+    },
+    "handoff": {
+      "escalateTitle": "आणीबाणी स्ट्रोक इशारा",
+      "escalateSubtitle": "स्ट्रोकचे संभाव्य लक्षण आढळले आहे. लगेच 108 रुग्णवाहिकेला कॉल करा.",
+      "call108NowCta": "आता 108 कॉल करा",
+      "reasonLabel": "कारण",
+      "reasonPositive": "BE-FAST तपासणीत लक्षण आढळले",
+      "reasonUnsure": "खात्री नसलेल्या लक्षणामुळे सुरक्षित आणीबाणी सल्ला",
+      "reasonNoSigns": "कोणतेही BE-FAST लक्षण आढळले नाही",
+      "monitorTitle": "कोणतेही BE-FAST लक्षण नाही",
+      "monitorBody": "सध्या स्ट्रोकचे कोणतेही लक्षण आढळले नाही. लक्ष ठेवा—अचानक तोल जाणे, डोळे, चेहरा, हात किंवा बोलण्यात कोणताही बदल दिसल्यास लगेच 108 वर कॉल करा.",
+      "startOverCta": "पुन्हा तपासणी सुरू करा"
+    },
+    "befast": {
+      "balance": {
+        "letter": "B",
+        "title": "तोल (Balance)",
+        "instruction": "अचानक तोल गेला आहे का, चक्कर येत आहे का, किंवा सरळ चालायला त्रास होत आहे का?"
+      },
+      "eyes": {
+        "letter": "E",
+        "title": "डोळे (Eyes)",
+        "instruction": "अचानक एका किंवा दोन्ही डोळ्यांनी दिसणे बंद झाले आहे का, धूसर किंवा दुहेरी दिसत आहे का?"
+      },
+      "face": {
+        "letter": "F",
+        "title": "चेहरा (Face)",
+        "instruction": "त्यांना हसायला सांगा. चेहऱ्याची एक बाजू वाकडी किंवा लोंबकळलेली दिसते का?"
+      },
+      "arm": {
+        "letter": "A",
+        "title": "हात (Arm)",
+        "instruction": "दोन्ही हात वर उचलायला सांगा. एक हात खाली झुकतो का, कमकुवत किंवा बधिर वाटतो का?"
+      },
+      "speech": {
+        "letter": "S",
+        "title": "बोलणे (Speech)",
+        "instruction": "एक साधे वाक्य बोलायला सांगा. बोलणे अडखळते का, अस्पष्ट किंवा विचित्र वाटते का?"
+      }
+    },
+    "lastKnownWell": {
+      "label": "वेळ — ते शेवटचे पूर्णपणे बरे कधी दिसले होते?",
+      "hint": "रक्ताची गुठळी विरघळवणारे औषध सुरक्षितपणे देण्यासाठी डॉक्टरांना ही अचूक वेळ माहीत असणे गरजेचे आहे.",
+      "options": {
+        "within30Min": "30 मिनिटांच्या आत",
+        "min30To3Hr": "30 मिनिटे – 3 तास",
+        "hr3To4Half": "3 – 4.5 तास",
+        "over4HalfOrWakeUp": "4.5 तासांपेक्षा जास्त / झोपेतून उठल्यावर लक्षणे दिसली",
+        "unsure": "कधी सुरू झाले ते नक्की माहीत नाही"
+      }
+    },
+    "escalation": {
+      "sectionTitle": "पुण्यातील जवळची स्ट्रोक रुग्णालये",
+      "findingNearest": "जवळची स्ट्रोक रुग्णालये शोधत आहोत...",
+      "locatingStatus": "तुमचे स्थान शोधत आहे...",
+      "gpsActiveNotice": "GPS अंतरानुसार क्रमवारी",
+      "fallbackNotice": "GPS उपलब्ध नाही — तुमचा परिसर निवडा किंवा खालील रुग्णालयाला कॉल करा",
+      "gpsDeniedNotice": "लोकेशन परवानगी नाकारली — तुमचा परिसर निवडा किंवा GPS पुन्हा तपासा",
+      "selectAreaPune": "पुण्यातील तुमचा परिसर निवडा",
+      "allAreasOption": "सर्व परिसर",
+      "retryGpsCta": "GPS पुन्हा तपासा",
+      "kmAway": "किमी अंतरावर",
+      "selectedAreaBadge": "निवडलेला परिसर",
+      "comprehensiveCenter": "कॉम्प्रिहेन्सिव्ह स्ट्रोक सेंटर (पूर्ण सुविधा)",
+      "primaryCenter": "प्रायमरी स्ट्रोक सेंटर",
+      "unverifiedPhoneNote": "आणीबाणी क्रमांक अप्रमाणित — प्रतिसाद न मिळाल्यास 108 वर कॉल करा",
+      "openMapsDirections": "मॅप्सवर रस्ता उघडा",
+      "callEmergencyDesk": "इमर्जन्सी डेस्कला कॉल करा",
+      "callingLabel": "कॉल करत आहे...",
+      "showAllHospitals": "सर्व 10 रुग्णालये पहा",
+      "showTopFive": "शीर्ष 5 पहा"
+    },
+    "passport": {
+      "title": "इमर्जन्सी स्ट्रोक पासपोर्ट",
+      "positiveSigns": "दिसलेली लक्षणे",
+      "unsureSigns": "संशयास्पद लक्षणे",
+      "noneReported": "कोणतेही नाही",
+      "lastKnownWell": "शेवटचे बरे असल्याची वेळ",
+      "bloodThinnersQuestion": "रक्त पातळ होण्याचे औषध सुरू आहे का?",
+      "bloodThinnerOptions": {
+        "yes": "होय",
+        "no": "नाही",
+        "unknown": "माहीत नाही"
+      },
+      "patientAge": "रुग्णाचे वय",
+      "patientAgePlaceholder": "उदा. 64",
+      "familyContact": "कुटुंबाचा संपर्क क्रमांक",
+      "familyContactPlaceholder": "10 अंकी क्रमांक",
+      "shareWhatsApp": "WhatsApp वर पाठवा",
+      "shareSms": "SMS ने पाठवा",
+      "copySummaryCta": "सारांश कॉपी करा",
+      "copiedCta": "कॉपी झाले",
+      "copiedAnnouncement": "सारांश क्लिपबोर्डवर कॉपी झाला",
+      "copyFailedNote": "आपोआप कॉपी झाले नाही — खाली शेअर वापरा",
+      "lkwUnsetPrompt": "ते शेवटचे बरे केव्हा होते ते निवडा",
+      "lkwElapsedLabel": "शेवटचे बरे दिसल्यापासून गेलेला वेळ: {time}",
+      "lkwDurationHoursMins": "{h} तास {m} मिनिटे",
+      "lkwDurationMins": "{m} मिनिटे",
+      "storageUnavailableNote": "डिव्हाइस स्टोरेज उपलब्ध नाही. माहिती फक्त याच स्क्रीनवर राहील.",
+      "showQrToErDoctor": "इमर्जन्सी डॉक्टरांना QR दाखवा",
+      "qrAltLabel": "इमर्जन्सी स्ट्रोक पासपोर्ट QR कोड",
+      "clearPassportCta": "जतन केलेला पासपोर्ट पुसा",
+      "savedDetailsBannerWithDate": "{date} ची जतन केलेली माहिती. ही अजूनही बरोबर आहे का?",
+      "savedDetailsBannerNoDate": "मागील तपासणीतील जतन केलेली माहिती. ही अजूनही बरोबर आहे का?",
+      "confirmUseSavedCta": "होय, वापरा",
+      "clearBannerCta": "पुसा",
+      "unconfirmedBadge": "अपुष्ट — खात्री करेपर्यंत समाविष्ट नाही",
+      "privacyNote": "माहिती फक्त याच फोनवर जतन होते आणि तुम्ही शेअर केल्यावरच पाठवली जाते."
+    }
+  }
+}

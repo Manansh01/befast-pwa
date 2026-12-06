@@ -1,0 +1,262 @@
+[
+  {
+    "id": "manipal-kharadi",
+    "name": "Manipal Hospital, Kharadi",
+    "name_hi": "मणिपाल हॉस्पिटल, खराडी",
+    "name_mr": "मणिपाल हॉस्पिटल, खराडी",
+    "area": "Kharadi / Wagholi Corridor",
+    "area_hi": "खराडी / वाघोली कॉरिडोर",
+    "area_mr": "खराडी / वाघोली कॉरिडॉर",
+    "areas": [
+      {
+        "key": "kharadi",
+        "en": "Kharadi",
+        "hi": "खराडी",
+        "mr": "खराडी"
+      },
+      {
+        "key": "wagholi",
+        "en": "Wagholi Corridor",
+        "hi": "वाघोली कॉरिडोर",
+        "mr": "वाघोली कॉरिडॉर"
+      }
+    ],
+    "lat": 18.54092,
+    "lng": 73.93568,
+    "emergencyPhone": "+912061656666",
+    "strokeTier": "comprehensive",
+    "capabilities": "24x7 CT/MRI, IV thrombolysis, mechanical thrombectomy, neuro ICU",
+    "verified": false
+  },
+  {
+    "id": "sahyadri-nagar-road",
+    "name": "Sahyadri Super Speciality Hospital, Nagar Road (Yerawada)",
+    "name_hi": "सह्याद्री सुपर स्पेशलिटी हॉस्पिटल, नगर रोड (येरवडा)",
+    "name_mr": "सह्याद्री सुपर स्पेशालिटी हॉस्पिटल, नगर रोड (येरवडा)",
+    "area": "Yerawada / Nagar Road",
+    "area_hi": "येरवडा / नगर रोड",
+    "area_mr": "येरवडा / नगर रोड",
+    "areas": [
+      {
+        "key": "yerawada",
+        "en": "Yerawada",
+        "hi": "येरवडा",
+        "mr": "येरवडा"
+      },
+      {
+        "key": "nagar-road",
+        "en": "Nagar Road",
+        "hi": "नगर रोड",
+        "mr": "नगर रोड"
+      }
+    ],
+    "lat": 18.5532,
+    "lng": 73.8931,
+    "emergencyPhone": "+912067213000",
+    "strokeTier": "comprehensive",
+    "capabilities": "24x7 stroke emergency, CT/MRI, thrombolysis, neuro-intervention",
+    "verified": false
+  },
+  {
+    "id": "ruby-hall-sassoon",
+    "name": "Ruby Hall Clinic, Sassoon Road",
+    "name_hi": "रूबी हॉल क्लिनिक, ससून रोड",
+    "name_mr": "रुबी हॉल क्लिनिक, ससून रोड",
+    "area": "Bund Garden / Sassoon Road",
+    "area_hi": "बंड गार्डन / ससून रोड",
+    "area_mr": "बंड गार्डन / ससून रोड",
+    "areas": [
+      {
+        "key": "bund-garden",
+        "en": "Bund Garden",
+        "hi": "बंड गार्डन",
+        "mr": "बंड गार्डन"
+      },
+      {
+        "key": "sassoon-road",
+        "en": "Sassoon Road",
+        "hi": "ससून रोड",
+        "mr": "ससून रोड"
+      }
+    ],
+    "lat": 18.5334,
+    "lng": 73.8772,
+    "emergencyPhone": "+917057700700",
+    "strokeTier": "comprehensive",
+    "capabilities": "24x7 comprehensive stroke center, CT/MRI, IV thrombolysis, cath lab",
+    "verified": true
+  },
+  {
+    "id": "jehangir-sassoon",
+    "name": "Jehangir Hospital, Sassoon Road",
+    "name_hi": "जहांगीर हॉस्पिटल, ससून रोड",
+    "name_mr": "जहांगीर हॉस्पिटल, ससून रोड",
+    "area": "Bund Garden / Sassoon Road",
+    "area_hi": "बंड गार्डन / ससून रोड",
+    "area_mr": "बंड गार्डन / ससून रोड",
+    "areas": [
+      {
+        "key": "bund-garden",
+        "en": "Bund Garden",
+        "hi": "बंड गार्डन",
+        "mr": "बंड गार्डन"
+      },
+      {
+        "key": "sassoon-road",
+        "en": "Sassoon Road",
+        "hi": "ससून रोड",
+        "mr": "ससून रोड"
+      }
+    ],
+    "lat": 18.53028,
+    "lng": 73.87667,
+    "emergencyPhone": "+912066819999",
+    "strokeTier": "comprehensive",
+    "capabilities": "24x7 emergency neurology, CT/MRI, IV thrombolysis, neuro ICU",
+    "verified": false
+  },
+  {
+    "id": "noble-hadapsar",
+    "name": "Noble Hospitals & Research Centre, Hadapsar",
+    "name_hi": "नोबल हॉस्पिटल्स एंड रिसर्च सेंटर, हडपसर",
+    "name_mr": "नोबल हॉस्पिटल्स अँड रिसर्च सेंटर, हडपसर",
+    "area": "Hadapsar / Magarpatta",
+    "area_hi": "हडपसर / मगरपट्टा",
+    "area_mr": "हडपसर / मगरपट्टा",
+    "areas": [
+      {
+        "key": "hadapsar",
+        "en": "Hadapsar",
+        "hi": "हडपसर",
+        "mr": "हडपसर"
+      },
+      {
+        "key": "magarpatta",
+        "en": "Magarpatta",
+        "hi": "मगरपट्टा",
+        "mr": "मगरपट्टा"
+      }
+    ],
+    "lat": 18.517702,
+    "lng": 73.927418,
+    "emergencyPhone": "+912066285000",
+    "strokeTier": "primary",
+    "capabilities": "24x7 emergency CT scan, stroke stabilization, ICU care",
+    "verified": false
+  },
+  {
+    "id": "sahyadri-hadapsar",
+    "name": "Sahyadri Super Speciality Hospital, Hadapsar",
+    "name_hi": "सह्याद्री सुपर स्पेशलिटी हॉस्पिटल, हडपसर",
+    "name_mr": "सह्याद्री सुपर स्पेशलिटी हॉस्पिटल, हडपसर",
+    "area": "Hadapsar",
+    "area_hi": "हडपसर",
+    "area_mr": "हडपसर",
+    "areas": [
+      {
+        "key": "hadapsar",
+        "en": "Hadapsar",
+        "hi": "हडपसर",
+        "mr": "हडपसर"
+      }
+    ],
+    "lat": 18.4991,
+    "lng": 73.9551,
+    "emergencyPhone": "+912067215000",
+    "strokeTier": "primary",
+    "capabilities": "24x7 emergency CT scan, stroke stabilization, neurology support",
+    "verified": false
+  },
+  {
+    "id": "ruby-hall-wanowrie",
+    "name": "Ruby Hall Clinic, Wanowrie",
+    "name_hi": "रूबी हॉल क्लिनिक, वानवडी",
+    "name_mr": "रुबी हॉल क्लिनिक, वानवडी",
+    "area": "Wanowrie",
+    "area_hi": "वानवडी",
+    "area_mr": "वानवडी",
+    "areas": [
+      {
+        "key": "wanowrie",
+        "en": "Wanowrie",
+        "hi": "वानवडी",
+        "mr": "वानवडी"
+      }
+    ],
+    "lat": 18.4851,
+    "lng": 73.8967,
+    "emergencyPhone": "+912066494949",
+    "strokeTier": "primary",
+    "capabilities": "24x7 emergency CT scan, early stroke triage and stabilization",
+    "verified": true
+  },
+  {
+    "id": "deccan-hardikar-shivajinagar",
+    "name": "Deccan Hardikar Hospital, Shivajinagar",
+    "name_hi": "डेक्कन हर्डीकर हॉस्पिटल, शिवाजीनगर",
+    "name_mr": "डेक्कन हर्डीकर हॉस्पिटल, शिवाजीनगर",
+    "area": "Shivajinagar",
+    "area_hi": "शिवाजीनगर",
+    "area_mr": "शिवाजीनगर",
+    "areas": [
+      {
+        "key": "shivajinagar",
+        "en": "Shivajinagar",
+        "hi": "शिवाजीनगर",
+        "mr": "शिवाजीनगर"
+      }
+    ],
+    "lat": 18.53022,
+    "lng": 73.84754,
+    "emergencyPhone": "+912041095000",
+    "strokeTier": "primary",
+    "capabilities": "24x7 emergency ER, CT imaging, acute stroke stabilization",
+    "verified": false
+  },
+  {
+    "id": "sahyadri-deccan",
+    "name": "Sahyadri Super Speciality Hospital, Deccan Gymkhana",
+    "name_hi": "सह्याद्री सुपर स्पेशलिटी हॉस्पिटल, डेक्कन जिमखाना",
+    "name_mr": "सह्याद्री सुपर स्पेशालिटी हॉस्पिटल, डेक्कन जिमखाना",
+    "area": "Deccan Gymkhana",
+    "area_hi": "डेक्कन जिमखाना",
+    "area_mr": "डेक्कन जिमखाना",
+    "areas": [
+      {
+        "key": "deccan-gymkhana",
+        "en": "Deccan Gymkhana",
+        "hi": "डेक्कन जिमखाना",
+        "mr": "डेक्कन जिमखाना"
+      }
+    ],
+    "lat": 18.5173,
+    "lng": 73.8396,
+    "emergencyPhone": "+912067215000",
+    "strokeTier": "comprehensive",
+    "capabilities": "24x7 comprehensive stroke team, CT/MRI, thrombolysis, thrombectomy",
+    "verified": false
+  },
+  {
+    "id": "ruby-hall-hinjawadi",
+    "name": "Ruby Hall Clinic, Hinjawadi",
+    "name_hi": "रूबी हॉल क्लिनिक, हिंजवडी",
+    "name_mr": "रुबी हॉल क्लिनिक, हिंजवडी",
+    "area": "Hinjawadi",
+    "area_hi": "हिंजवडी",
+    "area_mr": "हिंजवडी",
+    "areas": [
+      {
+        "key": "hinjawadi",
+        "en": "Hinjawadi",
+        "hi": "हिंजवडी",
+        "mr": "हिंजवडी"
+      }
+    ],
+    "lat": 18.5985,
+    "lng": 73.7371,
+    "emergencyPhone": "+912066999930",
+    "strokeTier": "comprehensive",
+    "capabilities": "24x7 emergency stroke care, CT/MRI, thrombolysis, ICU",
+    "verified": true
+  }
+]

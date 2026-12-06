@@ -1,0 +1,131 @@
+import rawI18n from './i18n.json';
+import type { BefastDomain, Language } from '../types/stroke';
+
+export interface BefastPromptCopy {
+  letter: string;
+  title: string;
+  instruction: string;
+}
+
+export interface TranslationSchema {
+  appTitle: string;
+  documentTitle: string;
+  emergencyBanner: string;
+  call108Cta: string;
+  headerCall108Cta: string;
+  headerCall108Compact: string;
+  languageLabels: Record<Language, string>;
+  shortLanguageLabels: Record<Language, string>;
+  answers: {
+    yes: string;
+    no: string;
+    unsure: string;
+  };
+  wizard: {
+    stepIndicator: string;
+    stepAnnouncement: string;
+    listenCta: string;
+    stopListeningCta: string;
+    backCta: string;
+    languageGroupLabel: string;
+    ttsUnavailableNote: string;
+    ttsFallbackNote: string;
+    voiceLanguageNames: Record<Language | 'other', string>;
+  };
+  theme: {
+    toDark: string;
+    toLight: string;
+    hapticsOn: string;
+    hapticsOff: string;
+  };
+  pwa: {
+    installBannerText: string;
+    installCta: string;
+    dismissCta: string;
+    offlineReadyToast: string;
+  };
+  handoff: {
+    escalateTitle: string;
+    escalateSubtitle: string;
+    call108NowCta: string;
+    reasonLabel: string;
+    reasonPositive: string;
+    reasonUnsure: string;
+    reasonNoSigns: string;
+    monitorTitle: string;
+    monitorBody: string;
+    startOverCta: string;
+  };
+  befast: Record<BefastDomain, BefastPromptCopy>;
+  lastKnownWell: {
+    label: string;
+    hint: string;
+    options: {
+      within30Min: string;
+      min30To3Hr: string;
+      hr3To4Half: string;
+      over4HalfOrWakeUp: string;
+      unsure: string;
+    };
+  };
+  escalation: {
+    sectionTitle: string;
+    findingNearest: string;
+    locatingStatus: string;
+    gpsActiveNotice: string;
+    fallbackNotice: string;
+    gpsDeniedNotice: string;
+    selectAreaPune: string;
+    allAreasOption: string;
+    retryGpsCta: string;
+    kmAway: string;
+    selectedAreaBadge: string;
+    comprehensiveCenter: string;
+    primaryCenter: string;
+    unverifiedPhoneNote: string;
+    openMapsDirections: string;
+    callEmergencyDesk: string;
+    callingLabel: string;
+    showAllHospitals: string;
+    showTopFive: string;
+  };
+  passport: {
+    title: string;
+    positiveSigns: string;
+    unsureSigns: string;
+    noneReported: string;
+    lastKnownWell: string;
+    bloodThinnersQuestion: string;
+    bloodThinnerOptions: {
+      yes: string;
+      no: string;
+      unknown: string;
+    };
+    patientAge: string;
+    patientAgePlaceholder: string;
+    familyContact: string;
+    familyContactPlaceholder: string;
+    shareWhatsApp: string;
+    shareSms: string;
+    copySummaryCta: string;
+    copiedCta: string;
+    copiedAnnouncement: string;
+    copyFailedNote: string;
+    lkwUnsetPrompt: string;
+    lkwElapsedLabel: string;
+    lkwDurationHoursMins: string;
+    lkwDurationMins: string;
+    storageUnavailableNote: string;
+    showQrToErDoctor: string;
+    qrAltLabel: string;
+    clearPassportCta: string;
+    savedDetailsBannerWithDate: string;
+    savedDetailsBannerNoDate: string;
+    confirmUseSavedCta: string;
+    clearBannerCta: string;
+    unconfirmedBadge: string;
+    privacyNote: string;
+  };
+}
+
+export const I18N = rawI18n satisfies Record<Language, TranslationSchema>;

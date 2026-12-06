@@ -1,0 +1,67 @@
+{
+  "name": "befast-stroke-triage-pwa",
+  "private": true,
+  "version": "0.6.0",
+  "description": "Offline-first, zero-backend BE-FAST stroke triage-awareness PWA with 108 escalation, Pune hospital finder, and QR Stroke Passport in English, Hindi, and Marathi.",
+  "keywords": [
+    "be-fast",
+    "stroke",
+    "triage",
+    "pwa",
+    "offline-first",
+    "accessibility",
+    "pune",
+    "108"
+  ],
+  "license": "MIT",
+  "author": "Manansh Chourey <mananshchourey.mts@gmail.com> (https://github.com/Manansh01)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Manansh01/befast-pwa.git"
+  },
+  "homepage": "https://github.com/Manansh01/befast-pwa",
+  "bugs": {
+    "url": "https://github.com/Manansh01/befast-pwa/issues"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "validate:hospitals": "node scripts/validate-hospitals.mjs",
+    "prebuild": "node scripts/validate-hospitals.mjs",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc --noEmit",
+    "audit:prod": "npm audit --omit=dev --audit-level=high",
+    "check:docs": "node scripts/check-docs.mjs",
+    "sbom": "npx @cyclonedx/cyclonedx-npm --output-file docs/sbom.json",
+    "verify": "npm run typecheck && npm test && npm run build && npm run test:e2e && npm run check:docs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "lucide-react": "^0.511.0",
+    "qrcode.react": "^4.2.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@tailwindcss/vite": "^4.1.7",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.1.4",
+    "@types/react-dom": "^19.1.4",
+    "@vitejs/plugin-react": "^4.4.1",
+    "axe-core": "^4.14.1",
+    "jsdom": "^31.0.1",
+    "tailwindcss": "^4.1.7",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vite-plugin-pwa": "^1.0.0",
+    "vitest": "^3.1.4",
+    "vitest-axe": "^0.1.0"
+  }
+}

@@ -5,6 +5,7 @@ import {
   clearTtsVoiceCache,
   resolveVoiceForLanguage,
   speakPrompt,
+  stopSpeech,
   waitForTtsResolution,
 } from './tts';
 
@@ -201,6 +202,69 @@ describe('tts.ts voice resolution, voiceschanged wait & fallback honesty', () =>
     expect(speakMock).toHaveBeenCalledTimes(1);
     expect(onVoiceResolved).toHaveBeenCalledWith(
       expect.objectContaining({ status: 'ready', actualLang: 'hi' }),
+    );
+  });
+
+  it('handles onvoiceschanged fallback, utterance lifecycle events, and unsupported stopSpeech safely', async () => {
+    const enVoice = makeVoice('English India', 'en-IN');
+    let voices: SpeechSynthesisVoice[] = [];
+    let capturedUtterance: MockUtterance | undefined;
+    const synthMock: {
+      getVoices: () => SpeechSynthesisVoice[];
+      cancel: ReturnType<typeof vi.fn>;
+      speak: (u: MockUtterance) => void;
+      onvoiceschanged: (() => void) | null;
+    } = {
+      getVoices: () => voices,
+      cancel: vi.fn(),
+      speak: (u: MockUtterance) => {
+        capturedUtterance = u;
+      },
+      onvoiceschanged: null,
+    };
+
+    Object.defineProperty(window, 'speechSynthesis', {
+      value: synthMock,
+      configurable: true,
+    });
+
+    const pending = waitForTtsResolution('en', 1000);
+    voices = [enVoice];
+    synthMock.onvoiceschanged?.();
+    const res = await pending.promise;
+    expect(res.status).toBe('ready');
+    expect(synthMock.onvoiceschanged).toBeNull();
+
+    const onStateChange = vi.fn();
+    speakPrompt('  Balance / Eyes — check  ', 'en', onStateChange);
+    expect(capturedUtterance?.text).toBe('Balance, Eyes, check.');
+    capturedUtterance?.onstart?.();
+    expect(onStateChange).toHaveBeenCalledWith(true);
+    capturedUtterance?.onend?.();
+    expect(onStateChange).toHaveBeenCalledWith(false);
+    capturedUtterance?.onerror?.();
+    expect(onStateChange).toHaveBeenLastCalledWith(false);
+
+    // Empty text returns unsupported/no_voices cleanly
+    const onEmptyResolved = vi.fn();
+    speakPrompt('   ', 'en', onStateChange, onEmptyResolved);
+    expect(onEmptyResolved).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 'no_voices' }),
+    );
+
+    // stopSpeech when cancel throws or speechSynthesis missing does not throw
+    synthMock.cancel.mockImplementation(() => {
+      throw new Error('cancel failed');
+    });
+    expect(() => stopSpeech()).not.toThrow();
+
+    Object.defineProperty(window, 'speechSynthesis', {
+      value: undefined,
+      configurable: true,
+    });
+    expect(() => stopSpeech()).not.toThrow();
+    expect((await waitForTtsResolution('en').promise).status).toBe(
+      'unsupported',
     );
   });
 });

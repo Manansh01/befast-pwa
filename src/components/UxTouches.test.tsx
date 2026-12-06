@@ -142,7 +142,7 @@ describe('UX touches: LKW timer, clipboard fallback, install banner', () => {
     ).toBeTruthy();
   });
 
-  it('never shows install banner on step 1, shows on step 2, and remembers dismissal', () => {
+  it('never shows install banner on step 1, shows on step 2, and remembers dismissal', async () => {
     render(<App />);
 
     const promptEvent = new Event('beforeinstallprompt', { cancelable: true });
@@ -168,5 +168,25 @@ describe('UX touches: LKW timer, clipboard fallback, install banner', () => {
     expect(window.localStorage.getItem('befast_install_dismissed')).toBe(
       'true',
     );
+
+    // Also verify Install app triggers prompt() and hides banner
+    cleanup();
+    window.localStorage.clear();
+    render(<App />);
+    const promptFn = vi.fn().mockResolvedValue(undefined);
+    const secondPrompt = new Event('beforeinstallprompt', { cancelable: true });
+    Object.assign(secondPrompt, {
+      prompt: promptFn,
+      userChoice: Promise.resolve({ outcome: 'accepted' as const }),
+    });
+    act(() => {
+      window.dispatchEvent(secondPrompt);
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'No' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Install app' }));
+    });
+    expect(promptFn).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: 'Install app' })).toBeNull();
   });
 });

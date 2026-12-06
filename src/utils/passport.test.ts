@@ -3,11 +3,14 @@ import { PUNE_HOSPITALS } from '../data/hospitals';
 import { rankHospitals } from '../engine/hospitalRanker';
 import {
   buildPassportPayload,
+  buildSafeMapsUrl,
   clearSemiPersistentPassport,
   formatSavedAtLocale,
   LEGACY_PASSPORT_STORAGE_KEY_V1,
   loadSemiPersistentPassport,
   PASSPORT_STORAGE_KEY_V2,
+  sanitizeAge,
+  sanitizePhoneNumber,
   saveSemiPersistentPassport,
 } from './passport';
 
@@ -199,5 +202,42 @@ describe('passport.ts pure payload & v2 storage migration', () => {
     expect(formatSavedAtLocale(iso, 'en').length).toBeGreaterThan(0);
     expect(formatSavedAtLocale(iso, 'hi').length).toBeGreaterThan(0);
     expect(formatSavedAtLocale(iso, 'mr').length).toBeGreaterThan(0);
+    expect(formatSavedAtLocale('not-a-date', 'en')).toBe('not-a-date');
+  });
+
+  it('handles invalid coordinates, non-string sanitizers, and empty saves cleanly', () => {
+    expect(buildSafeMapsUrl(Number.NaN, 73.85)).toBe(
+      'https://www.google.com/maps',
+    );
+    expect(buildSafeMapsUrl(95, 73.85)).toBe('https://www.google.com/maps');
+    expect(sanitizeAge(123)).toBe('');
+    expect(sanitizeAge('121')).toBe('');
+    expect(sanitizePhoneNumber(9988)).toBe('');
+    expect(sanitizePhoneNumber('123')).toBe('');
+
+    const store = createMemoryStorage({
+      [PASSPORT_STORAGE_KEY_V2]: JSON.stringify({
+        onBloodThinners: 'unknown',
+        patientAge: '',
+        emergencyContactPhone: '',
+      }),
+    });
+    expect(loadSemiPersistentPassport(store).hasSavedValues).toBe(false);
+    expect(store.getItem(PASSPORT_STORAGE_KEY_V2)).toBeNull();
+
+    // Saving empty fields removes existing v2 key and returns null
+    store.setItem(PASSPORT_STORAGE_KEY_V2, '{"patientAge":"50"}');
+    expect(
+      saveSemiPersistentPassport(
+        {
+          onBloodThinners: 'unknown',
+          patientAge: '',
+          emergencyContactPhone: '',
+        },
+        new Date('2026-12-06T09:00:00.000Z'),
+        store,
+      ),
+    ).toBeNull();
+    expect(store.getItem(PASSPORT_STORAGE_KEY_V2)).toBeNull();
   });
 });

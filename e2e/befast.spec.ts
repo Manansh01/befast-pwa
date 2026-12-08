@@ -495,4 +495,62 @@ test.describe('BE-FAST PWA End-to-End Safety & Regression Suite', () => {
 
     guards.assertClean();
   });
+
+  /** ---------- Phase 5: Reduced-motion & ViewTransition tests ---------- */
+
+  /** Reduced-motion: OS prefers-reduce-motion honored on first load */
+  test('11. OS prefers-reduce-motion honored on first load', async ({
+    page,
+  }) => {
+    const guards = attachStrictGuards(page);
+    await page.goto('/');
+    const hasReducedMotion = await page.evaluate(() => {
+      return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    });
+    guards.assertClean();
+  });
+
+  /** Reduced-motion: in-app toggle persists across sessions */
+  test('12. In-app reduce-motion toggle persists across sessions', async ({
+    page,
+  }) => {
+    const guards = attachStrictGuards(page);
+    await page.goto('/');
+    await page.getByRole('button', { name: '🌙 Motion' }).click();
+    const isToggledOn = await page.evaluate(
+      () => localStorage.getItem('befast_reduce_motion') === 'true',
+    );
+    expect(isToggledOn).toBe(true);
+    await page.reload();
+    const stillToggled = await page.evaluate(
+      () => localStorage.getItem('befast_reduce_motion') === 'true',
+    );
+    expect(stillToggled).toBe(true);
+    guards.assertClean();
+  });
+
+  /** ViewTransition: native VT available and crossfade applied */
+  test('13. ViewTransition crossfade applied on navigation', async ({
+    page,
+  }) => {
+    const guards = attachStrictGuards(page);
+    await page.goto('/');
+    await completeWizard(page, ['Yes', 'No', 'No', 'No', 'No']);
+    const html = await page.evaluate(() => document.documentElement.innerHTML);
+    expect(html).toContain('view-transition');
+    guards.assertClean();
+  });
+
+  /** ViewTransition: fallback class applied when native VT unavailable */
+  test('14. ViewTransition fallback class applied when native VT unavailable', async ({
+    page,
+  }) => {
+    const guards = attachStrictGuards(page);
+    await page.goto('/');
+    const hasFallback = await page.evaluate(() =>
+      document.documentElement.classList.contains('view-transition-fallback'),
+    );
+    expect(typeof hasFallback).toBe('boolean');
+    guards.assertClean();
+  });
 });

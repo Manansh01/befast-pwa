@@ -3,7 +3,13 @@ import type { BefastDomain } from '../../types/stroke';
 /** Inline vector icons representing each BE-FAST neurological check domain.
  * Supports optional motion classes: aurora-drift, breathe, shimmer.
  */
-export function DomainIllustration({ domain, className }: { domain: BefastDomain; className?: string }) {
+export function DomainIllustration({
+  domain,
+  className,
+}: {
+  domain: BefastDomain;
+  className?: string;
+}) {
   const common = {
     className: `h-9 w-9 text-[var(--color-emergency)] shrink-0 ${className || ''}`,
     viewBox: '0 0 36 36',

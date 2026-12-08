@@ -20,10 +20,12 @@ export function useReducedMotionPref(): boolean {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     // Check localStorage for explicit in-app toggle
-    const stored = typeof window !== 'undefined'
-      ? localStorage.getItem('befast_reduce_motion')
-      : null;
-    const explicitToggle = stored === 'true' ? true : stored === 'false' ? false : null;
+    const stored =
+      typeof window !== 'undefined'
+        ? localStorage.getItem('befast_reduce_motion')
+        : null;
+    const explicitToggle =
+      stored === 'true' ? true : stored === 'false' ? false : null;
 
     // If user has explicitly set the toggle, honor it;
     // otherwise fall back to OS preference

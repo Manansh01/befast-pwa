@@ -22,8 +22,8 @@ export function BefastProgressBar({
         const progressClass = isDone
           ? 'progress-done'
           : isCurrent
-          ? 'progress-current'
-          : '';
+            ? 'progress-current'
+            : '';
 
         return (
           <div
@@ -56,22 +56,3 @@ export function BefastProgressBar({
 }
 
 /** Spring progress keyframes defined in src/index.css below. */
-
-/** Spring fill from left: grows the progress bar with a cubic-bezier spring. */
-.progress-done {
-  animation: spring-fill 450ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-  border-color: var(--color-brand);
-  background-color: var(--color-brand);
-}
-
-/** Current step highlight with subtle spring. */
-.progress-current {
-  animation: spring-current 300ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-  border-color: var(--color-brand);
-  background-color: var(--color-brand);
-}
-
-/** Spring keyframes in src/index.css:
- *  @keyframes spring-fill { from: width: 0%; to: width: 100%; }
- *  @keyframes spring-current { from: width: 0%; to: width: 100%; }
- */

@@ -239,7 +239,8 @@ body {
 
 /** Breathe — subtle pulse for emphasis (reduced-motion safe) */
 @keyframes breathe {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
     transform: scale(1);
   }

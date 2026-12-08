@@ -134,7 +134,8 @@ export default function App() {
     }
   }, [theme]);
 
-  const { isSupported: viewTransitionIsSupported, startTransition } = useViewTransition();
+  const { isSupported: viewTransitionIsSupported, startTransition } =
+    useViewTransition();
 
   useEffect(() => {
     if (outcome?.severity === 'EMERGENCY_ESCALATE') {

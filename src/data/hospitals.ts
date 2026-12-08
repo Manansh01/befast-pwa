@@ -1,11 +1,6 @@
 import rawHospitals from './hospitals.json';
 import type { HospitalArea, Language, StrokeHospital } from '../types/stroke';
-
-const LOCALE_COLLATE_MAP: Record<Language, string> = {
-  en: 'en-IN',
-  hi: 'hi-IN',
-  mr: 'mr-IN',
-};
+import { LOCALE_COLLATE_MAP, pickLocalizedText } from '../utils/localize';
 
 /** Static offline-bundled Pune stroke hospital catalog (immutable IDs/coords/phones). */
 export const PUNE_HOSPITALS: StrokeHospital[] =
@@ -14,23 +9,6 @@ export const PUNE_HOSPITALS: StrokeHospital[] =
 interface LocalizedAreaOption {
   key: string;
   label: string;
-}
-
-function pickLocalizedText(
-  en: string,
-  hi: string | undefined,
-  mr: string | undefined,
-  language: Language,
-): string {
-  if (language === 'hi') {
-    const trimmed = hi?.trim();
-    return trimmed && trimmed.length > 0 ? trimmed : en;
-  }
-  if (language === 'mr') {
-    const trimmed = mr?.trim();
-    return trimmed && trimmed.length > 0 ? trimmed : en;
-  }
-  return en;
 }
 
 function collectUniqueAreas(

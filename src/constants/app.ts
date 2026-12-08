@@ -10,19 +10,36 @@ export const STORAGE_KEYS = {
   offlineToastShown: 'befast_offline_toast_shown',
   passportV2: 'befast.passport.v2',
   passportLegacyV1: 'befast_stroke_passport_v1',
+  lastCity: 'befast_last_city',
   probe: '__befast_probe__',
 } as const;
 
-/** Hard timeouts and feedback durations in milliseconds. */
+/**
+ * Progressive geolocation timings. A coarse fix is accepted quickly so
+ * hospital results are never blocked; a high-accuracy watch refines distance
+ * badges afterwards without reordering the visible list.
+ */
 export const TIMINGS_MS = {
   ttsVoicesWaitCap: 1000,
   callPressedFeedback: 1200,
   copyFeedback: 3000,
+  /** @deprecated Superseded by gpsCoarseTimeout; retained until useGeolocation ships. */
   gpsHardTimeout: 4000,
+  gpsCoarseTimeout: 5000,
+  gpsRefineWindow: 12_000,
+  gpsWatchTimeout: 10_000,
+  gpsRefineMinUpdateInterval: 1500,
   gpsMaxAge: 60_000,
   offlineToastAutoHide: 4000,
   minuteInterval: 60_000,
 } as const;
+
+/** Hospital search limits. Results outside this radius are hidden to avoid
+ * sending a user to a hospital in another city. */
+export const MAX_HOSPITAL_SEARCH_RADIUS_KM = 75;
+
+/** Number of city suggestions shown while typing in the fallback search. */
+export const CITY_SEARCH_RESULT_LIMIT = 8;
 
 /** Tactile vibration durations/patterns used when reduced motion is off. */
 export const HAPTIC_PATTERNS = {

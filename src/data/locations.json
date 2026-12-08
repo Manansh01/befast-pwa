@@ -1,0 +1,4192 @@
+{
+  "version": 1,
+  "states": [
+    {
+      "code": "AP",
+      "en": "Andhra Pradesh",
+      "hi": "आंध्र प्रदेश",
+      "mr": "आंध्र प्रदेश",
+      "districts": [
+        {
+          "code": "AP-VSP",
+          "en": "Visakhapatnam",
+          "cities": [
+            {
+              "id": "visakhapatnam",
+              "en": "Visakhapatnam",
+              "hi": "विशाखापत्तनम",
+              "mr": "विशाखापट्टणम",
+              "lat": 17.6868,
+              "lng": 83.2185
+            },
+            {
+              "id": "anakapalli",
+              "en": "Anakapalli",
+              "lat": 17.6913,
+              "lng": 83.0033
+            }
+          ]
+        },
+        {
+          "code": "AP-GNT",
+          "en": "Guntur",
+          "cities": [
+            {
+              "id": "guntur",
+              "en": "Guntur",
+              "hi": "गुंटूर",
+              "mr": "गुंटूर",
+              "lat": 16.3067,
+              "lng": 80.4365
+            },
+            {
+              "id": "tenali",
+              "en": "Tenali",
+              "lat": 16.239,
+              "lng": 80.645
+            }
+          ]
+        },
+        {
+          "code": "AP-KRI",
+          "en": "Krishna",
+          "cities": [
+            {
+              "id": "vijayawada",
+              "en": "Vijayawada",
+              "hi": "विजयवाड़ा",
+              "mr": "विजयवाडा",
+              "lat": 16.5062,
+              "lng": 80.648
+            },
+            {
+              "id": "machilipatnam",
+              "en": "Machilipatnam",
+              "lat": 16.1875,
+              "lng": 81.1389
+            }
+          ]
+        },
+        {
+          "code": "AP-TPT",
+          "en": "Tirupati",
+          "cities": [
+            {
+              "id": "tirupati",
+              "en": "Tirupati",
+              "hi": "तिरुपति",
+              "mr": "तिरुपती",
+              "lat": 13.6288,
+              "lng": 79.4192
+            }
+          ]
+        },
+        {
+          "code": "AP-KNL",
+          "en": "Kurnool",
+          "cities": [
+            {
+              "id": "kurnool",
+              "en": "Kurnool",
+              "lat": 15.8281,
+              "lng": 78.0373
+            }
+          ]
+        },
+        {
+          "code": "AP-EGD",
+          "en": "East Godavari",
+          "cities": [
+            {
+              "id": "rajahmundry",
+              "en": "Rajahmundry",
+              "lat": 17.0005,
+              "lng": 81.804
+            },
+            {
+              "id": "kakinada",
+              "en": "Kakinada",
+              "lat": 16.9891,
+              "lng": 82.2475
+            }
+          ]
+        },
+        {
+          "code": "AP-CTR",
+          "en": "Chittoor",
+          "cities": [
+            {
+              "id": "chittoor",
+              "en": "Chittoor",
+              "lat": 13.2172,
+              "lng": 79.1003
+            }
+          ]
+        },
+        {
+          "code": "AP-ATP",
+          "en": "Anantapur",
+          "cities": [
+            {
+              "id": "anantapur",
+              "en": "Anantapur",
+              "lat": 14.6819,
+              "lng": 77.6006
+            }
+          ]
+        },
+        {
+          "code": "AP-NLR",
+          "en": "Nellore",
+          "cities": [
+            {
+              "id": "nellore",
+              "en": "Nellore",
+              "lat": 14.4426,
+              "lng": 79.9865
+            }
+          ]
+        },
+        {
+          "code": "AP-KDP",
+          "en": "Kadapa",
+          "cities": [
+            {
+              "id": "kadapa",
+              "en": "Kadapa",
+              "lat": 14.4673,
+              "lng": 78.8242
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "AR",
+      "en": "Arunachal Pradesh",
+      "hi": "अरुणाचल प्रदेश",
+      "mr": "अरुणाचल प्रदेश",
+      "districts": [
+        {
+          "code": "AR-PAP",
+          "en": "Papum Pare",
+          "cities": [
+            {
+              "id": "itanagar",
+              "en": "Itanagar",
+              "hi": "ईटानगर",
+              "mr": "ईटानगर",
+              "lat": 27.0844,
+              "lng": 93.6053
+            }
+          ]
+        },
+        {
+          "code": "AR-ESI",
+          "en": "East Siang",
+          "cities": [
+            {
+              "id": "pasighat",
+              "en": "Pasighat",
+              "lat": 28.0667,
+              "lng": 95.3333
+            }
+          ]
+        },
+        {
+          "code": "AR-TAW",
+          "en": "Tawang",
+          "cities": [
+            {
+              "id": "tawang",
+              "en": "Tawang",
+              "lat": 27.5861,
+              "lng": 91.8594
+            }
+          ]
+        },
+        {
+          "code": "AR-WKA",
+          "en": "West Kameng",
+          "cities": [
+            {
+              "id": "bomdila",
+              "en": "Bomdila",
+              "lat": 27.265,
+              "lng": 92.405
+            }
+          ]
+        },
+        {
+          "code": "AR-LOH",
+          "en": "Lohit",
+          "cities": [
+            {
+              "id": "tezu",
+              "en": "Tezu",
+              "lat": 27.9167,
+              "lng": 96.1667
+            }
+          ]
+        },
+        {
+          "code": "AR-CHG",
+          "en": "Changlang",
+          "cities": [
+            {
+              "id": "changlang",
+              "en": "Changlang",
+              "lat": 27.1333,
+              "lng": 95.7333
+            }
+          ]
+        },
+        {
+          "code": "AR-LSI",
+          "en": "Lower Subansiri",
+          "cities": [
+            {
+              "id": "ziro",
+              "en": "Ziro",
+              "lat": 27.6333,
+              "lng": 93.8333
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "AS",
+      "en": "Assam",
+      "hi": "असम",
+      "mr": "आसाम",
+      "districts": [
+        {
+          "code": "AS-KAM",
+          "en": "Kamrup Metropolitan",
+          "cities": [
+            {
+              "id": "guwahati",
+              "en": "Guwahati",
+              "hi": "गुवाहाटी",
+              "mr": "गुवाहाटी",
+              "lat": 26.1445,
+              "lng": 91.7362
+            }
+          ]
+        },
+        {
+          "code": "AS-DIB",
+          "en": "Dibrugarh",
+          "cities": [
+            {
+              "id": "dibrugarh",
+              "en": "Dibrugarh",
+              "lat": 27.4728,
+              "lng": 94.912
+            }
+          ]
+        },
+        {
+          "code": "AS-CAC",
+          "en": "Cachar",
+          "cities": [
+            {
+              "id": "silchar",
+              "en": "Silchar",
+              "lat": 24.8333,
+              "lng": 92.7789
+            }
+          ]
+        },
+        {
+          "code": "AS-SON",
+          "en": "Sonitpur",
+          "cities": [
+            {
+              "id": "tezpur",
+              "en": "Tezpur",
+              "lat": 26.6338,
+              "lng": 92.8
+            }
+          ]
+        },
+        {
+          "code": "AS-JOR",
+          "en": "Jorhat",
+          "cities": [
+            {
+              "id": "jorhat",
+              "en": "Jorhat",
+              "lat": 26.7509,
+              "lng": 94.2037
+            }
+          ]
+        },
+        {
+          "code": "AS-NGN",
+          "en": "Nagaon",
+          "cities": [
+            {
+              "id": "nagaon",
+              "en": "Nagaon",
+              "lat": 26.3464,
+              "lng": 92.684
+            }
+          ]
+        },
+        {
+          "code": "AS-BRP",
+          "en": "Barpeta",
+          "cities": [
+            {
+              "id": "barpeta",
+              "en": "Barpeta",
+              "lat": 26.322,
+              "lng": 91.0044
+            }
+          ]
+        },
+        {
+          "code": "AS-SIV",
+          "en": "Sivasagar",
+          "cities": [
+            {
+              "id": "sivasagar",
+              "en": "Sivasagar",
+              "lat": 26.9826,
+              "lng": 94.6427
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "BR",
+      "en": "Bihar",
+      "hi": "बिहार",
+      "mr": "बिहार",
+      "districts": [
+        {
+          "code": "BR-PAT",
+          "en": "Patna",
+          "cities": [
+            {
+              "id": "patna",
+              "en": "Patna",
+              "hi": "पटना",
+              "mr": "पाटणा",
+              "lat": 25.5941,
+              "lng": 85.1376
+            }
+          ]
+        },
+        {
+          "code": "BR-GAY",
+          "en": "Gaya",
+          "cities": [
+            {
+              "id": "gaya",
+              "en": "Gaya",
+              "hi": "गया",
+              "mr": "गया",
+              "lat": 24.7914,
+              "lng": 85.0002
+            }
+          ]
+        },
+        {
+          "code": "BR-BHG",
+          "en": "Bhagalpur",
+          "cities": [
+            {
+              "id": "bhagalpur",
+              "en": "Bhagalpur",
+              "lat": 25.2425,
+              "lng": 86.9842
+            }
+          ]
+        },
+        {
+          "code": "BR-MUZ",
+          "en": "Muzaffarpur",
+          "cities": [
+            {
+              "id": "muzaffarpur",
+              "en": "Muzaffarpur",
+              "lat": 26.1225,
+              "lng": 85.3906
+            }
+          ]
+        },
+        {
+          "code": "BR-DBG",
+          "en": "Darbhanga",
+          "cities": [
+            {
+              "id": "darbhanga",
+              "en": "Darbhanga",
+              "lat": 26.1542,
+              "lng": 85.8918
+            }
+          ]
+        },
+        {
+          "code": "BR-PRN",
+          "en": "Purnia",
+          "cities": [
+            {
+              "id": "purnia",
+              "en": "Purnia",
+              "lat": 25.7771,
+              "lng": 87.4753
+            }
+          ]
+        },
+        {
+          "code": "BR-BHO",
+          "en": "Bhojpur",
+          "cities": [
+            {
+              "id": "arrah",
+              "en": "Arrah",
+              "lat": 25.5561,
+              "lng": 84.66
+            }
+          ]
+        },
+        {
+          "code": "BR-BGS",
+          "en": "Begusarai",
+          "cities": [
+            {
+              "id": "begusarai",
+              "en": "Begusarai",
+              "lat": 25.4182,
+              "lng": 86.1272
+            }
+          ]
+        },
+        {
+          "code": "BR-SAR",
+          "en": "Saran",
+          "cities": [
+            {
+              "id": "chhapra",
+              "en": "Chhapra",
+              "lat": 25.7815,
+              "lng": 84.7478
+            }
+          ]
+        },
+        {
+          "code": "BR-MUN",
+          "en": "Munger",
+          "cities": [
+            {
+              "id": "munger",
+              "en": "Munger",
+              "lat": 25.3708,
+              "lng": 86.4736
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "CG",
+      "en": "Chhattisgarh",
+      "hi": "छत्तीसगढ़",
+      "mr": "छत्तीसगड",
+      "districts": [
+        {
+          "code": "CG-RPR",
+          "en": "Raipur",
+          "cities": [
+            {
+              "id": "raipur",
+              "en": "Raipur",
+              "hi": "रायपुर",
+              "mr": "रायपूर",
+              "lat": 21.2514,
+              "lng": 81.6296
+            }
+          ]
+        },
+        {
+          "code": "CG-DUR",
+          "en": "Durg",
+          "cities": [
+            {
+              "id": "durg",
+              "en": "Durg",
+              "lat": 21.1904,
+              "lng": 81.2849
+            },
+            {
+              "id": "bhilai",
+              "en": "Bhilai",
+              "lat": 21.1938,
+              "lng": 81.3509
+            }
+          ]
+        },
+        {
+          "code": "CG-BSP",
+          "en": "Bilaspur",
+          "cities": [
+            {
+              "id": "bilaspur-cg",
+              "en": "Bilaspur",
+              "lat": 22.0797,
+              "lng": 82.1391
+            }
+          ]
+        },
+        {
+          "code": "CG-KRB",
+          "en": "Korba",
+          "cities": [
+            {
+              "id": "korba",
+              "en": "Korba",
+              "lat": 22.3595,
+              "lng": 82.7501
+            }
+          ]
+        },
+        {
+          "code": "CG-RGR",
+          "en": "Raigarh",
+          "cities": [
+            {
+              "id": "raigarh",
+              "en": "Raigarh",
+              "lat": 21.8974,
+              "lng": 83.395
+            }
+          ]
+        },
+        {
+          "code": "CG-BST",
+          "en": "Bastar",
+          "cities": [
+            {
+              "id": "jagdalpur",
+              "en": "Jagdalpur",
+              "lat": 19.0748,
+              "lng": 82.0344
+            }
+          ]
+        },
+        {
+          "code": "CG-SRJ",
+          "en": "Surguja",
+          "cities": [
+            {
+              "id": "ambikapur",
+              "en": "Ambikapur",
+              "lat": 23.1211,
+              "lng": 83.1953
+            }
+          ]
+        },
+        {
+          "code": "CG-RJN",
+          "en": "Rajnandgaon",
+          "cities": [
+            {
+              "id": "rajnandgaon",
+              "en": "Rajnandgaon",
+              "lat": 21.0972,
+              "lng": 81.03
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "GA",
+      "en": "Goa",
+      "hi": "गोवा",
+      "mr": "गोवा",
+      "districts": [
+        {
+          "code": "GA-NGO",
+          "en": "North Goa",
+          "cities": [
+            {
+              "id": "panaji",
+              "en": "Panaji",
+              "hi": "पणजी",
+              "mr": "पणजी",
+              "lat": 15.4909,
+              "lng": 73.8278
+            },
+            {
+              "id": "mapusa",
+              "en": "Mapusa",
+              "lat": 15.5937,
+              "lng": 73.8142
+            },
+            {
+              "id": "calangute",
+              "en": "Calangute",
+              "lat": 15.5439,
+              "lng": 73.7553
+            }
+          ]
+        },
+        {
+          "code": "GA-SGO",
+          "en": "South Goa",
+          "cities": [
+            {
+              "id": "margao",
+              "en": "Margao",
+              "lat": 15.2832,
+              "lng": 73.9862
+            },
+            {
+              "id": "vasco-da-gama",
+              "en": "Vasco da Gama",
+              "lat": 15.3981,
+              "lng": 73.8143
+            },
+            {
+              "id": "ponda",
+              "en": "Ponda",
+              "lat": 15.4028,
+              "lng": 74.0089
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "GJ",
+      "en": "Gujarat",
+      "hi": "गुजरात",
+      "mr": "गुजरात",
+      "districts": [
+        {
+          "code": "GJ-AHM",
+          "en": "Ahmedabad",
+          "cities": [
+            {
+              "id": "ahmedabad",
+              "en": "Ahmedabad",
+              "hi": "अहमदाबाद",
+              "mr": "अहमदाबाद",
+              "lat": 23.0225,
+              "lng": 72.5714
+            }
+          ]
+        },
+        {
+          "code": "GJ-SRT",
+          "en": "Surat",
+          "cities": [
+            {
+              "id": "surat",
+              "en": "Surat",
+              "hi": "सूरत",
+              "mr": "सुरत",
+              "lat": 21.1702,
+              "lng": 72.8311
+            }
+          ]
+        },
+        {
+          "code": "GJ-VDR",
+          "en": "Vadodara",
+          "cities": [
+            {
+              "id": "vadodara",
+              "en": "Vadodara",
+              "hi": "वडोदरा",
+              "mr": "वडोदरा",
+              "lat": 22.3072,
+              "lng": 73.1812
+            }
+          ]
+        },
+        {
+          "code": "GJ-RJK",
+          "en": "Rajkot",
+          "cities": [
+            {
+              "id": "rajkot",
+              "en": "Rajkot",
+              "hi": "राजकोट",
+              "mr": "राजकोट",
+              "lat": 22.3039,
+              "lng": 70.8022
+            }
+          ]
+        },
+        {
+          "code": "GJ-BHV",
+          "en": "Bhavnagar",
+          "cities": [
+            {
+              "id": "bhavnagar",
+              "en": "Bhavnagar",
+              "lat": 21.7645,
+              "lng": 72.1519
+            }
+          ]
+        },
+        {
+          "code": "GJ-JMN",
+          "en": "Jamnagar",
+          "cities": [
+            {
+              "id": "jamnagar",
+              "en": "Jamnagar",
+              "lat": 22.4707,
+              "lng": 70.0577
+            }
+          ]
+        },
+        {
+          "code": "GJ-GNR",
+          "en": "Gandhinagar",
+          "cities": [
+            {
+              "id": "gandhinagar",
+              "en": "Gandhinagar",
+              "lat": 23.2156,
+              "lng": 72.6369
+            }
+          ]
+        },
+        {
+          "code": "GJ-JND",
+          "en": "Junagadh",
+          "cities": [
+            {
+              "id": "junagadh",
+              "en": "Junagadh",
+              "lat": 21.5222,
+              "lng": 70.4579
+            }
+          ]
+        },
+        {
+          "code": "GJ-AND",
+          "en": "Anand",
+          "cities": [
+            {
+              "id": "anand",
+              "en": "Anand",
+              "lat": 22.5645,
+              "lng": 72.9289
+            }
+          ]
+        },
+        {
+          "code": "GJ-NVS",
+          "en": "Navsari",
+          "cities": [
+            {
+              "id": "navsari",
+              "en": "Navsari",
+              "lat": 20.9467,
+              "lng": 72.952
+            }
+          ]
+        },
+        {
+          "code": "GJ-BRC",
+          "en": "Bharuch",
+          "cities": [
+            {
+              "id": "bharuch",
+              "en": "Bharuch",
+              "lat": 21.7051,
+              "lng": 72.9959
+            }
+          ]
+        },
+        {
+          "code": "GJ-PBR",
+          "en": "Porbandar",
+          "cities": [
+            {
+              "id": "porbandar",
+              "en": "Porbandar",
+              "lat": 21.6417,
+              "lng": 69.6293
+            }
+          ]
+        },
+        {
+          "code": "GJ-KUT",
+          "en": "Kutch",
+          "cities": [
+            {
+              "id": "bhuj",
+              "en": "Bhuj",
+              "lat": 23.242,
+              "lng": 69.6669
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "HR",
+      "en": "Haryana",
+      "hi": "हरियाणा",
+      "mr": "हरियाणा",
+      "districts": [
+        {
+          "code": "HR-GUR",
+          "en": "Gurugram",
+          "cities": [
+            {
+              "id": "gurugram",
+              "en": "Gurugram",
+              "hi": "गुरुग्राम",
+              "mr": "गुरुग्राम",
+              "lat": 28.4595,
+              "lng": 77.0266
+            }
+          ]
+        },
+        {
+          "code": "HR-FBD",
+          "en": "Faridabad",
+          "cities": [
+            {
+              "id": "faridabad",
+              "en": "Faridabad",
+              "hi": "फरीदाबाद",
+              "mr": "फरीदाबाद",
+              "lat": 28.4089,
+              "lng": 77.3178
+            }
+          ]
+        },
+        {
+          "code": "HR-PNP",
+          "en": "Panipat",
+          "cities": [
+            {
+              "id": "panipat",
+              "en": "Panipat",
+              "lat": 29.3909,
+              "lng": 76.9635
+            }
+          ]
+        },
+        {
+          "code": "HR-AMB",
+          "en": "Ambala",
+          "cities": [
+            {
+              "id": "ambala",
+              "en": "Ambala",
+              "lat": 30.3782,
+              "lng": 76.7767
+            }
+          ]
+        },
+        {
+          "code": "HR-YNR",
+          "en": "Yamunanagar",
+          "cities": [
+            {
+              "id": "yamunanagar",
+              "en": "Yamunanagar",
+              "lat": 30.129,
+              "lng": 77.2674
+            }
+          ]
+        },
+        {
+          "code": "HR-ROT",
+          "en": "Rohtak",
+          "cities": [
+            {
+              "id": "rohtak",
+              "en": "Rohtak",
+              "lat": 28.8955,
+              "lng": 76.6066
+            }
+          ]
+        },
+        {
+          "code": "HR-HSR",
+          "en": "Hisar",
+          "cities": [
+            {
+              "id": "hisar",
+              "en": "Hisar",
+              "lat": 29.1492,
+              "lng": 75.7217
+            }
+          ]
+        },
+        {
+          "code": "HR-KNL",
+          "en": "Karnal",
+          "cities": [
+            {
+              "id": "karnal",
+              "en": "Karnal",
+              "lat": 29.6857,
+              "lng": 76.9905
+            }
+          ]
+        },
+        {
+          "code": "HR-SNP",
+          "en": "Sonipat",
+          "cities": [
+            {
+              "id": "sonipat",
+              "en": "Sonipat",
+              "lat": 28.9931,
+              "lng": 77.0151
+            }
+          ]
+        },
+        {
+          "code": "HR-PKL",
+          "en": "Panchkula",
+          "cities": [
+            {
+              "id": "panchkula",
+              "en": "Panchkula",
+              "lat": 30.6942,
+              "lng": 76.8606
+            }
+          ]
+        },
+        {
+          "code": "HR-BIW",
+          "en": "Bhiwani",
+          "cities": [
+            {
+              "id": "bhiwani",
+              "en": "Bhiwani",
+              "lat": 28.7975,
+              "lng": 76.1322
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "HP",
+      "en": "Himachal Pradesh",
+      "hi": "हिमाचल प्रदेश",
+      "mr": "हिमाचल प्रदेश",
+      "districts": [
+        {
+          "code": "HP-SML",
+          "en": "Shimla",
+          "cities": [
+            {
+              "id": "shimla",
+              "en": "Shimla",
+              "hi": "शिमला",
+              "mr": "शिमला",
+              "lat": 31.1048,
+              "lng": 77.1734
+            }
+          ]
+        },
+        {
+          "code": "HP-KNG",
+          "en": "Kangra",
+          "cities": [
+            {
+              "id": "dharamshala",
+              "en": "Dharamshala",
+              "lat": 32.219,
+              "lng": 76.3234
+            }
+          ]
+        },
+        {
+          "code": "HP-MND",
+          "en": "Mandi",
+          "cities": [
+            {
+              "id": "mandi",
+              "en": "Mandi",
+              "lat": 31.708,
+              "lng": 76.9319
+            }
+          ]
+        },
+        {
+          "code": "HP-SOL",
+          "en": "Solan",
+          "cities": [
+            {
+              "id": "solan",
+              "en": "Solan",
+              "lat": 30.9045,
+              "lng": 77.0967
+            }
+          ]
+        },
+        {
+          "code": "HP-UNA",
+          "en": "Una",
+          "cities": [
+            {
+              "id": "una",
+              "en": "Una",
+              "lat": 31.4685,
+              "lng": 76.2708
+            }
+          ]
+        },
+        {
+          "code": "HP-BLS",
+          "en": "Bilaspur",
+          "cities": [
+            {
+              "id": "bilaspur-hp",
+              "en": "Bilaspur",
+              "lat": 31.33,
+              "lng": 76.7566
+            }
+          ]
+        },
+        {
+          "code": "HP-KLU",
+          "en": "Kullu",
+          "cities": [
+            {
+              "id": "kullu",
+              "en": "Kullu",
+              "lat": 31.9578,
+              "lng": 77.1094
+            },
+            {
+              "id": "manali",
+              "en": "Manali",
+              "lat": 32.2396,
+              "lng": 77.1887
+            }
+          ]
+        },
+        {
+          "code": "HP-HMR",
+          "en": "Hamirpur",
+          "cities": [
+            {
+              "id": "hamirpur",
+              "en": "Hamirpur",
+              "lat": 31.6862,
+              "lng": 76.5217
+            }
+          ]
+        },
+        {
+          "code": "HP-SRM",
+          "en": "Sirmaur",
+          "cities": [
+            {
+              "id": "nahan",
+              "en": "Nahan",
+              "lat": 30.5578,
+              "lng": 77.2948
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "JH",
+      "en": "Jharkhand",
+      "hi": "झारखंड",
+      "mr": "झारखंड",
+      "districts": [
+        {
+          "code": "JH-RNC",
+          "en": "Ranchi",
+          "cities": [
+            {
+              "id": "ranchi",
+              "en": "Ranchi",
+              "hi": "रांची",
+              "mr": "रांची",
+              "lat": 23.3441,
+              "lng": 85.3096
+            }
+          ]
+        },
+        {
+          "code": "JH-DHN",
+          "en": "Dhanbad",
+          "cities": [
+            {
+              "id": "dhanbad",
+              "en": "Dhanbad",
+              "lat": 23.7957,
+              "lng": 86.4304
+            }
+          ]
+        },
+        {
+          "code": "JH-BOK",
+          "en": "Bokaro",
+          "cities": [
+            {
+              "id": "bokaro",
+              "en": "Bokaro",
+              "lat": 23.6693,
+              "lng": 86.1511
+            }
+          ]
+        },
+        {
+          "code": "JH-ESG",
+          "en": "East Singhbhum",
+          "cities": [
+            {
+              "id": "jamshedpur",
+              "en": "Jamshedpur",
+              "hi": "जमशेदपुर",
+              "mr": "जमशेदपूर",
+              "lat": 22.8046,
+              "lng": 86.2029
+            }
+          ]
+        },
+        {
+          "code": "JH-HZB",
+          "en": "Hazaribagh",
+          "cities": [
+            {
+              "id": "hazaribagh",
+              "en": "Hazaribagh",
+              "lat": 23.9925,
+              "lng": 85.3637
+            }
+          ]
+        },
+        {
+          "code": "JH-DEO",
+          "en": "Deoghar",
+          "cities": [
+            {
+              "id": "deoghar",
+              "en": "Deoghar",
+              "lat": 24.4823,
+              "lng": 86.6993
+            }
+          ]
+        },
+        {
+          "code": "JH-GRD",
+          "en": "Giridih",
+          "cities": [
+            {
+              "id": "giridih",
+              "en": "Giridih",
+              "lat": 24.18,
+              "lng": 86.3
+            }
+          ]
+        },
+        {
+          "code": "JH-PLM",
+          "en": "Palamu",
+          "cities": [
+            {
+              "id": "daltonganj",
+              "en": "Daltonganj",
+              "lat": 24.0384,
+              "lng": 84.0663
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "KA",
+      "en": "Karnataka",
+      "hi": "कर्नाटक",
+      "mr": "कर्नाटक",
+      "districts": [
+        {
+          "code": "KA-BGU",
+          "en": "Bengaluru Urban",
+          "cities": [
+            {
+              "id": "bengaluru",
+              "en": "Bengaluru",
+              "hi": "बेंगलुरु",
+              "mr": "बंगळुरू",
+              "lat": 12.9719,
+              "lng": 77.6412
+            }
+          ]
+        },
+        {
+          "code": "KA-MYS",
+          "en": "Mysuru",
+          "cities": [
+            {
+              "id": "mysuru",
+              "en": "Mysuru",
+              "hi": "मैसूर",
+              "mr": "म्हैसूर",
+              "lat": 12.2958,
+              "lng": 76.6394
+            }
+          ]
+        },
+        {
+          "code": "KA-DKN",
+          "en": "Dakshina Kannada",
+          "cities": [
+            {
+              "id": "mangaluru",
+              "en": "Mangaluru",
+              "hi": "मंगलुरु",
+              "mr": "मंगळुरू",
+              "lat": 12.9141,
+              "lng": 74.856
+            }
+          ]
+        },
+        {
+          "code": "KA-BGM",
+          "en": "Belagavi",
+          "cities": [
+            {
+              "id": "belagavi",
+              "en": "Belagavi",
+              "lat": 15.8497,
+              "lng": 74.4977
+            }
+          ]
+        },
+        {
+          "code": "KA-DWD",
+          "en": "Dharwad",
+          "cities": [
+            {
+              "id": "hubballi",
+              "en": "Hubballi",
+              "lat": 15.3647,
+              "lng": 75.124
+            },
+            {
+              "id": "dharwad",
+              "en": "Dharwad",
+              "lat": 15.4589,
+              "lng": 75.0078
+            }
+          ]
+        },
+        {
+          "code": "KA-KLB",
+          "en": "Kalaburagi",
+          "cities": [
+            {
+              "id": "kalaburagi",
+              "en": "Kalaburagi",
+              "lat": 17.3297,
+              "lng": 76.8343
+            }
+          ]
+        },
+        {
+          "code": "KA-BLR",
+          "en": "Ballari",
+          "cities": [
+            {
+              "id": "ballari",
+              "en": "Ballari",
+              "lat": 15.1394,
+              "lng": 76.9214
+            }
+          ]
+        },
+        {
+          "code": "KA-VJP",
+          "en": "Vijayapura",
+          "cities": [
+            {
+              "id": "vijayapura",
+              "en": "Vijayapura",
+              "lat": 16.8302,
+              "lng": 75.71
+            }
+          ]
+        },
+        {
+          "code": "KA-SMG",
+          "en": "Shivamogga",
+          "cities": [
+            {
+              "id": "shivamogga",
+              "en": "Shivamogga",
+              "lat": 13.9299,
+              "lng": 75.5681
+            }
+          ]
+        },
+        {
+          "code": "KA-TMK",
+          "en": "Tumakuru",
+          "cities": [
+            {
+              "id": "tumakuru",
+              "en": "Tumakuru",
+              "lat": 13.3409,
+              "lng": 77.101
+            }
+          ]
+        },
+        {
+          "code": "KA-UDU",
+          "en": "Udupi",
+          "cities": [
+            {
+              "id": "udupi",
+              "en": "Udupi",
+              "lat": 13.3409,
+              "lng": 74.7421
+            }
+          ]
+        },
+        {
+          "code": "KA-DVG",
+          "en": "Davanagere",
+          "cities": [
+            {
+              "id": "davanagere",
+              "en": "Davanagere",
+              "lat": 14.4644,
+              "lng": 75.9218
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "KL",
+      "en": "Kerala",
+      "hi": "केरल",
+      "mr": "केरळ",
+      "districts": [
+        {
+          "code": "KL-EKM",
+          "en": "Ernakulam",
+          "cities": [
+            {
+              "id": "kochi",
+              "en": "Kochi",
+              "hi": "कोच्चि",
+              "mr": "कोची",
+              "lat": 9.9312,
+              "lng": 76.2673
+            }
+          ]
+        },
+        {
+          "code": "KL-TVM",
+          "en": "Thiruvananthapuram",
+          "cities": [
+            {
+              "id": "thiruvananthapuram",
+              "en": "Thiruvananthapuram",
+              "hi": "तिरुवनंतपुरम",
+              "mr": "तिरुवनंतपुरम",
+              "lat": 8.5241,
+              "lng": 76.9366
+            }
+          ]
+        },
+        {
+          "code": "KL-KZD",
+          "en": "Kozhikode",
+          "cities": [
+            {
+              "id": "kozhikode",
+              "en": "Kozhikode",
+              "lat": 11.2588,
+              "lng": 75.7804
+            }
+          ]
+        },
+        {
+          "code": "KL-TSR",
+          "en": "Thrissur",
+          "cities": [
+            {
+              "id": "thrissur",
+              "en": "Thrissur",
+              "lat": 10.5276,
+              "lng": 76.2144
+            }
+          ]
+        },
+        {
+          "code": "KL-KLM",
+          "en": "Kollam",
+          "cities": [
+            {
+              "id": "kollam",
+              "en": "Kollam",
+              "lat": 8.8932,
+              "lng": 76.6141
+            }
+          ]
+        },
+        {
+          "code": "KL-PKD",
+          "en": "Palakkad",
+          "cities": [
+            {
+              "id": "palakkad",
+              "en": "Palakkad",
+              "lat": 10.7867,
+              "lng": 76.6548
+            }
+          ]
+        },
+        {
+          "code": "KL-KNR",
+          "en": "Kannur",
+          "cities": [
+            {
+              "id": "kannur",
+              "en": "Kannur",
+              "lat": 11.8745,
+              "lng": 75.3704
+            }
+          ]
+        },
+        {
+          "code": "KL-ALP",
+          "en": "Alappuzha",
+          "cities": [
+            {
+              "id": "alappuzha",
+              "en": "Alappuzha",
+              "lat": 9.4981,
+              "lng": 76.3388
+            }
+          ]
+        },
+        {
+          "code": "KL-MLP",
+          "en": "Malappuram",
+          "cities": [
+            {
+              "id": "malappuram",
+              "en": "Malappuram",
+              "lat": 11.051,
+              "lng": 76.0711
+            }
+          ]
+        },
+        {
+          "code": "KL-KTM",
+          "en": "Kottayam",
+          "cities": [
+            {
+              "id": "kottayam",
+              "en": "Kottayam",
+              "lat": 9.5916,
+              "lng": 76.5222
+            }
+          ]
+        },
+        {
+          "code": "KL-PTA",
+          "en": "Pathanamthitta",
+          "cities": [
+            {
+              "id": "pathanamthitta",
+              "en": "Pathanamthitta",
+              "lat": 9.2648,
+              "lng": 76.787
+            }
+          ]
+        },
+        {
+          "code": "KL-IDK",
+          "en": "Idukki",
+          "cities": [
+            {
+              "id": "painavu",
+              "en": "Painavu",
+              "lat": 9.85,
+              "lng": 76.95
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "MP",
+      "en": "Madhya Pradesh",
+      "hi": "मध्य प्रदेश",
+      "mr": "मध्य प्रदेश",
+      "districts": [
+        {
+          "code": "MP-BHO",
+          "en": "Bhopal",
+          "cities": [
+            {
+              "id": "bhopal",
+              "en": "Bhopal",
+              "hi": "भोपाल",
+              "mr": "भोपाल",
+              "lat": 23.2599,
+              "lng": 77.4126
+            }
+          ]
+        },
+        {
+          "code": "MP-IND",
+          "en": "Indore",
+          "cities": [
+            {
+              "id": "indore",
+              "en": "Indore",
+              "hi": "इंदौर",
+              "mr": "इंदूर",
+              "lat": 22.7196,
+              "lng": 75.8577
+            }
+          ]
+        },
+        {
+          "code": "MP-JBP",
+          "en": "Jabalpur",
+          "cities": [
+            {
+              "id": "jabalpur",
+              "en": "Jabalpur",
+              "lat": 23.1815,
+              "lng": 79.9864
+            }
+          ]
+        },
+        {
+          "code": "MP-GWL",
+          "en": "Gwalior",
+          "cities": [
+            {
+              "id": "gwalior",
+              "en": "Gwalior",
+              "lat": 26.2183,
+              "lng": 78.1828
+            }
+          ]
+        },
+        {
+          "code": "MP-UJN",
+          "en": "Ujjain",
+          "cities": [
+            {
+              "id": "ujjain",
+              "en": "Ujjain",
+              "lat": 23.1793,
+              "lng": 75.7849
+            }
+          ]
+        },
+        {
+          "code": "MP-SGR",
+          "en": "Sagar",
+          "cities": [
+            {
+              "id": "sagar",
+              "en": "Sagar",
+              "lat": 23.8388,
+              "lng": 78.7378
+            }
+          ]
+        },
+        {
+          "code": "MP-STA",
+          "en": "Satna",
+          "cities": [
+            {
+              "id": "satna",
+              "en": "Satna",
+              "lat": 24.5854,
+              "lng": 80.8322
+            }
+          ]
+        },
+        {
+          "code": "MP-REW",
+          "en": "Rewa",
+          "cities": [
+            {
+              "id": "rewa",
+              "en": "Rewa",
+              "lat": 24.5362,
+              "lng": 81.3037
+            }
+          ]
+        },
+        {
+          "code": "MP-DWS",
+          "en": "Dewas",
+          "cities": [
+            {
+              "id": "dewas",
+              "en": "Dewas",
+              "lat": 22.9676,
+              "lng": 76.0534
+            }
+          ]
+        },
+        {
+          "code": "MP-RTM",
+          "en": "Ratlam",
+          "cities": [
+            {
+              "id": "ratlam",
+              "en": "Ratlam",
+              "lat": 23.3315,
+              "lng": 75.0367
+            }
+          ]
+        },
+        {
+          "code": "MP-CHH",
+          "en": "Chhindwara",
+          "cities": [
+            {
+              "id": "chhindwara",
+              "en": "Chhindwara",
+              "lat": 22.0574,
+              "lng": 78.9382
+            }
+          ]
+        },
+        {
+          "code": "MP-NMD",
+          "en": "Narmadapuram",
+          "cities": [
+            {
+              "id": "hoshangabad",
+              "en": "Hoshangabad",
+              "lat": 22.75,
+              "lng": 77.72
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "MH",
+      "en": "Maharashtra",
+      "hi": "महाराष्ट्र",
+      "mr": "महाराष्ट्र",
+      "districts": [
+        {
+          "code": "MH-PUN",
+          "en": "Pune",
+          "hi": "पुणे",
+          "mr": "पुणे",
+          "cities": [
+            {
+              "id": "pune",
+              "en": "Pune",
+              "hi": "पुणे",
+              "mr": "पुणे",
+              "lat": 18.5204,
+              "lng": 73.8567,
+              "hasHospitalData": true,
+              "localities": [
+                {
+                  "id": "kharadi",
+                  "en": "Kharadi",
+                  "hi": "खराडी",
+                  "mr": "खराडी",
+                  "lat": 18.5515,
+                  "lng": 73.94
+                },
+                {
+                  "id": "wagholi",
+                  "en": "Wagholi",
+                  "hi": "वाघोली",
+                  "mr": "वाघोली",
+                  "lat": 18.5793,
+                  "lng": 73.982
+                },
+                {
+                  "id": "yerawada",
+                  "en": "Yerawada",
+                  "hi": "येरवडा",
+                  "mr": "येरवडा",
+                  "lat": 18.5515,
+                  "lng": 73.8777
+                },
+                {
+                  "id": "hadapsar",
+                  "en": "Hadapsar",
+                  "hi": "हडपसर",
+                  "mr": "हडपसर",
+                  "lat": 18.5089,
+                  "lng": 73.926
+                },
+                {
+                  "id": "magarpatta",
+                  "en": "Magarpatta",
+                  "hi": "मगरपट्टा",
+                  "mr": "मगरपट्टा",
+                  "lat": 18.515,
+                  "lng": 73.928
+                },
+                {
+                  "id": "hinjawadi",
+                  "en": "Hinjawadi",
+                  "hi": "हिंजवडी",
+                  "mr": "हिंजवडी",
+                  "lat": 18.5913,
+                  "lng": 73.7389
+                },
+                {
+                  "id": "baner",
+                  "en": "Baner",
+                  "hi": "बाणेर",
+                  "mr": "बाणेर",
+                  "lat": 18.559,
+                  "lng": 73.7868
+                },
+                {
+                  "id": "aundh",
+                  "en": "Aundh",
+                  "hi": "औंध",
+                  "mr": "औंध",
+                  "lat": 18.559,
+                  "lng": 73.8078
+                },
+                {
+                  "id": "kothrud",
+                  "en": "Kothrud",
+                  "hi": "कोथरूड",
+                  "mr": "कोथरूड",
+                  "lat": 18.5074,
+                  "lng": 73.8077
+                },
+                {
+                  "id": "deccan",
+                  "en": "Deccan Gymkhana",
+                  "hi": "डेक्कन जिमखाना",
+                  "mr": "डेक्कन जिमखाना",
+                  "lat": 18.5143,
+                  "lng": 73.841
+                },
+                {
+                  "id": "shivajinagar",
+                  "en": "Shivajinagar",
+                  "hi": "शिवाजीनगर",
+                  "mr": "शिवाजीनगर",
+                  "lat": 18.5308,
+                  "lng": 73.8478
+                },
+                {
+                  "id": "camp",
+                  "en": "Camp",
+                  "hi": "कॅम्प",
+                  "mr": "कॅम्प",
+                  "lat": 18.5158,
+                  "lng": 73.8794
+                },
+                {
+                  "id": "viman-nagar",
+                  "en": "Viman Nagar",
+                  "hi": "विमान नगर",
+                  "mr": "विमान नगर",
+                  "lat": 18.5679,
+                  "lng": 73.9143
+                },
+                {
+                  "id": "wakad",
+                  "en": "Wakad",
+                  "hi": "वाकड",
+                  "mr": "वाकड",
+                  "lat": 18.5975,
+                  "lng": 73.7625
+                },
+                {
+                  "id": "kondhwa",
+                  "en": "Kondhwa",
+                  "hi": "कोंढवा",
+                  "mr": "कोंढवा",
+                  "lat": 18.4634,
+                  "lng": 73.9085
+                },
+                {
+                  "id": "katraj",
+                  "en": "Katraj",
+                  "hi": "कात्रज",
+                  "mr": "कात्रज",
+                  "lat": 18.4529,
+                  "lng": 73.8655
+                },
+                {
+                  "id": "pimpri-chinchwad",
+                  "en": "Pimpri-Chinchwad",
+                  "hi": "पिंपरी-चिंचवड",
+                  "mr": "पिंपरी-चिंचवड",
+                  "lat": 18.6298,
+                  "lng": 73.7997
+                },
+                {
+                  "id": "pashan",
+                  "en": "Pashan",
+                  "hi": "पाषाण",
+                  "mr": "पाषाण",
+                  "lat": 18.5375,
+                  "lng": 73.7898
+                }
+              ]
+            },
+            {
+              "id": "pimpri-chinchwad",
+              "en": "Pimpri-Chinchwad",
+              "hi": "पिंपरी-चिंचवड",
+              "mr": "पिंपरी-चिंचवड",
+              "lat": 18.6298,
+              "lng": 73.7997
+            },
+            {
+              "id": "baramati",
+              "en": "Baramati",
+              "hi": "बारामती",
+              "mr": "बारामती",
+              "lat": 18.1514,
+              "lng": 74.5815
+            },
+            {
+              "id": "lonavala",
+              "en": "Lonavala",
+              "hi": "लोनावला",
+              "mr": "लोणावळा",
+              "lat": 18.7546,
+              "lng": 73.4062
+            }
+          ]
+        },
+        {
+          "code": "MH-MUM",
+          "en": "Mumbai City",
+          "hi": "मुंबई शहर",
+          "mr": "मुंबई शहर",
+          "cities": [
+            {
+              "id": "mumbai",
+              "en": "Mumbai",
+              "hi": "मुंबई",
+              "mr": "मुंबई",
+              "lat": 19.076,
+              "lng": 72.8777
+            }
+          ]
+        },
+        {
+          "code": "MH-THN",
+          "en": "Thane",
+          "hi": "ठाणे",
+          "mr": "ठाणे",
+          "cities": [
+            {
+              "id": "thane",
+              "en": "Thane",
+              "hi": "ठाणे",
+              "mr": "ठाणे",
+              "lat": 19.2183,
+              "lng": 72.9781
+            },
+            {
+              "id": "navi-mumbai",
+              "en": "Navi Mumbai",
+              "hi": "नवी मुंबई",
+              "mr": "नवी मुंबई",
+              "lat": 19.033,
+              "lng": 73.0297
+            },
+            {
+              "id": "kalyan",
+              "en": "Kalyan",
+              "hi": "कल्याण",
+              "mr": "कल्याण",
+              "lat": 19.2437,
+              "lng": 73.1355
+            }
+          ]
+        },
+        {
+          "code": "MH-NGP",
+          "en": "Nagpur",
+          "hi": "नागपुर",
+          "mr": "नागपूर",
+          "cities": [
+            {
+              "id": "nagpur",
+              "en": "Nagpur",
+              "hi": "नागपुर",
+              "mr": "नागपूर",
+              "lat": 21.1458,
+              "lng": 79.0882
+            }
+          ]
+        },
+        {
+          "code": "MH-NSK",
+          "en": "Nashik",
+          "hi": "नासिक",
+          "mr": "नाशिक",
+          "cities": [
+            {
+              "id": "nashik",
+              "en": "Nashik",
+              "hi": "नासिक",
+              "mr": "नाशिक",
+              "lat": 19.9975,
+              "lng": 73.7898
+            }
+          ]
+        },
+        {
+          "code": "MH-CSN",
+          "en": "Chhatrapati Sambhajinagar",
+          "hi": "छत्रपती संभाजीनगर",
+          "mr": "छत्रपती संभाजीनगर",
+          "cities": [
+            {
+              "id": "chhatrapati-sambhajinagar",
+              "en": "Chhatrapati Sambhajinagar",
+              "hi": "छत्रपती संभाजीनगर",
+              "mr": "छत्रपती संभाजीनगर",
+              "lat": 19.8762,
+              "lng": 75.3433
+            }
+          ]
+        },
+        {
+          "code": "MH-SOL",
+          "en": "Solapur",
+          "hi": "सोलापुर",
+          "mr": "सोलापूर",
+          "cities": [
+            {
+              "id": "solapur",
+              "en": "Solapur",
+              "hi": "सोलापुर",
+              "mr": "सोलापूर",
+              "lat": 17.6599,
+              "lng": 75.9064
+            }
+          ]
+        },
+        {
+          "code": "MH-KOP",
+          "en": "Kolhapur",
+          "hi": "कोल्हापुर",
+          "mr": "कोल्हापूर",
+          "cities": [
+            {
+              "id": "kolhapur",
+              "en": "Kolhapur",
+              "hi": "कोल्हापुर",
+              "mr": "कोल्हापूर",
+              "lat": 16.705,
+              "lng": 74.2433
+            }
+          ]
+        },
+        {
+          "code": "MH-AMR",
+          "en": "Amravati",
+          "hi": "अमरावती",
+          "mr": "अमरावती",
+          "cities": [
+            {
+              "id": "amravati",
+              "en": "Amravati",
+              "hi": "अमरावती",
+              "mr": "अमरावती",
+              "lat": 20.9374,
+              "lng": 77.7796
+            }
+          ]
+        },
+        {
+          "code": "MH-SNG",
+          "en": "Sangli",
+          "hi": "सांगली",
+          "mr": "सांगली",
+          "cities": [
+            {
+              "id": "sangli",
+              "en": "Sangli",
+              "hi": "सांगली",
+              "mr": "सांगली",
+              "lat": 16.8524,
+              "lng": 74.5815
+            }
+          ]
+        },
+        {
+          "code": "MH-JLG",
+          "en": "Jalgaon",
+          "hi": "जलगांव",
+          "mr": "जळगाव",
+          "cities": [
+            {
+              "id": "jalgaon",
+              "en": "Jalgaon",
+              "hi": "जलगांव",
+              "mr": "जळगाव",
+              "lat": 21.0077,
+              "lng": 75.5626
+            }
+          ]
+        },
+        {
+          "code": "MH-AHN",
+          "en": "Ahmednagar",
+          "hi": "अहमदनगर",
+          "mr": "अहमदनगर",
+          "cities": [
+            {
+              "id": "ahmednagar",
+              "en": "Ahmednagar",
+              "hi": "अहमदनगर",
+              "mr": "अहमदनगर",
+              "lat": 19.0948,
+              "lng": 74.748
+            }
+          ]
+        },
+        {
+          "code": "MH-STR",
+          "en": "Satara",
+          "hi": "सतारा",
+          "mr": "सातारा",
+          "cities": [
+            {
+              "id": "satara",
+              "en": "Satara",
+              "hi": "सतारा",
+              "mr": "सातारा",
+              "lat": 17.6805,
+              "lng": 74.0183
+            }
+          ]
+        },
+        {
+          "code": "MH-LTR",
+          "en": "Latur",
+          "hi": "लातूर",
+          "mr": "लातूर",
+          "cities": [
+            {
+              "id": "latur",
+              "en": "Latur",
+              "hi": "लातूर",
+              "mr": "लातूर",
+              "lat": 18.4088,
+              "lng": 76.5604
+            }
+          ]
+        },
+        {
+          "code": "MH-NND",
+          "en": "Nanded",
+          "hi": "नांदेड",
+          "mr": "नांदेड",
+          "cities": [
+            {
+              "id": "nanded",
+              "en": "Nanded",
+              "hi": "नांदेड",
+              "mr": "नांदेड",
+              "lat": 19.1383,
+              "lng": 77.321
+            }
+          ]
+        },
+        {
+          "code": "MH-CHD",
+          "en": "Chandrapur",
+          "hi": "चंद्रपुर",
+          "mr": "चंद्रपूर",
+          "cities": [
+            {
+              "id": "chandrapur",
+              "en": "Chandrapur",
+              "hi": "चंद्रपुर",
+              "mr": "चंद्रपूर",
+              "lat": 19.9615,
+              "lng": 79.2961
+            }
+          ]
+        },
+        {
+          "code": "MH-DHL",
+          "en": "Dhule",
+          "hi": "धूलिया",
+          "mr": "धुळे",
+          "cities": [
+            {
+              "id": "dhule",
+              "en": "Dhule",
+              "hi": "धूलिया",
+              "mr": "धुळे",
+              "lat": 20.9042,
+              "lng": 74.7749
+            }
+          ]
+        },
+        {
+          "code": "MH-AKL",
+          "en": "Akola",
+          "hi": "अकोला",
+          "mr": "अकोला",
+          "cities": [
+            {
+              "id": "akola",
+              "en": "Akola",
+              "hi": "अकोला",
+              "mr": "अकोला",
+              "lat": 20.7002,
+              "lng": 77.0082
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "MN",
+      "en": "Manipur",
+      "hi": "मणिपुर",
+      "mr": "मणिपूर",
+      "districts": [
+        {
+          "code": "MN-IMW",
+          "en": "Imphal West",
+          "cities": [
+            {
+              "id": "imphal",
+              "en": "Imphal",
+              "hi": "इंफाल",
+              "mr": "इंफाळ",
+              "lat": 24.817,
+              "lng": 93.9368
+            }
+          ]
+        },
+        {
+          "code": "MN-CCP",
+          "en": "Churachandpur",
+          "cities": [
+            {
+              "id": "churachandpur",
+              "en": "Churachandpur",
+              "lat": 24.3333,
+              "lng": 93.6833
+            }
+          ]
+        },
+        {
+          "code": "MN-THB",
+          "en": "Thoubal",
+          "cities": [
+            {
+              "id": "thoubal",
+              "en": "Thoubal",
+              "lat": 24.6333,
+              "lng": 93.9833
+            }
+          ]
+        },
+        {
+          "code": "MN-BSP",
+          "en": "Bishnupur",
+          "cities": [
+            {
+              "id": "bishnupur",
+              "en": "Bishnupur",
+              "lat": 24.6333,
+              "lng": 93.7667
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "ML",
+      "en": "Meghalaya",
+      "hi": "मेघालय",
+      "mr": "मेघालय",
+      "districts": [
+        {
+          "code": "ML-EKH",
+          "en": "East Khasi Hills",
+          "cities": [
+            {
+              "id": "shillong",
+              "en": "Shillong",
+              "hi": "शिलांग",
+              "mr": "शिलाँग",
+              "lat": 25.5788,
+              "lng": 91.8933
+            }
+          ]
+        },
+        {
+          "code": "ML-WGH",
+          "en": "West Garo Hills",
+          "cities": [
+            {
+              "id": "tura",
+              "en": "Tura",
+              "lat": 25.514,
+              "lng": 90.2027
+            }
+          ]
+        },
+        {
+          "code": "ML-JTH",
+          "en": "Jaintia Hills",
+          "cities": [
+            {
+              "id": "jowai",
+              "en": "Jowai",
+              "lat": 25.45,
+              "lng": 92.2
+            }
+          ]
+        },
+        {
+          "code": "ML-RBH",
+          "en": "Ri Bhoi",
+          "cities": [
+            {
+              "id": "nongpoh",
+              "en": "Nongpoh",
+              "lat": 25.9,
+              "lng": 91.8833
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "MZ",
+      "en": "Mizoram",
+      "hi": "मिज़ोरम",
+      "mr": "मिझोरम",
+      "districts": [
+        {
+          "code": "MZ-AZL",
+          "en": "Aizawl",
+          "cities": [
+            {
+              "id": "aizawl",
+              "en": "Aizawl",
+              "hi": "आइजोल",
+              "mr": "आयझॉल",
+              "lat": 23.7307,
+              "lng": 92.7173
+            }
+          ]
+        },
+        {
+          "code": "MZ-LNG",
+          "en": "Lunglei",
+          "cities": [
+            {
+              "id": "lunglei",
+              "en": "Lunglei",
+              "lat": 22.8879,
+              "lng": 92.7342
+            }
+          ]
+        },
+        {
+          "code": "MZ-CHM",
+          "en": "Champhai",
+          "cities": [
+            {
+              "id": "champhai",
+              "en": "Champhai",
+              "lat": 23.456,
+              "lng": 93.329
+            }
+          ]
+        },
+        {
+          "code": "MZ-KLB",
+          "en": "Kolasib",
+          "cities": [
+            {
+              "id": "kolasib",
+              "en": "Kolasib",
+              "lat": 24.223,
+              "lng": 92.678
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "NL",
+      "en": "Nagaland",
+      "hi": "नागालैंड",
+      "mr": "नागालँड",
+      "districts": [
+        {
+          "code": "NL-KHM",
+          "en": "Kohima",
+          "cities": [
+            {
+              "id": "kohima",
+              "en": "Kohima",
+              "hi": "कोहिमा",
+              "mr": "कोहिमा",
+              "lat": 25.6751,
+              "lng": 94.1086
+            }
+          ]
+        },
+        {
+          "code": "NL-DMP",
+          "en": "Dimapur",
+          "cities": [
+            {
+              "id": "dimapur",
+              "en": "Dimapur",
+              "lat": 25.9064,
+              "lng": 93.7276
+            }
+          ]
+        },
+        {
+          "code": "NL-MKG",
+          "en": "Mokokchung",
+          "cities": [
+            {
+              "id": "mokokchung",
+              "en": "Mokokchung",
+              "lat": 26.322,
+              "lng": 94.52
+            }
+          ]
+        },
+        {
+          "code": "NL-TSG",
+          "en": "Tuensang",
+          "cities": [
+            {
+              "id": "tuensang",
+              "en": "Tuensang",
+              "lat": 26.2833,
+              "lng": 94.8333
+            }
+          ]
+        },
+        {
+          "code": "NL-WKH",
+          "en": "Wokha",
+          "cities": [
+            {
+              "id": "wokha",
+              "en": "Wokha",
+              "lat": 26.1,
+              "lng": 94.2667
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "OD",
+      "en": "Odisha",
+      "hi": "ओडिशा",
+      "mr": "ओडिशा",
+      "districts": [
+        {
+          "code": "OD-KHU",
+          "en": "Khordha",
+          "cities": [
+            {
+              "id": "bhubaneswar",
+              "en": "Bhubaneswar",
+              "hi": "भुवनेश्वर",
+              "mr": "भुवनेश्वर",
+              "lat": 20.2961,
+              "lng": 85.8245
+            }
+          ]
+        },
+        {
+          "code": "OD-CTC",
+          "en": "Cuttack",
+          "cities": [
+            {
+              "id": "cuttack",
+              "en": "Cuttack",
+              "lat": 20.4625,
+              "lng": 85.883
+            }
+          ]
+        },
+        {
+          "code": "OD-PUR",
+          "en": "Puri",
+          "cities": [
+            {
+              "id": "puri",
+              "en": "Puri",
+              "lat": 19.8135,
+              "lng": 85.8312
+            }
+          ]
+        },
+        {
+          "code": "OD-GJM",
+          "en": "Ganjam",
+          "cities": [
+            {
+              "id": "berhampur",
+              "en": "Berhampur",
+              "lat": 19.315,
+              "lng": 84.7941
+            }
+          ]
+        },
+        {
+          "code": "OD-SBP",
+          "en": "Sambalpur",
+          "cities": [
+            {
+              "id": "sambalpur",
+              "en": "Sambalpur",
+              "lat": 21.4669,
+              "lng": 83.9812
+            }
+          ]
+        },
+        {
+          "code": "OD-SNG",
+          "en": "Sundargarh",
+          "cities": [
+            {
+              "id": "rourkela",
+              "en": "Rourkela",
+              "lat": 22.2604,
+              "lng": 84.8536
+            }
+          ]
+        },
+        {
+          "code": "OD-BLS",
+          "en": "Balasore",
+          "cities": [
+            {
+              "id": "balasore",
+              "en": "Balasore",
+              "lat": 21.4934,
+              "lng": 86.9335
+            }
+          ]
+        },
+        {
+          "code": "OD-KPT",
+          "en": "Koraput",
+          "cities": [
+            {
+              "id": "koraput",
+              "en": "Koraput",
+              "lat": 18.8135,
+              "lng": 82.712
+            }
+          ]
+        },
+        {
+          "code": "OD-MBJ",
+          "en": "Mayurbhanj",
+          "cities": [
+            {
+              "id": "baripada",
+              "en": "Baripada",
+              "lat": 21.9333,
+              "lng": 86.7333
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "PB",
+      "en": "Punjab",
+      "hi": "पंजाब",
+      "mr": "पंजाब",
+      "districts": [
+        {
+          "code": "PB-LDH",
+          "en": "Ludhiana",
+          "cities": [
+            {
+              "id": "ludhiana",
+              "en": "Ludhiana",
+              "lat": 30.901,
+              "lng": 75.8573
+            }
+          ]
+        },
+        {
+          "code": "PB-ASR",
+          "en": "Amritsar",
+          "cities": [
+            {
+              "id": "amritsar",
+              "en": "Amritsar",
+              "lat": 31.634,
+              "lng": 74.8723
+            }
+          ]
+        },
+        {
+          "code": "PB-JLR",
+          "en": "Jalandhar",
+          "cities": [
+            {
+              "id": "jalandhar",
+              "en": "Jalandhar",
+              "lat": 31.326,
+              "lng": 75.5762
+            }
+          ]
+        },
+        {
+          "code": "PB-PTA",
+          "en": "Patiala",
+          "cities": [
+            {
+              "id": "patiala",
+              "en": "Patiala",
+              "lat": 30.3398,
+              "lng": 76.3869
+            }
+          ]
+        },
+        {
+          "code": "PB-BTI",
+          "en": "Bathinda",
+          "cities": [
+            {
+              "id": "bathinda",
+              "en": "Bathinda",
+              "lat": 30.211,
+              "lng": 74.9455
+            }
+          ]
+        },
+        {
+          "code": "PB-SAS",
+          "en": "SAS Nagar",
+          "cities": [
+            {
+              "id": "mohali",
+              "en": "Mohali",
+              "lat": 30.7046,
+              "lng": 76.7179
+            }
+          ]
+        },
+        {
+          "code": "PB-HSP",
+          "en": "Hoshiarpur",
+          "cities": [
+            {
+              "id": "hoshiarpur",
+              "en": "Hoshiarpur",
+              "lat": 31.5143,
+              "lng": 75.9115
+            }
+          ]
+        },
+        {
+          "code": "PB-GSP",
+          "en": "Gurdaspur",
+          "cities": [
+            {
+              "id": "batala",
+              "en": "Batala",
+              "lat": 31.8186,
+              "lng": 75.2028
+            }
+          ]
+        },
+        {
+          "code": "PB-PTK",
+          "en": "Pathankot",
+          "cities": [
+            {
+              "id": "pathankot",
+              "en": "Pathankot",
+              "lat": 32.2643,
+              "lng": 75.6421
+            }
+          ]
+        },
+        {
+          "code": "PB-MOG",
+          "en": "Moga",
+          "cities": [
+            {
+              "id": "moga",
+              "en": "Moga",
+              "lat": 30.8165,
+              "lng": 75.1717
+            }
+          ]
+        },
+        {
+          "code": "PB-FZR",
+          "en": "Firozpur",
+          "cities": [
+            {
+              "id": "firozpur",
+              "en": "Firozpur",
+              "lat": 30.9331,
+              "lng": 74.6227
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "RJ",
+      "en": "Rajasthan",
+      "hi": "राजस्थान",
+      "mr": "राजस्थान",
+      "districts": [
+        {
+          "code": "RJ-JAI",
+          "en": "Jaipur",
+          "cities": [
+            {
+              "id": "jaipur",
+              "en": "Jaipur",
+              "hi": "जयपुर",
+              "mr": "जयपूर",
+              "lat": 26.9124,
+              "lng": 75.7873
+            }
+          ]
+        },
+        {
+          "code": "RJ-JDH",
+          "en": "Jodhpur",
+          "cities": [
+            {
+              "id": "jodhpur",
+              "en": "Jodhpur",
+              "hi": "जोधपुर",
+              "mr": "जोधपूर",
+              "lat": 26.2389,
+              "lng": 73.0243
+            }
+          ]
+        },
+        {
+          "code": "RJ-UDR",
+          "en": "Udaipur",
+          "cities": [
+            {
+              "id": "udaipur",
+              "en": "Udaipur",
+              "hi": "उदयपुर",
+              "mr": "उदयपूर",
+              "lat": 24.5854,
+              "lng": 73.7125
+            }
+          ]
+        },
+        {
+          "code": "RJ-KOTA",
+          "en": "Kota",
+          "cities": [
+            {
+              "id": "kota",
+              "en": "Kota",
+              "lat": 25.2138,
+              "lng": 75.8648
+            }
+          ]
+        },
+        {
+          "code": "RJ-BKN",
+          "en": "Bikaner",
+          "cities": [
+            {
+              "id": "bikaner",
+              "en": "Bikaner",
+              "lat": 28.0229,
+              "lng": 73.3119
+            }
+          ]
+        },
+        {
+          "code": "RJ-AJM",
+          "en": "Ajmer",
+          "cities": [
+            {
+              "id": "ajmer",
+              "en": "Ajmer",
+              "lat": 26.4499,
+              "lng": 74.6399
+            }
+          ]
+        },
+        {
+          "code": "RJ-ALW",
+          "en": "Alwar",
+          "cities": [
+            {
+              "id": "alwar",
+              "en": "Alwar",
+              "lat": 27.553,
+              "lng": 76.6346
+            }
+          ]
+        },
+        {
+          "code": "RJ-BHL",
+          "en": "Bhilwara",
+          "cities": [
+            {
+              "id": "bhilwara",
+              "en": "Bhilwara",
+              "lat": 25.3407,
+              "lng": 74.6313
+            }
+          ]
+        },
+        {
+          "code": "RJ-SKR",
+          "en": "Sikar",
+          "cities": [
+            {
+              "id": "sikar",
+              "en": "Sikar",
+              "lat": 27.6094,
+              "lng": 75.1399
+            }
+          ]
+        },
+        {
+          "code": "RJ-PLI",
+          "en": "Pali",
+          "cities": [
+            {
+              "id": "pali",
+              "en": "Pali",
+              "lat": 25.7711,
+              "lng": 73.3234
+            }
+          ]
+        },
+        {
+          "code": "RJ-SGN",
+          "en": "Sri Ganganagar",
+          "cities": [
+            {
+              "id": "sri-ganganagar",
+              "en": "Sri Ganganagar",
+              "lat": 29.9038,
+              "lng": 73.8772
+            }
+          ]
+        },
+        {
+          "code": "RJ-BHP",
+          "en": "Bharatpur",
+          "cities": [
+            {
+              "id": "bharatpur",
+              "en": "Bharatpur",
+              "lat": 27.217,
+              "lng": 77.4901
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "SK",
+      "en": "Sikkim",
+      "hi": "सिक्किम",
+      "mr": "सिक्कीम",
+      "districts": [
+        {
+          "code": "SK-GTK",
+          "en": "Gangtok",
+          "cities": [
+            {
+              "id": "gangtok",
+              "en": "Gangtok",
+              "hi": "गंगटोक",
+              "mr": "गंगटोक",
+              "lat": 27.3389,
+              "lng": 88.6065
+            }
+          ]
+        },
+        {
+          "code": "SK-NSM",
+          "en": "Namchi",
+          "cities": [
+            {
+              "id": "namchi",
+              "en": "Namchi",
+              "lat": 27.1667,
+              "lng": 88.35
+            }
+          ]
+        },
+        {
+          "code": "SK-GYS",
+          "en": "Gyalshing",
+          "cities": [
+            {
+              "id": "gyalshing",
+              "en": "Gyalshing",
+              "lat": 27.2833,
+              "lng": 88.2667
+            }
+          ]
+        },
+        {
+          "code": "SK-MNG",
+          "en": "Mangan",
+          "cities": [
+            {
+              "id": "mangan",
+              "en": "Mangan",
+              "lat": 27.5167,
+              "lng": 88.5333
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "TN",
+      "en": "Tamil Nadu",
+      "hi": "तमिलनाडु",
+      "mr": "तमिळनाडू",
+      "districts": [
+        {
+          "code": "TN-CHN",
+          "en": "Chennai",
+          "cities": [
+            {
+              "id": "chennai",
+              "en": "Chennai",
+              "hi": "चेन्नई",
+              "mr": "चेन्नई",
+              "lat": 13.0827,
+              "lng": 80.2707
+            }
+          ]
+        },
+        {
+          "code": "TN-CBE",
+          "en": "Coimbatore",
+          "cities": [
+            {
+              "id": "coimbatore",
+              "en": "Coimbatore",
+              "hi": "कोयंबटूर",
+              "mr": "कोईंबतूर",
+              "lat": 11.0168,
+              "lng": 76.9558
+            }
+          ]
+        },
+        {
+          "code": "TN-MDU",
+          "en": "Madurai",
+          "cities": [
+            {
+              "id": "madurai",
+              "en": "Madurai",
+              "hi": "मदुरै",
+              "mr": "मदुरै",
+              "lat": 9.9252,
+              "lng": 78.1198
+            }
+          ]
+        },
+        {
+          "code": "TN-TRY",
+          "en": "Tiruchirappalli",
+          "cities": [
+            {
+              "id": "tiruchirappalli",
+              "en": "Tiruchirappalli",
+              "hi": "तिरुचिरापल्ली",
+              "mr": "तिरुचिरापल्ली",
+              "lat": 10.7905,
+              "lng": 78.7047
+            }
+          ]
+        },
+        {
+          "code": "TN-SLM",
+          "en": "Salem",
+          "cities": [
+            {
+              "id": "salem",
+              "en": "Salem",
+              "lat": 11.6643,
+              "lng": 78.146
+            }
+          ]
+        },
+        {
+          "code": "TN-TVL",
+          "en": "Tirunelveli",
+          "cities": [
+            {
+              "id": "tirunelveli",
+              "en": "Tirunelveli",
+              "lat": 8.7139,
+              "lng": 77.7567
+            }
+          ]
+        },
+        {
+          "code": "TN-ERD",
+          "en": "Erode",
+          "cities": [
+            {
+              "id": "erode",
+              "en": "Erode",
+              "lat": 11.341,
+              "lng": 77.7172
+            }
+          ]
+        },
+        {
+          "code": "TN-VLR",
+          "en": "Vellore",
+          "cities": [
+            {
+              "id": "vellore",
+              "en": "Vellore",
+              "lat": 12.9165,
+              "lng": 79.1325
+            }
+          ]
+        },
+        {
+          "code": "TN-TUT",
+          "en": "Thoothukudi",
+          "cities": [
+            {
+              "id": "thoothukudi",
+              "en": "Thoothukudi",
+              "lat": 8.7642,
+              "lng": 78.1348
+            }
+          ]
+        },
+        {
+          "code": "TN-DGL",
+          "en": "Dindigul",
+          "cities": [
+            {
+              "id": "dindigul",
+              "en": "Dindigul",
+              "lat": 10.3624,
+              "lng": 77.9695
+            }
+          ]
+        },
+        {
+          "code": "TN-TNJ",
+          "en": "Thanjavur",
+          "cities": [
+            {
+              "id": "thanjavur",
+              "en": "Thanjavur",
+              "lat": 10.787,
+              "lng": 79.1378
+            }
+          ]
+        },
+        {
+          "code": "TN-KKI",
+          "en": "Kanyakumari",
+          "cities": [
+            {
+              "id": "nagercoil",
+              "en": "Nagercoil",
+              "lat": 8.1833,
+              "lng": 77.4119
+            }
+          ]
+        },
+        {
+          "code": "TN-KPM",
+          "en": "Kanchipuram",
+          "cities": [
+            {
+              "id": "kanchipuram",
+              "en": "Kanchipuram",
+              "lat": 12.8342,
+              "lng": 79.7036
+            }
+          ]
+        },
+        {
+          "code": "TN-CUD",
+          "en": "Cuddalore",
+          "cities": [
+            {
+              "id": "cuddalore",
+              "en": "Cuddalore",
+              "lat": 11.748,
+              "lng": 79.7714
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "TS",
+      "en": "Telangana",
+      "hi": "तेलंगाना",
+      "mr": "तेलंगणा",
+      "districts": [
+        {
+          "code": "TS-HYD",
+          "en": "Hyderabad",
+          "cities": [
+            {
+              "id": "hyderabad",
+              "en": "Hyderabad",
+              "hi": "हैदराबाद",
+              "mr": "हैदराबाद",
+              "lat": 17.385,
+              "lng": 78.4867
+            },
+            {
+              "id": "secunderabad",
+              "en": "Secunderabad",
+              "lat": 17.4399,
+              "lng": 78.4983
+            }
+          ]
+        },
+        {
+          "code": "TS-WGL",
+          "en": "Warangal",
+          "cities": [
+            {
+              "id": "warangal",
+              "en": "Warangal",
+              "lat": 17.9689,
+              "lng": 79.5941
+            }
+          ]
+        },
+        {
+          "code": "TS-KRM",
+          "en": "Karimnagar",
+          "cities": [
+            {
+              "id": "karimnagar",
+              "en": "Karimnagar",
+              "lat": 18.4386,
+              "lng": 79.1288
+            }
+          ]
+        },
+        {
+          "code": "TS-NZB",
+          "en": "Nizamabad",
+          "cities": [
+            {
+              "id": "nizamabad",
+              "en": "Nizamabad",
+              "lat": 18.6725,
+              "lng": 78.0941
+            }
+          ]
+        },
+        {
+          "code": "TS-KHM",
+          "en": "Khammam",
+          "cities": [
+            {
+              "id": "khammam",
+              "en": "Khammam",
+              "lat": 17.2473,
+              "lng": 80.1514
+            }
+          ]
+        },
+        {
+          "code": "TS-PDL",
+          "en": "Peddapalli",
+          "cities": [
+            {
+              "id": "ramagundam",
+              "en": "Ramagundam",
+              "lat": 18.7519,
+              "lng": 79.474
+            }
+          ]
+        },
+        {
+          "code": "TS-MBN",
+          "en": "Mahbubnagar",
+          "cities": [
+            {
+              "id": "mahbubnagar",
+              "en": "Mahbubnagar",
+              "lat": 16.7488,
+              "lng": 77.985
+            }
+          ]
+        },
+        {
+          "code": "TS-NLG",
+          "en": "Nalgonda",
+          "cities": [
+            {
+              "id": "nalgonda",
+              "en": "Nalgonda",
+              "lat": 17.0575,
+              "lng": 79.2684
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "TR",
+      "en": "Tripura",
+      "hi": "त्रिपुरा",
+      "mr": "त्रिपुरा",
+      "districts": [
+        {
+          "code": "TR-WTR",
+          "en": "West Tripura",
+          "cities": [
+            {
+              "id": "agartala",
+              "en": "Agartala",
+              "hi": "अगरतला",
+              "mr": "आगरतळा",
+              "lat": 23.8315,
+              "lng": 91.2868
+            }
+          ]
+        },
+        {
+          "code": "TR-STR",
+          "en": "South Tripura",
+          "cities": [
+            {
+              "id": "belonia",
+              "en": "Belonia",
+              "lat": 23.25,
+              "lng": 91.45
+            }
+          ]
+        },
+        {
+          "code": "TR-NTR",
+          "en": "North Tripura",
+          "cities": [
+            {
+              "id": "dharmanagar",
+              "en": "Dharmanagar",
+              "lat": 24.3667,
+              "lng": 92.1667
+            }
+          ]
+        },
+        {
+          "code": "TR-DHL",
+          "en": "Dhalai",
+          "cities": [
+            {
+              "id": "ambassa",
+              "en": "Ambassa",
+              "lat": 23.9333,
+              "lng": 91.85
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "UP",
+      "en": "Uttar Pradesh",
+      "hi": "उत्तर प्रदेश",
+      "mr": "उत्तर प्रदेश",
+      "districts": [
+        {
+          "code": "UP-LKO",
+          "en": "Lucknow",
+          "cities": [
+            {
+              "id": "lucknow",
+              "en": "Lucknow",
+              "hi": "लखनऊ",
+              "mr": "लखनौ",
+              "lat": 26.8467,
+              "lng": 80.9462
+            }
+          ]
+        },
+        {
+          "code": "UP-KNP",
+          "en": "Kanpur Nagar",
+          "cities": [
+            {
+              "id": "kanpur",
+              "en": "Kanpur",
+              "hi": "कानपुर",
+              "mr": "कानपूर",
+              "lat": 26.4499,
+              "lng": 80.3319
+            }
+          ]
+        },
+        {
+          "code": "UP-VNS",
+          "en": "Varanasi",
+          "cities": [
+            {
+              "id": "varanasi",
+              "en": "Varanasi",
+              "hi": "वाराणसी",
+              "mr": "वाराणसी",
+              "lat": 25.3176,
+              "lng": 82.9739
+            }
+          ]
+        },
+        {
+          "code": "UP-AGR",
+          "en": "Agra",
+          "cities": [
+            {
+              "id": "agra",
+              "en": "Agra",
+              "hi": "आगरा",
+              "mr": "आग्रा",
+              "lat": 27.1767,
+              "lng": 78.0081
+            }
+          ]
+        },
+        {
+          "code": "UP-PRY",
+          "en": "Prayagraj",
+          "cities": [
+            {
+              "id": "prayagraj",
+              "en": "Prayagraj",
+              "lat": 25.4358,
+              "lng": 81.8463
+            }
+          ]
+        },
+        {
+          "code": "UP-MRT",
+          "en": "Meerut",
+          "cities": [
+            {
+              "id": "meerut",
+              "en": "Meerut",
+              "lat": 28.9845,
+              "lng": 77.7064
+            }
+          ]
+        },
+        {
+          "code": "UP-GZB",
+          "en": "Ghaziabad",
+          "cities": [
+            {
+              "id": "ghaziabad",
+              "en": "Ghaziabad",
+              "lat": 28.6692,
+              "lng": 77.4538
+            }
+          ]
+        },
+        {
+          "code": "UP-GBN",
+          "en": "Gautam Buddha Nagar",
+          "cities": [
+            {
+              "id": "noida",
+              "en": "Noida",
+              "hi": "नोएडा",
+              "mr": "नोएडा",
+              "lat": 28.5355,
+              "lng": 77.391
+            }
+          ]
+        },
+        {
+          "code": "UP-BRL",
+          "en": "Bareilly",
+          "cities": [
+            {
+              "id": "bareilly",
+              "en": "Bareilly",
+              "lat": 28.367,
+              "lng": 79.4304
+            }
+          ]
+        },
+        {
+          "code": "UP-ALG",
+          "en": "Aligarh",
+          "cities": [
+            {
+              "id": "aligarh",
+              "en": "Aligarh",
+              "lat": 27.8974,
+              "lng": 78.088
+            }
+          ]
+        },
+        {
+          "code": "UP-MBD",
+          "en": "Moradabad",
+          "cities": [
+            {
+              "id": "moradabad",
+              "en": "Moradabad",
+              "lat": 28.8386,
+              "lng": 78.7733
+            }
+          ]
+        },
+        {
+          "code": "UP-GKP",
+          "en": "Gorakhpur",
+          "cities": [
+            {
+              "id": "gorakhpur",
+              "en": "Gorakhpur",
+              "lat": 26.7606,
+              "lng": 83.3732
+            }
+          ]
+        },
+        {
+          "code": "UP-JHS",
+          "en": "Jhansi",
+          "cities": [
+            {
+              "id": "jhansi",
+              "en": "Jhansi",
+              "lat": 25.4484,
+              "lng": 78.5685
+            }
+          ]
+        },
+        {
+          "code": "UP-AYO",
+          "en": "Ayodhya",
+          "cities": [
+            {
+              "id": "ayodhya",
+              "en": "Ayodhya",
+              "lat": 26.7996,
+              "lng": 82.2044
+            }
+          ]
+        },
+        {
+          "code": "UP-MTU",
+          "en": "Mathura",
+          "cities": [
+            {
+              "id": "mathura",
+              "en": "Mathura",
+              "lat": 27.4924,
+              "lng": 77.6737
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "UK",
+      "en": "Uttarakhand",
+      "hi": "उत्तराखंड",
+      "mr": "उत्तराखंड",
+      "districts": [
+        {
+          "code": "UK-DDN",
+          "en": "Dehradun",
+          "cities": [
+            {
+              "id": "dehradun",
+              "en": "Dehradun",
+              "hi": "देहरादून",
+              "mr": "देहरादून",
+              "lat": 30.3165,
+              "lng": 78.0322
+            }
+          ]
+        },
+        {
+          "code": "UK-HRD",
+          "en": "Haridwar",
+          "cities": [
+            {
+              "id": "haridwar",
+              "en": "Haridwar",
+              "lat": 29.9457,
+              "lng": 78.1642
+            }
+          ]
+        },
+        {
+          "code": "UK-NTL",
+          "en": "Nainital",
+          "cities": [
+            {
+              "id": "haldwani",
+              "en": "Haldwani",
+              "lat": 29.2183,
+              "lng": 79.513
+            },
+            {
+              "id": "nainital",
+              "en": "Nainital",
+              "lat": 29.3803,
+              "lng": 79.4636
+            }
+          ]
+        },
+        {
+          "code": "UK-USN",
+          "en": "Udham Singh Nagar",
+          "cities": [
+            {
+              "id": "rudrapur",
+              "en": "Rudrapur",
+              "lat": 28.9845,
+              "lng": 79.4
+            }
+          ]
+        },
+        {
+          "code": "UK-PRG",
+          "en": "Pauri Garhwal",
+          "cities": [
+            {
+              "id": "pauri",
+              "en": "Pauri",
+              "lat": 30.15,
+              "lng": 78.7833
+            }
+          ]
+        },
+        {
+          "code": "UK-ALM",
+          "en": "Almora",
+          "cities": [
+            {
+              "id": "almora",
+              "en": "Almora",
+              "lat": 29.5971,
+              "lng": 79.6591
+            }
+          ]
+        },
+        {
+          "code": "UK-CHP",
+          "en": "Champawat",
+          "cities": [
+            {
+              "id": "champawat",
+              "en": "Champawat",
+              "lat": 29.3333,
+              "lng": 80.1
+            }
+          ]
+        },
+        {
+          "code": "UK-TGR",
+          "en": "Tehri Garhwal",
+          "cities": [
+            {
+              "id": "new-tehri",
+              "en": "New Tehri",
+              "lat": 30.3833,
+              "lng": 78.4833
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "WB",
+      "en": "West Bengal",
+      "hi": "पश्चिम बंगाल",
+      "mr": "पश्चिम बंगाल",
+      "districts": [
+        {
+          "code": "WB-KOL",
+          "en": "Kolkata",
+          "cities": [
+            {
+              "id": "kolkata",
+              "en": "Kolkata",
+              "hi": "कोलकाता",
+              "mr": "कोलकाता",
+              "lat": 22.5726,
+              "lng": 88.3639
+            }
+          ]
+        },
+        {
+          "code": "WB-HWH",
+          "en": "Howrah",
+          "cities": [
+            {
+              "id": "howrah",
+              "en": "Howrah",
+              "hi": "हावड़ा",
+              "mr": "हावडा",
+              "lat": 22.5958,
+              "lng": 88.2636
+            }
+          ]
+        },
+        {
+          "code": "WB-DAR",
+          "en": "Darjeeling",
+          "cities": [
+            {
+              "id": "darjeeling",
+              "en": "Darjeeling",
+              "lat": 27.041,
+              "lng": 88.2663
+            },
+            {
+              "id": "siliguri",
+              "en": "Siliguri",
+              "lat": 26.7271,
+              "lng": 88.3953
+            }
+          ]
+        },
+        {
+          "code": "WB-MSD",
+          "en": "Murshidabad",
+          "cities": [
+            {
+              "id": "baharampur",
+              "en": "Baharampur",
+              "lat": 24.1,
+              "lng": 88.25
+            }
+          ]
+        },
+        {
+          "code": "WB-NAD",
+          "en": "Nadia",
+          "cities": [
+            {
+              "id": "krishnanagar",
+              "en": "Krishnanagar",
+              "lat": 23.4,
+              "lng": 88.5
+            }
+          ]
+        },
+        {
+          "code": "WB-N24",
+          "en": "North 24 Parganas",
+          "cities": [
+            {
+              "id": "barasat",
+              "en": "Barasat",
+              "lat": 22.7221,
+              "lng": 88.4807
+            }
+          ]
+        },
+        {
+          "code": "WB-S24",
+          "en": "South 24 Parganas",
+          "cities": [
+            {
+              "id": "baruipur",
+              "en": "Baruipur",
+              "lat": 22.361,
+              "lng": 88.432
+            }
+          ]
+        },
+        {
+          "code": "WB-PBD",
+          "en": "Purba Bardhaman",
+          "cities": [
+            {
+              "id": "bardhaman",
+              "en": "Bardhaman",
+              "lat": 23.2324,
+              "lng": 87.8615
+            }
+          ]
+        },
+        {
+          "code": "WB-PMD",
+          "en": "Paschim Medinipur",
+          "cities": [
+            {
+              "id": "kharagpur",
+              "en": "Kharagpur",
+              "lat": 22.346,
+              "lng": 87.232
+            }
+          ]
+        },
+        {
+          "code": "WB-HGL",
+          "en": "Hooghly",
+          "cities": [
+            {
+              "id": "chinsurah",
+              "en": "Chinsurah",
+              "lat": 22.9,
+              "lng": 88.4
+            }
+          ]
+        },
+        {
+          "code": "WB-JLP",
+          "en": "Jalpaiguri",
+          "cities": [
+            {
+              "id": "jalpaiguri",
+              "en": "Jalpaiguri",
+              "lat": 26.5167,
+              "lng": 88.7333
+            }
+          ]
+        },
+        {
+          "code": "WB-PBA",
+          "en": "Paschim Bardhaman",
+          "cities": [
+            {
+              "id": "durgapur",
+              "en": "Durgapur",
+              "lat": 23.5204,
+              "lng": 87.3119
+            },
+            {
+              "id": "asansol",
+              "en": "Asansol",
+              "lat": 23.6739,
+              "lng": 86.9524
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "AN",
+      "en": "Andaman and Nicobar Islands",
+      "hi": "अंडमान और निकोबार द्वीपसमूह",
+      "mr": "अंदमान व निकोबार बेटे",
+      "districts": [
+        {
+          "code": "AN-SAN",
+          "en": "South Andaman",
+          "cities": [
+            {
+              "id": "port-blair",
+              "en": "Port Blair",
+              "lat": 11.6234,
+              "lng": 92.7265
+            }
+          ]
+        },
+        {
+          "code": "AN-NMA",
+          "en": "North and Middle Andaman",
+          "cities": [
+            {
+              "id": "mayabunder",
+              "en": "Mayabunder",
+              "lat": 12.9167,
+              "lng": 92.9
+            }
+          ]
+        },
+        {
+          "code": "AN-NIC",
+          "en": "Nicobar",
+          "cities": [
+            {
+              "id": "car-nicobar",
+              "en": "Car Nicobar",
+              "lat": 9.1667,
+              "lng": 92.7667
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "CH",
+      "en": "Chandigarh",
+      "hi": "चंडीगढ़",
+      "mr": "चंडीगड",
+      "districts": [
+        {
+          "code": "CH-CHD",
+          "en": "Chandigarh",
+          "cities": [
+            {
+              "id": "chandigarh",
+              "en": "Chandigarh",
+              "hi": "चंडीगढ़",
+              "mr": "चंडीगड",
+              "lat": 30.7333,
+              "lng": 76.7794
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "DN",
+      "en": "Dadra and Nagar Haveli and Daman and Diu",
+      "hi": "दादरा और नगर हवेली तथा दमन और दीव",
+      "mr": "दादरा व नगर हवेली तसेच दमण व दीव",
+      "districts": [
+        {
+          "code": "DN-DNH",
+          "en": "Dadra and Nagar Haveli",
+          "cities": [
+            {
+              "id": "silvassa",
+              "en": "Silvassa",
+              "lat": 20.2733,
+              "lng": 73.0169
+            }
+          ]
+        },
+        {
+          "code": "DN-DMN",
+          "en": "Daman",
+          "cities": [
+            {
+              "id": "daman",
+              "en": "Daman",
+              "lat": 20.3974,
+              "lng": 72.8328
+            }
+          ]
+        },
+        {
+          "code": "DN-DIU",
+          "en": "Diu",
+          "cities": [
+            {
+              "id": "diu",
+              "en": "Diu",
+              "lat": 20.7144,
+              "lng": 70.9874
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "DL",
+      "en": "Delhi",
+      "hi": "दिल्ली",
+      "mr": "दिल्ली",
+      "districts": [
+        {
+          "code": "DL-NDL",
+          "en": "New Delhi",
+          "cities": [
+            {
+              "id": "new-delhi",
+              "en": "New Delhi",
+              "hi": "नई दिल्ली",
+              "mr": "नवी दिल्ली",
+              "lat": 28.6139,
+              "lng": 77.209
+            }
+          ]
+        },
+        {
+          "code": "DL-CDL",
+          "en": "Central Delhi",
+          "cities": [
+            {
+              "id": "delhi-central",
+              "en": "Central Delhi",
+              "lat": 28.65,
+              "lng": 77.2167
+            }
+          ]
+        },
+        {
+          "code": "DL-SDL",
+          "en": "South Delhi",
+          "cities": [
+            {
+              "id": "delhi-south",
+              "en": "South Delhi",
+              "lat": 28.5245,
+              "lng": 77.2066
+            }
+          ]
+        },
+        {
+          "code": "DL-EDL",
+          "en": "East Delhi",
+          "cities": [
+            {
+              "id": "delhi-east",
+              "en": "East Delhi",
+              "lat": 28.63,
+              "lng": 77.3
+            }
+          ]
+        },
+        {
+          "code": "DL-WDL",
+          "en": "West Delhi",
+          "cities": [
+            {
+              "id": "delhi-west",
+              "en": "West Delhi",
+              "lat": 28.65,
+              "lng": 77.1
+            }
+          ]
+        },
+        {
+          "code": "DL-NDL2",
+          "en": "North Delhi",
+          "cities": [
+            {
+              "id": "delhi-north",
+              "en": "North Delhi",
+              "lat": 28.7,
+              "lng": 77.2
+            }
+          ]
+        },
+        {
+          "code": "DL-SHD",
+          "en": "Shahdara",
+          "cities": [
+            {
+              "id": "shahdara",
+              "en": "Shahdara",
+              "lat": 28.68,
+              "lng": 77.29
+            }
+          ]
+        },
+        {
+          "code": "DL-DWK",
+          "en": "Dwarka",
+          "cities": [
+            {
+              "id": "dwarka-delhi",
+              "en": "Dwarka",
+              "lat": 28.5921,
+              "lng": 77.046
+            }
+          ]
+        },
+        {
+          "code": "DL-RHN",
+          "en": "Rohini",
+          "cities": [
+            {
+              "id": "rohini",
+              "en": "Rohini",
+              "lat": 28.7495,
+              "lng": 77.0565
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "JK",
+      "en": "Jammu and Kashmir",
+      "hi": "जम्मू और कश्मीर",
+      "mr": "जम्मू आणि काश्मीर",
+      "districts": [
+        {
+          "code": "JK-SXR",
+          "en": "Srinagar",
+          "cities": [
+            {
+              "id": "srinagar",
+              "en": "Srinagar",
+              "hi": "श्रीनगर",
+              "mr": "श्रीनगर",
+              "lat": 34.0837,
+              "lng": 74.7973
+            }
+          ]
+        },
+        {
+          "code": "JK-JMU",
+          "en": "Jammu",
+          "cities": [
+            {
+              "id": "jammu",
+              "en": "Jammu",
+              "hi": "जम्मू",
+              "mr": "जम्मू",
+              "lat": 32.7266,
+              "lng": 74.857
+            }
+          ]
+        },
+        {
+          "code": "JK-ATG",
+          "en": "Anantnag",
+          "cities": [
+            {
+              "id": "anantnag",
+              "en": "Anantnag",
+              "lat": 33.7311,
+              "lng": 75.1487
+            }
+          ]
+        },
+        {
+          "code": "JK-BRM",
+          "en": "Baramulla",
+          "cities": [
+            {
+              "id": "baramulla",
+              "en": "Baramulla",
+              "lat": 34.198,
+              "lng": 74.3436
+            }
+          ]
+        },
+        {
+          "code": "JK-UDH",
+          "en": "Udhampur",
+          "cities": [
+            {
+              "id": "udhampur",
+              "en": "Udhampur",
+              "lat": 32.916,
+              "lng": 75.1416
+            }
+          ]
+        },
+        {
+          "code": "JK-KTH",
+          "en": "Kathua",
+          "cities": [
+            {
+              "id": "kathua",
+              "en": "Kathua",
+              "lat": 32.37,
+              "lng": 75.52
+            }
+          ]
+        },
+        {
+          "code": "JK-PLW",
+          "en": "Pulwama",
+          "cities": [
+            {
+              "id": "pulwama",
+              "en": "Pulwama",
+              "lat": 33.8716,
+              "lng": 74.899
+            }
+          ]
+        },
+        {
+          "code": "JK-RJR",
+          "en": "Rajouri",
+          "cities": [
+            {
+              "id": "rajouri",
+              "en": "Rajouri",
+              "lat": 33.3764,
+              "lng": 74.3125
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "LA",
+      "en": "Ladakh",
+      "hi": "लद्दाख",
+      "mr": "लडाख",
+      "districts": [
+        {
+          "code": "LA-LEH",
+          "en": "Leh",
+          "cities": [
+            {
+              "id": "leh",
+              "en": "Leh",
+              "lat": 34.1526,
+              "lng": 77.5771
+            }
+          ]
+        },
+        {
+          "code": "LA-KGL",
+          "en": "Kargil",
+          "cities": [
+            {
+              "id": "kargil",
+              "en": "Kargil",
+              "lat": 34.5539,
+              "lng": 76.1349
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "LD",
+      "en": "Lakshadweep",
+      "hi": "लक्षद्वीप",
+      "mr": "लक्षद्वीप",
+      "districts": [
+        {
+          "code": "LD-KVT",
+          "en": "Kavaratti",
+          "cities": [
+            {
+              "id": "kavaratti",
+              "en": "Kavaratti",
+              "lat": 10.5669,
+              "lng": 72.642
+            }
+          ]
+        },
+        {
+          "code": "LD-AGT",
+          "en": "Agatti",
+          "cities": [
+            {
+              "id": "agatti",
+              "en": "Agatti",
+              "lat": 10.85,
+              "lng": 72.1833
+            }
+          ]
+        },
+        {
+          "code": "LD-MNC",
+          "en": "Minicoy",
+          "cities": [
+            {
+              "id": "minicoy",
+              "en": "Minicoy",
+              "lat": 8.2833,
+              "lng": 73.05
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "PY",
+      "en": "Puducherry",
+      "hi": "पुदुचेरी",
+      "mr": "पुडुचेरी",
+      "districts": [
+        {
+          "code": "PY-PDY",
+          "en": "Puducherry",
+          "cities": [
+            {
+              "id": "puducherry",
+              "en": "Puducherry",
+              "lat": 11.9416,
+              "lng": 79.8083
+            }
+          ]
+        },
+        {
+          "code": "PY-KRK",
+          "en": "Karaikal",
+          "cities": [
+            {
+              "id": "karaikal",
+              "en": "Karaikal",
+              "lat": 10.9167,
+              "lng": 79.8333
+            }
+          ]
+        },
+        {
+          "code": "PY-MAH",
+          "en": "Mahe",
+          "cities": [
+            {
+              "id": "mahe",
+              "en": "Mahe",
+              "lat": 11.7,
+              "lng": 75.5333
+            }
+          ]
+        },
+        {
+          "code": "PY-YNM",
+          "en": "Yanam",
+          "cities": [
+            {
+              "id": "yanam",
+              "en": "Yanam",
+              "lat": 16.7333,
+              "lng": 82.2167
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

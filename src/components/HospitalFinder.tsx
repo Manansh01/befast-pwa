@@ -206,7 +206,7 @@ export function HospitalFinder({
         >
           <div className="flex items-start gap-2">
             <ShieldAlert
-              className="h-6 w-6 shrink-0 mt-0.5 text-[var(--color-emergency-text)]"
+              className="h-6 w-6 shrink-0 mt-0.5 text-[var(--color-emergency-text)] breathe"
               aria-hidden="true"
             />
             <div className="flex flex-col gap-1">

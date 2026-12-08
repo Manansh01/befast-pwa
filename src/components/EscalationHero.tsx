@@ -33,7 +33,7 @@ export function EscalationHero({
     <div className="rounded-[24px] border-2 border-[var(--color-emergency)] bg-[var(--color-emergency-soft)] shadow-[var(--shadow-elevated)] p-4 flex flex-col gap-3">
       <div className="flex items-start gap-3">
         <AlertTriangle
-          className="h-8 w-8 text-[var(--color-emergency)] shrink-0 mt-0.5"
+          className="h-8 w-8 text-[var(--color-emergency)] shrink-0 mt-0.5 breathe"
           aria-hidden="true"
         />
         <div className="flex flex-col gap-1">

@@ -200,6 +200,77 @@ body {
   animation: app-shell-enter 150ms ease-out 1;
 }
 
+/** Spring progress animation for BE-FAST progress bar */
+@keyframes spring-fill {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+@keyframes spring-current {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+/* Applied via .progress-done and .progress-current classes in BefastProgressBar.tsx */
+.animate-spring-fill {
+  animation: spring-fill 450ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+.animate-spring-current {
+  animation: spring-current 300ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/** Aurora drift — slow background gradient shift (reduced-motion safe) */
+@keyframes aurora-drift {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 100% 50%;
+  }
+}
+
+/** Breathe — subtle pulse for emphasis (reduced-motion safe) */
+@keyframes breathe {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(0.98);
+  }
+}
+
+/** Shimmer — horizontal glint across element */
+@keyframes shimmer {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+/* Applied via .animate-aurora, .animate-breathe, .animate-shimmer classes */
+
+/* Reduced-motion: disable all animation keyframes */
+@media (prefers-reduced-motion: reduce) {
+  .aurora-drift,
+  .breathe,
+  .shimmer {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 @media (prefers-contrast: more) {
   :root {
     --color-text-muted: #0f172a;

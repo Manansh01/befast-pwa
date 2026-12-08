@@ -40,7 +40,7 @@ export function MonitorView({
       <div className="rounded-[24px] border-2 border-[var(--color-calm)] bg-[var(--color-calm-soft)] shadow-[var(--shadow-card)] p-4 flex flex-col gap-3">
         <div className="flex items-start gap-3">
           <CheckCircle2
-            className="h-8 w-8 text-[var(--color-calm)] shrink-0 mt-0.5"
+            className="h-8 w-8 text-[var(--color-calm)] shrink-0 mt-0.5 breathe"
             aria-hidden="true"
           />
           <div className="flex flex-col gap-1">

@@ -217,7 +217,7 @@ export function StrokePassportCard({
     >
       <div className="flex items-center gap-2">
         <FileText
-          className="h-6 w-6 text-[var(--color-emergency)] shrink-0"
+          className="h-6 w-6 text-[var(--color-emergency)] shrink-0 breathe"
           aria-hidden="true"
         />
         <h2

@@ -266,7 +266,7 @@ export function BefastWizard({
         <button
           type="button"
           onClick={() => handleAnswer('yes')}
-          className="w-full min-h-[52px] min-w-[48px] inline-flex items-center justify-center gap-2.5 rounded-2xl bg-[var(--color-emergency)] px-4 py-2.5 text-[22px] font-bold leading-tight text-[#FFFFFF] shadow-[var(--shadow-card)] cursor-pointer break-words transition-transform active:scale-[0.99] active:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]"
+          className="w-full min-h-[52px] min-w-[48px] inline-flex items-center justify-center gap-2.5 rounded-2xl bg-[var(--color-emergency)] px-4 py-2.5 text-[22px] font-bold leading-tight text-[var(--color-on-solid)] shadow-[var(--shadow-card)] cursor-pointer break-words transition-transform active:scale-[0.99] active:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]"
         >
           <AnswerIcon kind="yes" />
           <span>{copy.answers.yes}</span>
@@ -275,7 +275,7 @@ export function BefastWizard({
         <button
           type="button"
           onClick={() => handleAnswer('unsure')}
-          className="w-full min-h-[52px] min-w-[48px] inline-flex items-center justify-center gap-2.5 rounded-2xl bg-[var(--color-unsure)] px-4 py-2.5 text-[22px] font-bold leading-tight text-[#FFFFFF] shadow-[var(--shadow-card)] cursor-pointer break-words transition-transform active:scale-[0.99] active:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]"
+          className="w-full min-h-[52px] min-w-[48px] inline-flex items-center justify-center gap-2.5 rounded-2xl bg-[var(--color-unsure)] px-4 py-2.5 text-[22px] font-bold leading-tight text-[var(--color-on-solid)] shadow-[var(--shadow-card)] cursor-pointer break-words transition-transform active:scale-[0.99] active:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]"
         >
           <AnswerIcon kind="unsure" />
           <span>{copy.answers.unsure}</span>

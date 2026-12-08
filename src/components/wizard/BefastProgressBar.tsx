@@ -25,7 +25,7 @@ export function BefastProgressBar({
             key={domain}
             className={`h-9 rounded-xl border flex items-center justify-center gap-1 text-[20px] font-bold leading-none ${
               isCurrent
-                ? 'border-[var(--color-emergency)] bg-[var(--color-emergency)] text-[#FFFFFF] shadow-sm'
+                ? 'border-[var(--color-emergency)] bg-[var(--color-emergency)] text-[var(--color-on-solid)] shadow-sm'
                 : isDone
                   ? 'border-[var(--color-calm)] bg-[var(--color-calm-soft)] text-[var(--color-calm-text)]'
                   : 'border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-text-muted)]'

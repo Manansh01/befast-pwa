@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="BE-FAST Stroke Check">
+  <defs>
+    <linearGradient id="brandGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F766E" />
+      <stop offset="100%" stop-color="#115E59" />
+    </linearGradient>
+  </defs>
+
+  <!-- Tile -->
+  <rect width="128" height="128" rx="30" fill="url(#brandGradient)" />
+
+  <!-- Medical ECG lifeline: heartbeat waveform -->
+  <g fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Baseline -->
+    <path d="M20 72 L34 72" />
+    <!-- P wave (small bump up) -->
+    <path d="M34 72 Q44 56 54 72" />
+    <!-- QRS complex: the characteristic spike -->
+    <path d="M54 72 L62 94 L70 50 L78 72" />
+    <!-- T wave (wider bump up) -->
+    <path d="M78 72 Q94 52 106 72" />
+    <!-- Continuing baseline -->
+    <path d="M106 72 L116 72" />
+  </g>
+
+  <!-- Minute mark: small separate clock dot, NOT crossing the line -->
+  <circle cx="66" cy="72" r="5" fill="#FFFFFF" opacity="0.9" />
+  <circle cx="70" cy="72" r="18" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.2" />
+</svg>

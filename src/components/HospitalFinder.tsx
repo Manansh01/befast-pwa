@@ -221,7 +221,7 @@ export function HospitalFinder({
 
           <a
             href={AMBULANCE_TEL_URI}
-            className="w-full min-h-[56px] min-w-[48px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--color-emergency)] px-4 py-3 text-[22px] font-bold leading-tight text-[#FFFFFF] no-underline active:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]"
+            className="w-full min-h-[56px] min-w-[48px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--color-emergency)] px-4 py-3 text-[22px] font-bold leading-tight text-[var(--color-on-solid)] no-underline active:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]"
           >
             {copy.call108Cta}
           </a>

@@ -66,6 +66,9 @@ describe('Design system tokens & WCAG AA contrast', () => {
       '--color-text',
       '--color-text-muted',
       '--color-border',
+      '--color-brand',
+      '--color-brand-text',
+      '--color-on-solid',
       '--color-emergency',
       '--color-emergency-soft',
       '--color-emergency-text',
@@ -111,9 +114,21 @@ describe('Design system tokens & WCAG AA contrast', () => {
           tok(tokens, '--color-text-muted'),
           tok(tokens, '--color-surface-muted'),
         ],
-        ['white on emergency', '#FFFFFF', tok(tokens, '--color-emergency')],
-        ['white on unsure', '#FFFFFF', tok(tokens, '--color-unsure')],
-        ['white on calm', '#FFFFFF', tok(tokens, '--color-calm')],
+        [
+          'on-solid on emergency',
+          tok(tokens, '--color-on-solid'),
+          tok(tokens, '--color-emergency'),
+        ],
+        [
+          'on-solid on unsure',
+          tok(tokens, '--color-on-solid'),
+          tok(tokens, '--color-unsure'),
+        ],
+        [
+          'on-solid on calm',
+          tok(tokens, '--color-on-solid'),
+          tok(tokens, '--color-calm'),
+        ],
         [
           'emergency-text on emergency-soft',
           tok(tokens, '--color-emergency-text'),
@@ -143,6 +158,21 @@ describe('Design system tokens & WCAG AA contrast', () => {
           'calm-text on surface',
           tok(tokens, '--color-calm-text'),
           tok(tokens, '--color-surface'),
+        ],
+        [
+          'brand-text on bg',
+          tok(tokens, '--color-brand-text'),
+          tok(tokens, '--color-bg'),
+        ],
+        [
+          'brand-text on surface',
+          tok(tokens, '--color-brand-text'),
+          tok(tokens, '--color-surface'),
+        ],
+        [
+          'brand-text on surface-muted',
+          tok(tokens, '--color-brand-text'),
+          tok(tokens, '--color-surface-muted'),
         ],
       ];
 
@@ -187,6 +217,16 @@ describe('Design system tokens & WCAG AA contrast', () => {
           tok(tokens, '--color-calm'),
           tok(tokens, '--color-surface'),
         ],
+        [
+          'brand on surface',
+          tok(tokens, '--color-brand'),
+          tok(tokens, '--color-surface'),
+        ],
+        [
+          'brand on bg',
+          tok(tokens, '--color-brand'),
+          tok(tokens, '--color-bg'),
+        ],
       ];
 
       for (const [label, fg, bg] of uiPairs) {
@@ -202,14 +242,19 @@ describe('Design system tokens & WCAG AA contrast', () => {
     checkUi('dark', dark);
   });
 
-  it('bundles self-hosted Inter variable font <= 150 KB', () => {
-    const fontPath = path.join(
-      projectRoot,
-      'public/fonts/inter-var-latin.woff2',
+  it('bundles self-hosted fonts <= 150 KB combined', () => {
+    const fontPaths = [
+      path.join(projectRoot, 'public/fonts/inter-var-latin.woff2'),
+      path.join(projectRoot, 'public/fonts/noto-sans-devanagari-regular.woff2'),
+      path.join(projectRoot, 'public/fonts/noto-sans-devanagari-bold.woff2'),
+    ];
+    for (const fontPath of fontPaths) {
+      expect(fs.existsSync(fontPath), `Font missing: ${fontPath}`).toBe(true);
+    }
+    const totalSize = fontPaths.reduce(
+      (sum, fontPath) => sum + fs.statSync(fontPath).size,
+      0,
     );
-    expect(fs.existsSync(fontPath)).toBe(true);
-    const stat = fs.statSync(fontPath);
-    expect(stat.size).toBeGreaterThan(0);
-    expect(stat.size).toBeLessThanOrEqual(150 * 1024);
+    expect(totalSize).toBeLessThanOrEqual(150 * 1024);
   });
 });

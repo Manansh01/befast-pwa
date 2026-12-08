@@ -26,7 +26,7 @@ export const EmergencyHeader = memo(function EmergencyHeader({
       <a
         href={AMBULANCE_TEL_URI}
         aria-label={copy.call108Cta}
-        className="animate-pulse-once flex-1 min-w-[48px] min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-full bg-[var(--color-emergency)] px-3 py-2 text-[22px] font-bold leading-none text-[#FFFFFF] no-underline shadow-sm whitespace-nowrap active:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]"
+        className="animate-pulse-once flex-1 min-w-[48px] min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-full bg-[var(--color-emergency)] px-3 py-2 text-[22px] font-bold leading-none text-[var(--color-on-solid)] no-underline shadow-sm whitespace-nowrap active:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]"
       >
         <PhoneCall className="h-5 w-5 shrink-0" aria-hidden="true" />
         <span className="min-[360px]:hidden">{copy.headerCall108Compact}</span>

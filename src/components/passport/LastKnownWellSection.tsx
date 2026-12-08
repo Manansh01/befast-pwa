@@ -69,7 +69,7 @@ export function LastKnownWellSection({
               onClick={() => onSelect(canonicalValue, new Date())}
               className={`w-full min-h-[48px] min-w-[48px] rounded-2xl border-2 px-4 py-3 text-left text-[20px] font-semibold leading-snug break-words cursor-pointer transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-emergency)] ${
                 isSelected
-                  ? 'border-[var(--color-emergency)] bg-[var(--color-emergency)] text-[#FFFFFF]'
+                  ? 'border-[var(--color-emergency)] bg-[var(--color-emergency)] text-[var(--color-on-solid)]'
                   : 'border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-text)] hover:border-[var(--color-border)]'
               }`}
             >

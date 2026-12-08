@@ -40,7 +40,7 @@ export const HospitalCard = memo(function HospitalCard({
           <span
             className={`inline-flex items-center rounded-xl px-2.5 py-1 text-[20px] font-bold leading-tight ${
               isComprehensive
-                ? 'bg-[var(--color-emergency)] text-[#FFFFFF]'
+                ? 'bg-[var(--color-emergency)] text-[var(--color-on-solid)]'
                 : 'bg-[var(--color-text)] text-[var(--color-surface)]'
             }`}
           >

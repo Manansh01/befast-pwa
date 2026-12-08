@@ -53,7 +53,7 @@ export function EscalationHero({
 
       <a
         href={outcome.ambulanceTelUri}
-        className="w-full min-h-[56px] min-w-[48px] inline-flex items-center justify-center gap-3 rounded-2xl bg-[var(--color-emergency)] px-5 py-4 text-[22px] font-bold leading-tight text-[#FFFFFF] no-underline shadow-sm active:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]"
+        className="w-full min-h-[56px] min-w-[48px] inline-flex items-center justify-center gap-3 rounded-2xl bg-[var(--color-emergency)] px-5 py-4 text-[22px] font-bold leading-tight text-[var(--color-on-solid)] no-underline shadow-sm active:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]"
       >
         <PhoneCall className="h-6 w-6 shrink-0" aria-hidden="true" />
         <span>{copy.handoff.call108NowCta}</span>

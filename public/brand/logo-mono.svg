@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="BE-FAST Stroke Check">
+  <!-- Medical ECG lifeline: heartbeat waveform -->
+  <g fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20 72 L34 72" />
+    <path d="M34 72 Q44 56 54 72" />
+    <path d="M54 72 L62 94 L70 50 L78 72" />
+    <path d="M78 72 Q94 52 106 72" />
+    <path d="M106 72 L116 72" />
+  </g>
+
+  <!-- Minute mark: separate dot and ring -->
+  <circle cx="66" cy="72" r="5" fill="currentColor" />
+  <circle cx="70" cy="72" r="18" fill="none" stroke="currentColor" stroke-width="2" opacity="0.3" />
+</svg>

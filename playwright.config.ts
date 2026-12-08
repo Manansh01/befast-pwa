@@ -1,11 +1,14 @@
 import { defineConfig } from '@playwright/test';
 
+const PORT = process.env.PW_PORT ?? '4173';
+const BASE_URL = `http://localhost:${PORT}`;
+
 export default defineConfig({
   testDir: 'e2e',
   retries: 0,
   workers: 1,
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL: BASE_URL,
     hasTouch: true,
     isMobile: true,
     deviceScaleFactor: 2,
@@ -36,8 +39,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run build && npx vite preview --port 4173 --strictPort',
-    url: 'http://localhost:4173',
+    command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
+    url: BASE_URL,
     reuseExistingServer: true,
     timeout: 120000,
   },

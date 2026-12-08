@@ -573,12 +573,12 @@ test.describe('BE-FAST PWA End-to-End Safety & Regression Suite', () => {
     page,
   }) => {
     const guards = attachStrictGuards(page);
-    await page.goto('/');
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
 
     // Centered IntroSplash appears on open and transitions smoothly (~1s) into Calm Home
     await expect(
       page.getByRole('heading', { level: 1, name: 'BE-FAST Stroke Check' }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 5000 });
     await expect(page.locator('header a[href="tel:108"]')).toBeVisible();
     await waitForCalmHome(page);
 

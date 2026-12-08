@@ -16,6 +16,7 @@ import { EmergencyHeader } from './components/EmergencyHeader';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { EscalationHero } from './components/EscalationHero';
 import { HospitalFinder } from './components/HospitalFinder';
+import { HomeScreen } from './components/HomeScreen';
 import { MonitorView } from './components/MonitorView';
 
 const LazyStrokePassportCard = lazy(() =>
@@ -104,6 +105,7 @@ export default function App() {
     undefined,
   );
   const [liveAnnouncement, setLiveAnnouncement] = useState<string>('');
+  const [_homeScreen, _setHomeScreen] = useState<boolean>(true);
 
   const escalateHeadingRef = useRef<HTMLHeadingElement>(null);
   const monitorHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -195,6 +197,13 @@ export default function App() {
 
   return (
     <div className="app-shell-enter min-h-dvh w-full overflow-x-clip bg-[var(--color-bg)] text-[var(--color-text)]">
+      {homeScreen && (
+        <HomeScreen
+          language={language}
+          setLanguage={setLanguage}
+          setTheme={setTheme}
+        />
+      )}
       <div className="mx-auto w-full max-w-md flex flex-col">
         <div className="sticky top-0 z-30 w-full bg-[var(--color-surface)]">
           <EmergencyHeader

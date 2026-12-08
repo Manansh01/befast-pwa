@@ -23,8 +23,6 @@ export const TIMINGS_MS = {
   ttsVoicesWaitCap: 1000,
   callPressedFeedback: 1200,
   copyFeedback: 3000,
-  /** @deprecated Superseded by gpsCoarseTimeout; retained until useGeolocation ships. */
-  gpsHardTimeout: 4000,
   gpsCoarseTimeout: 5000,
   gpsRefineWindow: 12_000,
   gpsWatchTimeout: 10_000,

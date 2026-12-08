@@ -1,12 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { LocateFixed, MapPin } from 'lucide-react';
-import { TIMINGS_MS, TOP_HOSPITALS_COUNT } from '../constants/app';
-import { getLocalizedAreaOptions, PUNE_HOSPITALS } from '../data/hospitals';
+import { LocateFixed, MapPin, ShieldAlert } from 'lucide-react';
+import {
+  AMBULANCE_TEL_URI,
+  TIMINGS_MS,
+  TOP_HOSPITALS_COUNT,
+} from '../constants/app';
+import { PUNE_HOSPITALS } from '../data/hospitals';
 import { I18N } from '../data/i18n';
-import { rankHospitals, type RankedHospital } from '../engine/hospitalRanker';
-import { useStrokeLocation } from '../hooks/useStrokeLocation';
+import { getCitySearchLabel, getLastCityId } from '../data/locations';
+import {
+  rankHospitals,
+  type LocationInput,
+  type RankedHospital,
+} from '../engine/hospitalRanker';
+import { useGeolocation } from '../hooks/useGeolocation';
 import type { Language } from '../types/stroke';
 import { HospitalCard } from './hospital/HospitalCard';
+import { CitySearch } from './location/CitySearch';
 
 interface HospitalFinderProps {
   language: Language;
@@ -15,22 +25,17 @@ interface HospitalFinderProps {
 }
 
 /**
- * Displays Pune stroke hospitals sorted by 4-second GPS distance or manual
- * Pune area selection without blocking modals.
+ * Progressive hospital finder: GPS results improve in place while city search
+ * remains available, and cities without verified stroke data never borrow the
+ * bundled Pune list.
  */
 export function HospitalFinder({
   language,
   onTopHospitalChange,
 }: HospitalFinderProps) {
   const copy = I18N[language];
-  const {
-    locationInput,
-    status,
-    errorReason,
-    selectedArea,
-    selectManualArea,
-    retryGps,
-  } = useStrokeLocation();
+  const { status, coords, selectedCity, selectCity, retry, useMyLocation } =
+    useGeolocation();
   const [showAll, setShowAll] = useState(false);
   const [pressedHospitalId, setPressedHospitalId] = useState<string | null>(
     null,
@@ -56,32 +61,82 @@ export function HospitalFinder({
     }, TIMINGS_MS.callPressedFeedback);
   }, []);
 
+  const hasGpsFix =
+    (status === 'coarse' || status === 'refined') && coords !== null;
+  const hasCoveredCity =
+    status === 'manual' && selectedCity?.hasHospitalData === true;
+
+  const locationInput = useMemo<LocationInput>(() => {
+    if (hasGpsFix && coords) {
+      return { mode: 'gps', lat: coords.lat, lng: coords.lng };
+    }
+    if (hasCoveredCity && selectedCity) {
+      return {
+        mode: 'city',
+        cityId: selectedCity.id,
+        lat: selectedCity.lat,
+        lng: selectedCity.lng,
+        label: getCitySearchLabel(selectedCity, language),
+      };
+    }
+    return { mode: 'none' };
+  }, [coords, hasCoveredCity, hasGpsFix, language, selectedCity]);
+
+  // One order key per location intent. Coarse and refined GPS share a key so a
+  // background accuracy update can never reorder cards under the user's thumb.
+  const orderKey = hasGpsFix
+    ? 'gps'
+    : hasCoveredCity && selectedCity
+      ? `city:${selectedCity.id}`
+      : 'none';
+
+  const frozenOrder = useMemo(() => {
+    return rankHospitals(PUNE_HOSPITALS, locationInput).map(
+      (hospital) => hospital.id,
+    );
+    // Intentionally keyed by location intent, not by every coordinate update.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orderKey]);
+
   const rankedHospitals = useMemo(
-    () => rankHospitals(PUNE_HOSPITALS, locationInput),
-    [locationInput],
+    () =>
+      rankHospitals(PUNE_HOSPITALS, locationInput, {
+        stableOrder: frozenOrder,
+      }),
+    [frozenOrder, locationInput],
   );
 
-  const topHospital = rankedHospitals[0];
+  const selectedCityWithoutData =
+    status === 'manual' &&
+    selectedCity !== null &&
+    !selectedCity.hasHospitalData;
+  const gpsOutsideCoverage = hasGpsFix && rankedHospitals.length === 0;
+  const noCoverage = selectedCityWithoutData || gpsOutsideCoverage;
+  const coverageLabel = selectedCity
+    ? getCitySearchLabel(selectedCity, language)
+    : copy.escalation.yourLocationLabel;
+
+  const topHospital = noCoverage ? undefined : rankedHospitals[0];
 
   useEffect(() => {
     onTopHospitalChange?.(topHospital);
   }, [topHospital, onTopHospitalChange]);
 
-  const areaOptions = useMemo(
-    () => getLocalizedAreaOptions(language),
-    [language],
-  );
+  const recentCityId = getLastCityId();
 
   const visibleHospitals = showAll
     ? rankedHospitals
     : rankedHospitals.slice(0, TOP_HOSPITALS_COUNT);
+
+  const showRetry =
+    status === 'denied' || status === 'unavailable' || status === 'timeout';
 
   return (
     <section
       aria-labelledby="hospital-finder-heading"
       className="w-full flex flex-col gap-4"
     >
-      <div className="rounded-[20px] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] shadow-[var(--shadow-card)] p-4 flex flex-col gap-3">
+      <div className="rounded-[20px] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] shadow-[var(--shadow-card)] p-4 flex flex-col gap-4">
         <div className="flex items-center gap-2">
           <MapPin
             className="h-6 w-6 text-[var(--color-emergency)] shrink-0"
@@ -109,70 +164,111 @@ export function HospitalFinder({
               <span>{copy.escalation.locatingStatus}</span>
             </>
           )}
-          {status === 'gps_ready' && copy.escalation.gpsActiveNotice}
-          {status === 'fallback_area' &&
-            (errorReason === 'denied'
-              ? copy.escalation.gpsDeniedNotice
-              : copy.escalation.fallbackNotice)}
+          {status === 'coarse' && copy.escalation.gpsCoarseNotice}
+          {status === 'refined' && copy.escalation.gpsRefinedNotice}
+          {status === 'manual' && selectedCityWithoutData && (
+            <span>{copy.escalation.noCoverageTitle}</span>
+          )}
+          {status === 'manual' &&
+            !selectedCityWithoutData &&
+            copy.escalation.cityResultsPrefix}
+          {status === 'denied' && copy.escalation.gpsDeniedNotice}
+          {status === 'unavailable' && copy.escalation.gpsUnavailableNotice}
+          {status === 'timeout' && copy.escalation.gpsTimeoutNotice}
+          {status === 'insecure' && copy.escalation.insecureNotice}
+          {status === 'unsupported' && copy.escalation.unsupportedNotice}
         </p>
 
-        <div className="flex flex-col gap-3">
-          <label
-            htmlFor="pune-area-select"
-            className="text-[20px] font-semibold text-[var(--color-text)]"
-          >
-            {copy.escalation.selectAreaPune}
-          </label>
-          <select
-            id="pune-area-select"
-            value={selectedArea}
-            onChange={(event) => selectManualArea(event.target.value)}
-            className="w-full min-w-0 min-h-[48px] truncate text-ellipsis overflow-hidden rounded-2xl border-2 border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-[20px] font-medium text-[var(--color-text)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-emergency)]"
-          >
-            <option value="">{copy.escalation.allAreasOption}</option>
-            {areaOptions.map(({ key, label }) => (
-              <option key={key} value={key}>
-                {label}
-              </option>
-            ))}
-          </select>
+        <CitySearch
+          language={language}
+          selectedCity={selectedCity}
+          recentCityId={recentCityId}
+          onSelectCity={selectCity}
+          onUseMyLocation={useMyLocation}
+        />
 
-          {status === 'fallback_area' && (
+        {showRetry && (
+          <button
+            type="button"
+            onClick={retry}
+            className="w-full min-h-[48px] min-w-[48px] inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[20px] font-bold text-[var(--color-text)] cursor-pointer active:bg-[var(--color-surface-muted)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]"
+          >
+            <LocateFixed className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <span>{copy.escalation.retryGpsCta}</span>
+          </button>
+        )}
+      </div>
+
+      {noCoverage ? (
+        <div
+          role="alert"
+          className="rounded-[20px] border-2 border-[var(--color-emergency)] bg-[var(--color-emergency-soft)] p-4 flex flex-col gap-3"
+        >
+          <div className="flex items-start gap-2">
+            <ShieldAlert
+              className="h-6 w-6 shrink-0 mt-0.5 text-[var(--color-emergency-text)]"
+              aria-hidden="true"
+            />
+            <div className="flex flex-col gap-1">
+              <h3 className="text-[22px] font-bold leading-snug text-[var(--color-emergency-text)] m-0">
+                {copy.escalation.noCoverageTitle} {coverageLabel}
+              </h3>
+              <p className="text-[20px] font-medium leading-snug text-[var(--color-emergency-text)] m-0">
+                {copy.escalation.noCoverageBody}
+              </p>
+            </div>
+          </div>
+
+          <a
+            href={AMBULANCE_TEL_URI}
+            className="w-full min-h-[56px] min-w-[48px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--color-emergency)] px-4 py-3 text-[22px] font-bold leading-tight text-[#FFFFFF] no-underline active:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]"
+          >
+            {copy.call108Cta}
+          </a>
+        </div>
+      ) : (
+        <>
+          {status === 'manual' && hasCoveredCity && selectedCity && (
+            <p className="text-[20px] font-medium text-[var(--color-text-muted)] m-0">
+              {copy.escalation.cityResultsPrefix}{' '}
+              <strong className="text-[var(--color-text)]">
+                {getCitySearchLabel(selectedCity, language)}
+              </strong>
+            </p>
+          )}
+
+          {!hasGpsFix && status !== 'manual' && (
+            <p className="text-[20px] font-medium text-[var(--color-text-muted)] m-0">
+              {copy.escalation.bundledPuneNotice}
+            </p>
+          )}
+
+          <div className="flex flex-col gap-3">
+            {visibleHospitals.map((hospital) => (
+              <HospitalCard
+                key={hospital.id}
+                hospital={hospital}
+                language={language}
+                isLocating={status === 'locating'}
+                isApproximate={status === 'coarse'}
+                isCallPressed={pressedHospitalId === hospital.id}
+                onCallPress={handleCallPress}
+              />
+            ))}
+          </div>
+
+          {rankedHospitals.length > TOP_HOSPITALS_COUNT && (
             <button
               type="button"
-              onClick={retryGps}
-              className="w-full min-h-[48px] min-w-[48px] inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[20px] font-bold text-[var(--color-text)] cursor-pointer active:bg-[var(--color-surface-muted)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]"
+              onClick={() => setShowAll((prev) => !prev)}
+              className="w-full min-h-[56px] min-w-[48px] rounded-2xl border-2 border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[22px] font-bold leading-tight text-[var(--color-text)] shadow-[var(--shadow-card)] cursor-pointer active:bg-[var(--color-surface-muted)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]"
             >
-              <LocateFixed className="h-5 w-5 shrink-0" aria-hidden="true" />
-              <span>{copy.escalation.retryGpsCta}</span>
+              {showAll
+                ? copy.escalation.showTopFive
+                : copy.escalation.showAllHospitals}
             </button>
           )}
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-3">
-        {visibleHospitals.map((hospital) => (
-          <HospitalCard
-            key={hospital.id}
-            hospital={hospital}
-            language={language}
-            isLocating={status === 'locating'}
-            isCallPressed={pressedHospitalId === hospital.id}
-            onCallPress={handleCallPress}
-          />
-        ))}
-      </div>
-
-      {rankedHospitals.length > TOP_HOSPITALS_COUNT && (
-        <button
-          type="button"
-          onClick={() => setShowAll((prev) => !prev)}
-          className="w-full min-h-[56px] min-w-[48px] rounded-2xl border-2 border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[22px] font-bold leading-tight text-[var(--color-text)] shadow-[var(--shadow-card)] cursor-pointer active:bg-[var(--color-surface-muted)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]"
-        >
-          {showAll
-            ? copy.escalation.showTopFive
-            : copy.escalation.showAllHospitals}
-        </button>
+        </>
       )}
     </section>
   );

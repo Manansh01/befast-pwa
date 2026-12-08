@@ -13,6 +13,7 @@ interface HospitalCardProps {
   hospital: RankedHospital;
   language: Language;
   isLocating: boolean;
+  isApproximate?: boolean;
   isCallPressed: boolean;
   onCallPress: (hospitalId: string) => void;
 }
@@ -25,6 +26,7 @@ export const HospitalCard = memo(function HospitalCard({
   hospital,
   language,
   isLocating,
+  isApproximate = false,
   isCallPressed,
   onCallPress,
 }: HospitalCardProps) {
@@ -57,6 +59,12 @@ export const HospitalCard = memo(function HospitalCard({
           {hospital.distanceKm !== null && (
             <span className="inline-flex items-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-muted)] px-2.5 py-1 text-[20px] font-bold leading-tight text-[var(--color-text)]">
               {hospital.distanceKm} {copy.escalation.kmAway}
+            </span>
+          )}
+
+          {hospital.distanceKm !== null && isApproximate && (
+            <span className="inline-flex items-center rounded-xl border border-[var(--color-unsure)] bg-[var(--color-unsure-soft)] px-2.5 py-1 text-[20px] font-bold leading-tight text-[var(--color-unsure-text)]">
+              {copy.escalation.approximateBadge}
             </span>
           )}
 

@@ -78,11 +78,22 @@ interface TranslationSchema {
     findingNearest: string;
     locatingStatus: string;
     gpsActiveNotice: string;
-    fallbackNotice: string;
+    gpsCoarseNotice: string;
+    gpsRefinedNotice: string;
+    gpsUnavailableNotice: string;
+    gpsTimeoutNotice: string;
+    insecureNotice: string;
+    unsupportedNotice: string;
     gpsDeniedNotice: string;
-    selectAreaPune: string;
-    allAreasOption: string;
     retryGpsCta: string;
+    cityResultsPrefix: string;
+    bundledPuneNotice: string;
+    noCoverageTitle: string;
+    noCoverageBody: string;
+    yourLocationLabel: string;
+    localitiesLabel: string;
+    allLocalitiesChip: string;
+    approximateBadge: string;
     kmAway: string;
     selectedAreaBadge: string;
     comprehensiveCenter: string;
@@ -93,6 +104,16 @@ interface TranslationSchema {
     callingLabel: string;
     showAllHospitals: string;
     showTopFive: string;
+  };
+  location: {
+    searchLabel: string;
+    searchPlaceholder: string;
+    noResults: string;
+    resultsLabel: string;
+    selectedCityLabel: string;
+    useMyLocation: string;
+    recentCityChip: string;
+    puneChip: string;
   };
   passport: {
     title: string;

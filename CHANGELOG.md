@@ -8,13 +8,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-08
+
 ### Added
 
-- Vitest V8 coverage thresholds (`95/87/95/95` in `vitest.config.ts`, `67` tests across `19` files covering `95.03%` statements, `87.28%` branches, `95.17%` functions) and accessible `ErrorBoundary` keeping `tel:108` unobstructed (`QUAL-002`, `QUAL-004`).
+- `src/hooks/useGeolocation.ts` (+ 20 tests): progressive coarse→refine geolocation with a bounded 12s refine window (no hard 4s fail), secure-context + Permissions API checks, distinct `denied`/`unavailable`/`timeout`/`insecure`/`unsupported` states, manual city override, retry, and watch cleanup.
+- `src/data/locations.ts` / `src/data/locations.json`: India state/district/city catalog (36 states/UTs, 120+ cities), instant trilingual (en/hi/mr) search, last-city persistence, optional Pune locality chips; Pune is the only city with `hasHospitalData`.
+- `src/components/location/CitySearch.tsx` (+ 4 tests): single-field city search with district/state subtitles, empty-state, recent-city chip, and Pune chip.
+- `src/components/HospitalFinder.tsx` rewrite: replaces the Pune locality `<select>` and `useStrokeLocation` (4s hard fail) with city search + progressive GPS; `coarse`/`refined` notices, `Approximate` badge, frozen card order across GPS refinement, and an explicit no-coverage state offering `108` only for cities without verified hospital data.
+- `src/components/hospital/HospitalCard.tsx`: `Approximate` badge for coarse GPS fixes.
+- `src/engine/hospitalRanker.ts`: `city` mode, `maxRadiusKm` coverage guard (default 75 km), `stableOrder` option; `cityId`/`stateCode`/`districtCode` metadata on hospital records.
+- `src/data/i18n.json` / `src/data/i18n.ts`: GPS state notices, city search keys, and no-coverage `108` copy in en/hi/mr.
+- 14 new component/hook tests; 122 Vitest tests across 22 files (coverage thresholds 95/87/95/95 all passing); 20 Playwright e2e cases (10 specs × 2 viewports).
 
 ### Changed
 
-- Stricter TypeScript (`noImplicitOverride`, `exactOptionalPropertyTypes`, isolated `@types/node` test config), ESLint flat config + Prettier (`npm run verify` & CI), component/hook split (`App.tsx`, `StrokePassportCard`, `BefastWizard`, `HospitalFinder`), centralized `src/constants/app.ts` & `src/utils/storage.ts`, `React.memo` on `HospitalCard`/`EmergencyHeader`, and lazy-loaded `StrokePassportCard` (`92.71 kB` gzipped entry JS, `11` Workbox precache entries) (`QUAL-001`–`QUAL-003`).
+- `rankHospitals()` gains `LocationInput.city` mode and `RankHospitalsOptions` (`maxRadiusKm`, `stableOrder`).
+- Removed `src/hooks/useStrokeLocation.ts` / `useStrokeLocation.test.ts` and the deprecated `gpsHardTimeout` constant.
+- Version bump `0.6.0` → `0.7.0` in `package.json`; release notes added at `docs/releases/v0.7.0.md`.
 
 ## [0.6.0] - 2026-12-06
 

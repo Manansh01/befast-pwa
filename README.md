@@ -4,9 +4,9 @@
 
 [![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF)](.github/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0F172A.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-0.6.0-0F172A.svg)](CHANGELOG.md)
-[![Vitest](https://img.shields.io/badge/Vitest-67%20tests%20%2F%2019%20files-16A34A)](docs/testing.md)
-[![Playwright](https://img.shields.io/badge/Playwright-18%20cases%20%289x2%29-16A34A)](docs/testing.md)
+[![Version](https://img.shields.io/badge/Version-0.7.0-0F172A.svg)](CHANGELOG.md)
+[![Vitest](https://img.shields.io/badge/Vitest-122%20tests%20%2F%2022%20files-16A34A)](docs/testing.md)
+[![Playwright](https://img.shields.io/badge/Playwright-20%20cases%20%2810x2%29-16A34A)](docs/testing.md)
 
 > **Triage-Awareness Aid Only:** This app is not a medical diagnosis or medical device. See [MEDICAL_DISCLAIMER.md](MEDICAL_DISCLAIMER.md).
 
@@ -26,7 +26,7 @@ During an emergency in India, bystanders often face panic, low-connectivity mobi
 
 - Walks bystanders through all **5 BE-FAST domains** (`Balance`, `Eyes`, `Face`, `Arm`, `Speech`) in plain **English, हिन्दी, or मराठी**.
 - Keeps a red **`108` ambulance call button** sticky and unobstructed on every screen (`top >= 0`).
-- Routes any `Yes` or conservative `Not Sure` sign to an **Emergency Escalation** view with nearest **Pune stroke hospitals** (`4s` GPS timeout + manual area fallback) and a scannable **QR Stroke Passport** with live `Last known well` elapsed timer, clipboard copy, and WhatsApp/SMS share links.
+- Routes any `Yes` or conservative `Not Sure` sign to an **Emergency Escalation** view with nearest **Pune stroke hospitals** (progressive coarse→refine GPS, city search fallback) and a scannable **QR Stroke Passport** with live `Last known well` elapsed timer, clipboard copy, and WhatsApp/SMS share links.
 
 ---
 
@@ -35,7 +35,7 @@ During an emergency in India, bystanders often face panic, low-connectivity mobi
 - **5-Step BE-FAST Wizard:** Segmented `B-E-F-A-S` progress bar, inline SVG domain illustrations, `Back` navigation, `aria-live="polite"` step announcements, and `tabIndex={-1}` heading focus management.
 - **Sticky `108` Emergency Header:** `<= 72px` top bar (`tel:108`) + 3-way language control (`EN` | `हि` | `म`) staying visible across scrolling and focused inputs.
 - **Honest Tap-Only Audio Readout & Haptics:** Pre-warmed `window.speechSynthesis` (`1s` `voiceschanged` cap) with Marathi-to-Hindi Devanagari disclosure and focusable `aria-disabled` empty-voice note; optional `navigator.vibrate` tap/escalation feedback disabled under `prefers-reduced-motion`.
-- **Offline Pune Hospital Finder:** `10` Pune stroke centers (`Comprehensive` & `Primary`) sorted by Haversine distance (`4s` GPS timeout with non-shifting skeleton badges) or localized multi-key area filtering (`hadapsar`, `magarpatta`, etc.).
+- **Offline Pune Hospital Finder:** `10` Pune stroke centers (`Comprehensive` & `Primary`) sorted by Haversine distance (progressive coarse→refine GPS with non-shifting distance badges) or city search (bundled Pune results; cities without verified data show `108` no-coverage).
 - **Emergency Stroke Passport:** Per-episode `Last known well` with live minute timer chip (never persisted), reload confirmation gate for semi-persistent fields (`befast.passport.v2`), `QRCodeSVG` in white quiet zone, `Copy summary` clipboard fallback, and sanitized `wa.me` / `sms:` links.
 - **Semantic Light, Dark & High-Contrast UI:** Self-hosted `Inter` variable font (`47.1 KB`), WCAG AA verified light/dark color tokens, `@media (prefers-contrast: more)`, dismissible `beforeinstallprompt` banner (suppressed on step 1), and one-time offline-ready toast.
 
@@ -43,7 +43,7 @@ During an emergency in India, bystanders often face panic, low-connectivity mobi
 
 ## Demo
 
-- **Live URL:** _Not deployed yet (run locally via `npm run preview`)_
+- **Live URL:** https://befast-pwa-deploy.vercel.app/
 - **Demo Video:** _Not recorded yet_
 
 | Wizard (`en`)                                                                  | Wizard (`hi`)                                                                | Wizard (`mr`)                                                                  |
@@ -116,9 +116,9 @@ Runs sequentially:
 1. `npm run typecheck` (`tsc --noEmit && tsc -p tsconfig.test.json --noEmit`)
 2. `npm run lint` (`eslint .` — flat config with `typescript-eslint`, `react-hooks`, `jsx-a11y`, and XSS/eval bans)
 3. `npm run format:check` (`prettier --check .`)
-4. `npm run test:coverage` (`vitest run --coverage` — **67 tests across 19 files**, enforcing `95/87/95/95` thresholds)
+4. `npm run test:coverage` (`vitest run --coverage` — **122 tests across 22 files**, enforcing `95/87/95/95` thresholds)
 5. `npm run build` (`scripts/validate-hospitals.mjs` + Vite + Workbox SW)
-6. `npm run test:e2e` (Playwright Chromium across `360×800` and `360×640` — **18 cases = 9 specs × 2 viewports**)
+6. `npm run test:e2e` (Playwright Chromium across `360×800` and `360×640` — **20 cases = 10 specs × 2 viewports**)
 7. `npm run check:docs` (`scripts/check-docs.mjs` — verifies links, layer counts, Lighthouse parity, and placeholders)
 
 Additional check: `npm run audit:prod` (`npm audit --omit=dev --audit-level=high` — `0` vulnerabilities).
@@ -161,13 +161,13 @@ Additional check: `npm run audit:prod` (`npm audit --omit=dev --audit-level=high
 
 ## Testing
 
-| Layer                                                | Coverage                                                                                                                                                                                                                      | Result         |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| TypeScript (`tsc --noEmit`)                          | Strict type checking (`noImplicitOverride`, `exactOptionalPropertyTypes`, isolated `@types/node` test scope)                                                                                                                  | **PASS**       |
-| ESLint + Prettier (`lint`, `format:check`)           | `typescript-eslint`, `react-hooks`, `jsx-a11y`, zero `any`/suppression/console rules                                                                                                                                          | **PASS**       |
-| Dataset validator (`scripts/validate-hospitals.mjs`) | 10 Pune hospitals, bounds, `+91` phones, `BUG-012` duplicate-phone warning                                                                                                                                                    | **PASS**       |
-| **Vitest (`19` files)**                              | 1,024-combo engine, Haversine ranker, passport `v2`, security, tokens, haptics, clipboard, LKW timer, hooks, `ErrorBoundary`, `HospitalFinder`, `EmergencyHeader`, `App` states, TTS, `vitest-axe`                            | **67/67 PASS** |
-| **Playwright Chromium (`360×800` & `360×640`)**      | `9` e2e specs × `2` viewports (5-step flow, Monitor, sticky `tel:108`, `en`/`hi`/`mr` matrix, WCAG invariants, Passport staleness, SW offline reload, 4s GPS fallback, Hadapsar/Magarpatta ranking, 0 console/network errors) | **18/18 PASS** |
+| Layer                                                | Coverage                                                                                                                                                                                                                                                             | Result           |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| TypeScript (`tsc --noEmit`)                          | Strict type checking (`noImplicitOverride`, `exactOptionalPropertyTypes`, isolated `@types/node` test scope)                                                                                                                                                         | **PASS**         |
+| ESLint + Prettier (`lint`, `format:check`)           | `typescript-eslint`, `react-hooks`, `jsx-a11y`, zero `any`/suppression/console rules                                                                                                                                                                                 | **PASS**         |
+| Dataset validator (`scripts/validate-hospitals.mjs`) | 10 Pune hospitals, bounds, `+91` phones, `BUG-012` duplicate-phone warning                                                                                                                                                                                           | **PASS**         |
+| **Vitest (`22` files)**                              | 1,024-combo engine, Haversine ranker, passport `v2`, security, tokens, haptics, clipboard, LKW timer, hooks, `ErrorBoundary`, `HospitalFinder`, `EmergencyHeader`, `App` states, TTS, `vitest-axe`                                                                   | **122/122 PASS** |
+| **Playwright Chromium (`360×800` & `360×640`)**      | `10` e2e specs × `2` viewports (5-step flow, Monitor, sticky `tel:108`, `en`/`hi`/`mr` matrix, WCAG invariants, Passport staleness, SW offline reload, GPS refine-window timeout, city search/no-coverage, manual override while locating, 0 console/network errors) | **20/20 PASS**   |
 
 ---
 
@@ -175,7 +175,7 @@ Additional check: `npm run audit:prod` (`npm audit --omit=dev --audit-level=high
 
 - **Strict TypeScript (`tsconfig.json`, `tsconfig.test.json`):** `strict`, `noUncheckedIndexedAccess`, `noImplicitAny`, `noImplicitOverride`, `exactOptionalPropertyTypes`, `noUnusedLocals`, `noUnusedParameters`, `noFallthroughCasesInSwitch`. Zero `@ts-ignore`/`@ts-expect-error`, zero `any`, zero non-null assertions in `src/`.
 - **Linting & Formatting:** `eslint.config.mjs` (`typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-jsx-a11y`, plus `no-eval` / `no-restricted-syntax` banning `dangerouslySetInnerHTML` and `new Function`), `.prettierrc`, `.editorconfig`.
-- **Coverage (`npm run test:coverage`):** **95.03% Statements**, **87.28% Branches**, **95.17% Functions**, **95.03% Lines** across `src/`, enforced by `vitest.config.ts` thresholds (`95/87/95/95`).
+- **Coverage (`npm run test:coverage`):** **97.02% Statements**, **87.23% Branches**, **100% Functions**, **97.02% Lines** across `src/`, enforced by `vitest.config.ts` thresholds (`95/87/95/95`).
 - **Commands:** `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run test:coverage`.
 
 ---
@@ -227,7 +227,7 @@ befast-pwa/
     ├── components/        # EmergencyHeader, BefastWizard, HospitalFinder, StrokePassportCard
     ├── data/              # hospitals.json, i18n.json, typed wrappers
     ├── engine/            # Pure TS triageEngine & hospitalRanker + 1,024-combo tests
-    ├── hooks/             # useStrokeLocation (4s GPS timeout + errorReason + fallback)
+    ├── hooks/             # useGeolocation (progressive coarse→refine fix), usePwaLifecycle, useWakeLock
     ├── types/             # stroke.ts
     └── utils/             # tts.ts, passport.ts, haptics.ts, unit & security tests
 ```

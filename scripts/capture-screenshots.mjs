@@ -77,10 +77,7 @@ async function main() {
     });
 
     // 5. Hospital finder (Pune selected via city chip)
-    await page
-      .getByRole('button', { name: 'Pune' })
-      .first()
-      .click();
+    await page.getByRole('button', { name: 'Pune' }).first().click();
     await page
       .locator('section[aria-labelledby="hospital-finder-heading"]')
       .scrollIntoViewIfNeeded();

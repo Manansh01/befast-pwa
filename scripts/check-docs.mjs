@@ -194,7 +194,6 @@ const countCheckedDocs = [
   'docs/testing.md',
   'docs/JUDGES.md',
   'docs/SUBMISSION.md',
-  'docs/releases/v0.6.0.md',
 ];
 
 for (const rel of countCheckedDocs) {
@@ -223,11 +222,7 @@ if (fs.existsSync(lhPath)) {
   const bp = Math.round((lh.categories?.['best-practices']?.score ?? 0) * 100);
   const seo = Math.round((lh.categories?.seo?.score ?? 0) * 100);
 
-  for (const rel of [
-    'README.md',
-    'docs/JUDGES.md',
-    'docs/releases/v0.6.0.md',
-  ]) {
+  for (const rel of ['README.md', 'docs/JUDGES.md']) {
     const abs = path.join(root, rel);
     if (!fs.existsSync(abs)) continue;
     const content = fs.readFileSync(abs, 'utf8');

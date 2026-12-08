@@ -110,7 +110,7 @@ export function CitySearch({
         </p>
       )}
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-3">
         <button type="button" onClick={onUseMyLocation} className={chipClass}>
           <LocateFixed className="h-5 w-5 shrink-0" aria-hidden="true" />
           <span>{copy.location.useMyLocation}</span>

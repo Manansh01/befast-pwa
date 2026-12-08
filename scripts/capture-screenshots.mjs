@@ -16,7 +16,8 @@ async function main() {
     deviceScaleFactor: 2,
   });
 
-  // Mock geolocation fallback cleanly so screenshots show Pune area selector
+  // Mock geolocation denial cleanly so screenshots show the denied-GPS
+  // fallback with bundled Pune hospitals and a Retry GPS button.
   await context.addInitScript(() => {
     Object.defineProperty(navigator, 'geolocation', {
       value: {
@@ -75,8 +76,11 @@ async function main() {
       fullPage: false,
     });
 
-    // 5. Hospital finder (Hadapsar selected)
-    await page.locator('#pune-area-select').selectOption('hadapsar');
+    // 5. Hospital finder (Pune selected via city chip)
+    await page
+      .getByRole('button', { name: 'Pune' })
+      .first()
+      .click();
     await page
       .locator('section[aria-labelledby="hospital-finder-heading"]')
       .scrollIntoViewIfNeeded();

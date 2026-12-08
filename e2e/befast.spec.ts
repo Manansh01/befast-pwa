@@ -92,16 +92,16 @@ test.describe('BE-FAST PWA End-to-End Safety & Regression Suite', () => {
     const escBox = await header108.boundingBox();
     expect(escBox?.y ?? -1).toBeGreaterThanOrEqual(0);
 
-    // With area <select> focused
-    await page.locator('#pune-area-select').focus();
-    const selectBox = await header108.boundingBox();
-    expect(selectBox?.y ?? -1).toBeGreaterThanOrEqual(0);
+    // With city search input focused
+    await page.locator('#city-search-input').focus();
+    const inputBox = await header108.boundingBox();
+    expect(inputBox?.y ?? -1).toBeGreaterThanOrEqual(0);
     await expect(header108).toBeVisible();
 
     // With passport age input focused
     await page.locator('#passport-patient-age').focus();
-    const inputBox = await header108.boundingBox();
-    expect(inputBox?.y ?? -1).toBeGreaterThanOrEqual(0);
+    const passportInputBox = await header108.boundingBox();
+    expect(passportInputBox?.y ?? -1).toBeGreaterThanOrEqual(0);
     await expect(header108).toBeVisible();
 
     // Monitor scrolled to bottom
@@ -371,16 +371,16 @@ test.describe('BE-FAST PWA End-to-End Safety & Regression Suite', () => {
     guards.assertClean();
   });
 
-  test('8. Geolocation timeout fallback shows area selector within ~6s without blocking modal', async ({
+  test('8. GPS that never resolves times out after the refine window without blocking results', async ({
     page,
   }) => {
     const guards = attachStrictGuards(page);
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'geolocation', {
         value: {
-          getCurrentPosition: () => {
-            // Intentionally never resolves to trigger 4s hard fallback
-          },
+          // Intentionally never resolves; the bounded refine window decides.
+          getCurrentPosition: () => {},
+          watchPosition: () => 1,
         },
         configurable: true,
       });
@@ -389,26 +389,31 @@ test.describe('BE-FAST PWA End-to-End Safety & Regression Suite', () => {
     await page.goto('/');
     await completeWizard(page, ['Yes', 'No', 'No', 'No', 'No']);
 
+    // Bundled Pune hospitals remain available while GPS is pending.
     await expect(
-      page.getByText(
-        'GPS unavailable — choose your area or call a hospital below',
+      page.locator(
+        'section[aria-labelledby="hospital-finder-heading"] article',
       ),
-    ).toBeVisible({ timeout: 6000 });
+    ).toHaveCount(5);
     await expect(page.locator('[role="dialog"]')).toHaveCount(0);
 
-    await page.locator('#pune-area-select').selectOption('hadapsar');
+    // After the 12s refine window, the timeout notice appears.
+    await expect(page.getByText(/Still finding your location/)).toBeVisible({
+      timeout: 15000,
+    });
+
+    // Results are still visible and the sticky 108 remains unobstructed.
     await expect(
-      page
-        .locator(
-          'section[aria-labelledby="hospital-finder-heading"] article h3',
-        )
-        .first(),
-    ).toContainText('Hadapsar');
+      page.locator(
+        'section[aria-labelledby="hospital-finder-heading"] article',
+      ),
+    ).toHaveCount(5);
+    await expect(page.locator('header a[href="tel:108"]')).toBeVisible();
 
     guards.assertClean();
   });
 
-  test('9. Hospital area selection: Hadapsar shows both Hadapsar hospitals first; Magarpatta shows Noble first', async ({
+  test('9. City search: Pune shows verified hospitals; a city without coverage shows only 108', async ({
     page,
   }) => {
     const guards = attachStrictGuards(page);
@@ -419,19 +424,74 @@ test.describe('BE-FAST PWA End-to-End Safety & Regression Suite', () => {
       'section[aria-labelledby="hospital-finder-heading"] article',
     );
 
-    await page.locator('#pune-area-select').selectOption('hadapsar');
-    await expect(cards.nth(0)).toContainText('Hadapsar');
-    await expect(cards.nth(0)).toContainText('Selected Area');
-    await expect(cards.nth(1)).toContainText('Hadapsar');
-    await expect(cards.nth(1)).toContainText('Selected Area');
-    await expect(cards.nth(2)).not.toContainText('Selected Area');
+    // Pune chip restores bundled verified hospital results.
+    await page.getByRole('button', { name: 'Pune' }).first().click();
+    await expect(cards).toHaveCount(5);
 
-    await page.locator('#pune-area-select').selectOption('magarpatta');
-    await expect(cards.nth(0)).toContainText(
-      'Noble Hospitals & Research Centre, Hadapsar',
-    );
-    await expect(cards.nth(0)).toContainText('Selected Area');
-    await expect(cards.nth(1)).not.toContainText('Selected Area');
+    // Mumbai has no verified stroke data -> no-coverage state with 108 only.
+    await page.locator('#city-search-input').fill('mum');
+    await page
+      .getByRole('button', { name: /Mumbai/ })
+      .first()
+      .click();
+
+    await expect(
+      page.getByRole('heading', {
+        name: /No verified stroke hospital data for/,
+      }),
+    ).toBeVisible();
+    await expect(cards).toHaveCount(0);
+    await expect(
+      page.locator('[role="alert"]').getByRole('link', {
+        name: 'Call 108 Ambulance',
+      }),
+    ).toBeVisible();
+    await expect(page.locator('[role="dialog"]')).toHaveCount(0);
+
+    // Back to Pune restores results.
+    await page.getByRole('button', { name: 'Pune' }).first().click();
+    await expect(cards).toHaveCount(5);
+
+    guards.assertClean();
+  });
+
+  test('10. Manual city search works while GPS is still locating', async ({
+    page,
+  }) => {
+    const guards = attachStrictGuards(page);
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'geolocation', {
+        value: {
+          getCurrentPosition: () => {},
+          watchPosition: () => 1,
+        },
+        configurable: true,
+      });
+    });
+
+    await page.goto('/');
+    await completeWizard(page, ['Yes', 'No', 'No', 'No', 'No']);
+
+    // GPS is still locating; a manual city selection must cancel GPS and show
+    // the no-coverage state without waiting for the refine window.
+    await page.locator('#city-search-input').fill('delhi');
+    await page.getByRole('button', { name: /Delhi/ }).first().click();
+
+    await expect(
+      page.getByRole('heading', {
+        name: /No verified stroke hospital data for/,
+      }),
+    ).toBeVisible({ timeout: 5000 });
+    await expect(
+      page.locator(
+        'section[aria-labelledby="hospital-finder-heading"] article',
+      ),
+    ).toHaveCount(0);
+    await expect(
+      page.locator('[role="alert"]').getByRole('link', {
+        name: 'Call 108 Ambulance',
+      }),
+    ).toBeVisible();
 
     guards.assertClean();
   });

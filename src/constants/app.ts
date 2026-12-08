@@ -6,6 +6,7 @@ export const STORAGE_KEYS = {
   language: 'befast_language',
   theme: 'befast_theme',
   haptics: 'befast_haptics',
+  reduceMotion: 'befast_reduce_motion',
   installDismissed: 'befast_install_dismissed',
   offlineToastShown: 'befast_offline_toast_shown',
   passportV2: 'befast.passport.v2',
@@ -20,6 +21,7 @@ export const STORAGE_KEYS = {
  * badges afterwards without reordering the visible list.
  */
 export const TIMINGS_MS = {
+  introSplashMs: 1050,
   ttsVoicesWaitCap: 1000,
   callPressedFeedback: 1200,
   copyFeedback: 3000,

@@ -144,6 +144,10 @@ describe('UX touches: LKW timer, clipboard fallback, install banner', () => {
 
   it('never shows install banner on step 1, shows on step 2, and remembers dismissal', async () => {
     render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Skip intro' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Start 60-second check' }),
+    );
 
     const promptEvent = new Event('beforeinstallprompt', { cancelable: true });
     Object.assign(promptEvent, {
@@ -182,6 +186,10 @@ describe('UX touches: LKW timer, clipboard fallback, install banner', () => {
     act(() => {
       window.dispatchEvent(secondPrompt);
     });
+    fireEvent.click(screen.getByRole('button', { name: 'Skip intro' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Start 60-second check' }),
+    );
     fireEvent.click(screen.getByRole('button', { name: 'No' }));
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Install app' }));

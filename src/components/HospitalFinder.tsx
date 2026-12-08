@@ -136,7 +136,7 @@ export function HospitalFinder({
       aria-labelledby="hospital-finder-heading"
       className="w-full flex flex-col gap-4"
     >
-      <div className="rounded-[20px] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] shadow-[var(--shadow-card)] p-4 flex flex-col gap-4">
+      <div className="clinical-card p-4 flex flex-col gap-4">
         <div className="flex items-center gap-2">
           <MapPin
             className="h-6 w-6 text-[var(--color-emergency)] shrink-0"
@@ -191,7 +191,7 @@ export function HospitalFinder({
           <button
             type="button"
             onClick={retry}
-            className="w-full min-h-[48px] min-w-[48px] inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[20px] font-bold text-[var(--color-text)] cursor-pointer active:bg-[var(--color-surface-muted)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]"
+            className="w-full min-h-[48px] min-w-[48px] inline-flex items-center justify-center gap-2 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-muted)] px-4 py-3 text-[20px] font-bold text-[var(--color-text)] cursor-pointer transition-colors hover:border-[var(--color-border)] active:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]"
           >
             <LocateFixed className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span>{copy.escalation.retryGpsCta}</span>
@@ -202,11 +202,11 @@ export function HospitalFinder({
       {noCoverage ? (
         <div
           role="alert"
-          className="rounded-[20px] border-2 border-[var(--color-emergency)] bg-[var(--color-emergency-soft)] p-4 flex flex-col gap-3"
+          className="rounded-[22px] border border-[var(--color-emergency)]/45 bg-[var(--color-emergency-soft)] shadow-[var(--shadow-card)] p-4 flex flex-col gap-3"
         >
           <div className="flex items-start gap-2">
             <ShieldAlert
-              className="h-6 w-6 shrink-0 mt-0.5 text-[var(--color-emergency-text)] breathe"
+              className="h-6 w-6 shrink-0 mt-0.5 text-[var(--color-emergency-text)]"
               aria-hidden="true"
             />
             <div className="flex flex-col gap-1">
@@ -261,7 +261,7 @@ export function HospitalFinder({
             <button
               type="button"
               onClick={() => setShowAll((prev) => !prev)}
-              className="w-full min-h-[56px] min-w-[48px] rounded-2xl border-2 border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[22px] font-bold leading-tight text-[var(--color-text)] shadow-[var(--shadow-card)] cursor-pointer active:bg-[var(--color-surface-muted)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]"
+              className="w-full min-h-[56px] min-w-[48px] rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-4 py-3 text-[22px] font-bold leading-tight text-[var(--color-text)] shadow-[var(--shadow-card)] cursor-pointer transition-colors hover:border-[var(--color-border)] active:bg-[var(--color-surface-muted)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]"
             >
               {showAll
                 ? copy.escalation.showTopFive

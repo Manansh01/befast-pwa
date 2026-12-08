@@ -28,21 +28,23 @@
   --font-sans:
     'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI',
     Roboto, 'Kohinoor Devanagari', 'Mangal', sans-serif;
-  --radius-card: 20px;
+  --radius-card: 22px;
   --radius-pill: 16px;
-  --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.06);
-  --shadow-elevated: 0 6px 20px rgba(15, 23, 42, 0.1);
+  --shadow-card:
+    0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -6px rgba(15, 23, 42, 0.07);
+  --shadow-elevated:
+    0 4px 12px rgba(15, 23, 42, 0.06), 0 18px 36px -12px rgba(15, 23, 42, 0.14);
 }
 
 :root {
   color-scheme: light dark;
-  --color-bg: #f7f6f2;
+  --color-bg: #f6f7f6;
   --color-surface: #ffffff;
-  --color-surface-muted: #eef3f1;
+  --color-surface-muted: #edf2f0;
   --color-text: #10201e;
   --color-text-muted: #3e4f4c;
   --color-border: #5b6e6a;
-  --color-border-subtle: #c9d6d2;
+  --color-border-subtle: #d6e0dd;
 
   --color-brand: #0f766e;
   --color-brand-strong: #115e59;
@@ -61,8 +63,6 @@
   --color-calm: #15803d;
   --color-calm-soft: #f0fdf4;
   --color-calm-text: #166534;
-
-  font-size: 20px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -73,7 +73,7 @@
     --color-text: #f2f7f5;
     --color-text-muted: #c2d2cd;
     --color-border: #8fa7a1;
-    --color-border-subtle: #27423c;
+    --color-border-subtle: #1f3933;
 
     --color-brand: #0f766e;
     --color-brand-strong: #115e59;
@@ -93,8 +93,10 @@
     --color-calm-soft: #052e16;
     --color-calm-text: #86efac;
 
-    --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.35);
-    --shadow-elevated: 0 6px 20px rgba(0, 0, 0, 0.45);
+    --shadow-card:
+      0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 26px -8px rgba(0, 0, 0, 0.45);
+    --shadow-elevated:
+      0 6px 16px rgba(0, 0, 0, 0.4), 0 20px 40px -12px rgba(0, 0, 0, 0.55);
   }
 }
 
@@ -106,7 +108,7 @@
   --color-text: #f2f7f5;
   --color-text-muted: #c2d2cd;
   --color-border: #8fa7a1;
-  --color-border-subtle: #27423c;
+  --color-border-subtle: #1f3933;
 
   --color-brand: #0f766e;
   --color-brand-strong: #115e59;
@@ -126,8 +128,10 @@
   --color-calm-soft: #052e16;
   --color-calm-text: #86efac;
 
-  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.35);
-  --shadow-elevated: 0 6px 20px rgba(0, 0, 0, 0.45);
+  --shadow-card:
+    0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 26px -8px rgba(0, 0, 0, 0.45);
+  --shadow-elevated:
+    0 6px 16px rgba(0, 0, 0, 0.4), 0 20px 40px -12px rgba(0, 0, 0, 0.55);
 }
 
 :root[data-theme='light'] {
@@ -153,7 +157,28 @@ body {
 }
 
 .safe-sticky-header {
-  padding-top: max(8px, env(safe-area-inset-top));
+  padding-top: max(10px, env(safe-area-inset-top));
+}
+
+.glass-surface {
+  background-color: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.clinical-card {
+  border-radius: 22px;
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.splash-canvas {
+  background: radial-gradient(
+    circle at 50% 35%,
+    color-mix(in srgb, var(--color-brand) 16%, var(--color-bg)),
+    var(--color-bg) 72%
+  );
 }
 
 @keyframes pulse-once {
@@ -172,24 +197,55 @@ body {
   animation: pulse-once 1s ease-out 1;
 }
 
-@keyframes step-enter {
+@keyframes draw-lifeline {
+  0% {
+    stroke-dashoffset: 160;
+    opacity: 0.3;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.animate-lifeline-draw {
+  stroke-dasharray: 160;
+  animation: draw-lifeline 750ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes splash-rise {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(10px) scale(0.98);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-splash-rise {
+  animation: splash-rise 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes step-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
 .animate-step-enter {
-  animation: step-enter 180ms ease-out 1;
+  animation: step-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) 1;
 }
 
 @keyframes app-shell-enter {
   from {
-    opacity: 0.92;
+    opacity: 0.94;
   }
   to {
     opacity: 1;
@@ -197,47 +253,66 @@ body {
 }
 
 .app-shell-enter {
-  animation: app-shell-enter 150ms ease-out 1;
+  animation: app-shell-enter 160ms ease-out 1;
 }
 
-/** Spring progress animation for BE-FAST progress bar */
-@keyframes spring-fill {
+@keyframes sheet-slide-up {
   from {
-    width: 0%;
+    opacity: 0;
+    transform: translateY(18px);
   }
   to {
-    width: 100%;
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-sheet-up {
+  animation: sheet-slide-up 220ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+@keyframes spring-fill {
+  from {
+    opacity: 0.7;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
 @keyframes spring-current {
   from {
-    width: 0%;
+    opacity: 0.85;
+    transform: scale(0.96);
   }
   to {
-    width: 100%;
+    opacity: 1;
+    transform: scale(1);
   }
 }
 
-/* Applied via .progress-done and .progress-current classes in BefastProgressBar.tsx */
-.animate-spring-fill {
-  animation: spring-fill 450ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+.progress-done {
+  animation: spring-fill 280ms cubic-bezier(0.34, 1.56, 0.64, 1) 1;
 }
-.animate-spring-current {
-  animation: spring-current 300ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+.progress-current {
+  animation: spring-current 240ms cubic-bezier(0.34, 1.56, 0.64, 1) 1;
 }
 
-/** Aurora drift — slow background gradient shift (reduced-motion safe) */
-@keyframes aurora-drift {
-  0% {
-    background-position: 0% 50%;
+@keyframes vt-soft-fade {
+  from {
+    opacity: 0.88;
   }
-  100% {
-    background-position: 100% 50%;
+  to {
+    opacity: 1;
   }
 }
 
-/** Breathe — subtle pulse for emphasis (reduced-motion safe) */
+.view-transition-fallback {
+  animation: vt-soft-fade 160ms ease-out 1;
+}
+
 @keyframes breathe {
   0%,
   100% {
@@ -245,31 +320,43 @@ body {
     transform: scale(1);
   }
   50% {
-    opacity: 0.85;
-    transform: scale(0.98);
+    opacity: 0.86;
+    transform: scale(0.97);
   }
 }
 
-/** Shimmer — horizontal glint across element */
-@keyframes shimmer {
-  0% {
-    background-position: -200% center;
-  }
-  100% {
-    background-position: 200% center;
-  }
+.breathe {
+  animation: breathe 2.6s ease-in-out infinite;
 }
 
-/* Applied via .animate-aurora, .animate-breathe, .animate-shimmer classes */
-
-/* Reduced-motion: disable all animation keyframes */
 @media (prefers-reduced-motion: reduce) {
-  .aurora-drift,
-  .breathe,
-  .shimmer {
+  .animate-pulse-once,
+  .animate-lifeline-draw,
+  .animate-splash-rise,
+  .animate-step-enter,
+  .app-shell-enter,
+  .animate-sheet-up,
+  .progress-done,
+  .progress-current,
+  .view-transition-fallback,
+  .breathe {
     animation: none !important;
     transition: none !important;
   }
+}
+
+:root[data-reduce-motion='true'] .animate-pulse-once,
+:root[data-reduce-motion='true'] .animate-lifeline-draw,
+:root[data-reduce-motion='true'] .animate-splash-rise,
+:root[data-reduce-motion='true'] .animate-step-enter,
+:root[data-reduce-motion='true'] .app-shell-enter,
+:root[data-reduce-motion='true'] .animate-sheet-up,
+:root[data-reduce-motion='true'] .progress-done,
+:root[data-reduce-motion='true'] .progress-current,
+:root[data-reduce-motion='true'] .view-transition-fallback,
+:root[data-reduce-motion='true'] .breathe {
+  animation: none !important;
+  transition: none !important;
 }
 
 @media (prefers-contrast: more) {
@@ -291,24 +378,5 @@ body {
       --color-border: #ffffff;
       --color-border-subtle: #cbd5e1;
     }
-  }
-
-  button,
-  select,
-  input,
-  article,
-  aside {
-    border-width: 3px !important;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
 }

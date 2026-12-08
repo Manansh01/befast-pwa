@@ -47,6 +47,31 @@ export function attachStrictGuards(page: Page): PageGuards {
   };
 }
 
+export async function waitForCalmHome(page: Page): Promise<void> {
+  const startButton = page.getByRole('button', {
+    name: /Start 60-second check|60-सेकंड जांच शुरू करें|60-सेकंद तपासणी सुरू करा/,
+  });
+  await expect(startButton).toBeVisible({ timeout: 3000 });
+}
+
+export async function startCheckFromHome(page: Page): Promise<void> {
+  const skipBtn = page.getByRole('button', {
+    name: /Skip intro|आगे बढ़ें|पुढे जा/,
+  });
+  if (await skipBtn.isVisible().catch(() => false)) {
+    await skipBtn.click();
+  }
+  const startButton = page.getByRole('button', {
+    name: /Start 60-second check|Resume check|60-सेकंड जांच शुरू करें|जांच जारी रखें|60-सेकंद तपासणी सुरू करा|तपासणी सुरू ठेवा/,
+  });
+  await startButton
+    .waitFor({ state: 'visible', timeout: 3000 })
+    .catch(() => {});
+  if (await startButton.isVisible().catch(() => false)) {
+    await startButton.click();
+  }
+}
+
 export async function completeWizard(
   page: Page,
   answers: readonly [
@@ -57,6 +82,7 @@ export async function completeWizard(
     WizardChoice,
   ],
 ): Promise<void> {
+  await startCheckFromHome(page);
   for (const choice of answers) {
     await page.getByRole('button', { name: choice, exact: true }).click();
   }

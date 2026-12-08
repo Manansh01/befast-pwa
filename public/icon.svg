@@ -1,4 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="BE-FAST 108">
-  <rect width="128" height="128" rx="24" fill="#DC2626" />
-  <path d="M52 24h24v28h28v24H76v28H52V76H24V52h28V24z" fill="#FFFFFF" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="BE-FAST Stroke Check">
+  <defs>
+    <linearGradient id="iconGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F766E" />
+      <stop offset="100%" stop-color="#115E59" />
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="url(#iconGrad)" />
+  <g fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" transform="translate(16, 16)">
+    <path d="M4 54 L20 54 Q28 40 36 54 L43 74 L51 22 L59 54 Q70 38 80 54 L92 54" />
+    <circle cx="51" cy="54" r="4.5" fill="#FFFFFF" stroke="none" />
+  </g>
 </svg>

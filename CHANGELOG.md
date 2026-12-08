@@ -8,6 +8,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-08
+
+### Added
+
+- `src/components/IntroSplash.tsx`: centered animated Lifeline ECG stroke draw-in splash (`~1.05s`) with smooth exit into Calm Home, 1-tap `Skip intro`, auto-bypass when reduced motion is active, and unobstructed sticky `108` header from frame 0.
+- `src/components/HomeScreen.tsx`: redesigned Calm Home screen with directional Hero CTA (`Start 60-second check` or `Resume check (Step X of 5)` / `Start fresh check` mid-wizard), frosted trust pills, 3-step summary, interactive `B·E·F·A·S·T` sign explorer, and inline clinical trust disclosure.
+- `src/components/PreferencesSheet.tsx`: unified accessible bottom-sheet modal (`Escape` + `Tab` focus trap + backdrop close) consolidating Light/Dark theme, Reduced Motion toggle, Haptics toggle, and BE-FAST Guide behind a single clean bottom `Preferences` trigger.
+- `src/hooks/useReducedMotionPref.ts` + `src/components/ReduceMotionToggle.tsx`: OS `prefers-reduced-motion` + persistent `befast_reduce_motion` toggle syncing `data-reduce-motion` on `<html>`.
+- `src/hooks/viewTransition.ts`: native `document.startViewTransition` wrapper with CSS crossfade fallback (`view-transition-fallback`) and reduced-motion bypass.
+- `public/fonts/noto-sans-devanagari-{regular,bold}.woff2`, `public/pwa-icon-{192x192,512x512}.png`, `public/pwa-maskable-512x512.png`, `public/apple-touch-icon-180x180.png`, `public/favicon-*.png`, `public/og-image.png`.
+- `src/hooks/motionHooks.test.tsx` (`4` tests) + Playwright E2E specs `11`–`14` (`14` specs × `2` viewports = `28` cases).
+
+### Changed
+
+- Unified 2026 Vital Teal clinical design system (`src/index.css`, `.glass-surface`, `.clinical-card`, hairline borders, and `:root` rem alignment with `20px` body typography) across Home, Wizard, Escalation, Hospital Finder, Monitor, and Stroke Passport.
+- Updated `public/icon.svg`, `public/brand/logo-{icon,mono,primary,wordmark}.svg`, and inline theme-adaptive `BrandLogo.tsx` with cohesive Vital Teal Lifeline artwork and `108` badge.
+- Added quick-jump pills (`Hospitals` / `QR Passport`) below `EscalationHero`, frozen `recordedAt` timestamp in `StrokePassportCard`, previous-answer highlight & double-tap guard in `BefastWizard`, and intro-gated offline toast timer in `usePwaLifecycle`.
+- Version bump `0.7.0` → `0.8.0`; release notes added at `docs/releases/v0.8.0.md`.
+
 ## [0.7.0] - 2026-12-08
 
 ### Added

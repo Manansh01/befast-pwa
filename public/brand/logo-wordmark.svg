@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 100" role="img" aria-label="BE-FAST Stroke Check">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 96" role="img" aria-label="BE-FAST Stroke Check">
   <defs>
     <linearGradient id="wordGradient" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#0F766E" />
       <stop offset="100%" stop-color="#115E59" />
     </linearGradient>
   </defs>
-
-  <text x="0" y="40" font-family="'Inter', system-ui, sans-serif" font-size="40" font-weight="800" fill="url(#wordGradient)" letter-spacing="-0.02em">BE-FAST</text>
-  <text x="0" y="78" font-family="'Inter', system-ui, sans-serif" font-size="19" font-weight="500" fill="#3E4F4C">Stroke Check</text>
-  <text x="330" y="48" font-family="'Inter', system-ui, sans-serif" font-size="18" font-weight="800" fill="#0F766E">108</text>
+  <text x="0" y="42" font-family="'Inter', system-ui, sans-serif" font-size="38" font-weight="800" fill="url(#wordGradient)" letter-spacing="-0.02em">BE-FAST</text>
+  <text x="0" y="76" font-family="'Inter', system-ui, sans-serif" font-size="21" font-weight="600" fill="#3E4F4C">Stroke Check</text>
+  <rect x="292" y="24" width="76" height="44" rx="22" fill="#DC2626" />
+  <text x="330" y="47" font-family="'Inter', system-ui, sans-serif" font-size="20" font-weight="800" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">108</text>
 </svg>

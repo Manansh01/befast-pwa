@@ -50,7 +50,7 @@ export function PassportIntakeForm({
         <div
           role="region"
           aria-label={bannerMessage}
-          className="rounded-2xl border-2 border-[var(--color-unsure)] bg-[var(--color-unsure-soft)] p-3 flex flex-col gap-3"
+          className="rounded-2xl border border-[var(--color-unsure)]/45 bg-[var(--color-unsure-soft)] p-3.5 flex flex-col gap-3"
         >
           <p className="text-[20px] font-bold leading-snug text-[var(--color-unsure-text)] m-0 break-words">
             {bannerMessage}
@@ -66,7 +66,7 @@ export function PassportIntakeForm({
             <button
               type="button"
               onClick={onClearSaved}
-              className="flex-1 basis-[96px] min-w-0 min-h-[48px] rounded-2xl border-2 border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-[20px] font-bold leading-tight text-[var(--color-text)] break-words cursor-pointer active:bg-[var(--color-surface-muted)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]"
+              className="flex-1 basis-[96px] min-w-0 min-h-[48px] rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface)] px-3 py-2 text-[20px] font-bold leading-tight text-[var(--color-text)] break-words cursor-pointer active:bg-[var(--color-surface-muted)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]"
             >
               {copy.passport.clearBannerCta}
             </button>
@@ -77,7 +77,7 @@ export function PassportIntakeForm({
       {!semiPersistentConfirmed && (
         <p
           role="status"
-          className="inline-flex items-start gap-2 rounded-2xl border-2 border-[var(--color-emergency)] bg-[var(--color-emergency-soft)] px-3 py-2 text-[20px] font-semibold leading-snug text-[var(--color-emergency-text)] m-0 break-words"
+          className="inline-flex items-start gap-2 rounded-2xl border border-[var(--color-emergency)]/45 bg-[var(--color-emergency-soft)] px-3 py-2 text-[20px] font-semibold leading-snug text-[var(--color-emergency-text)] m-0 break-words"
         >
           <AlertCircle className="h-5 w-5 shrink-0 mt-1" aria-hidden="true" />
           <span>{copy.passport.unconfirmedBadge}</span>
@@ -88,7 +88,7 @@ export function PassportIntakeForm({
         data-unconfirmed={!semiPersistentConfirmed ? 'true' : 'false'}
         className={`flex flex-col gap-4 rounded-2xl ${
           !semiPersistentConfirmed
-            ? 'border-2 border-dashed border-[var(--color-emergency)] p-3 opacity-85'
+            ? 'border border-dashed border-[var(--color-emergency)]/60 p-3 opacity-90'
             : ''
         }`}
       >
@@ -105,10 +105,10 @@ export function PassportIntakeForm({
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => onBloodThinnerChange(option)}
-                  className={`flex-1 basis-[88px] min-w-0 min-h-[48px] rounded-2xl border-2 px-2 py-2 text-[20px] font-bold leading-tight break-words whitespace-normal text-center cursor-pointer transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-emergency)] ${
+                  className={`flex-1 basis-[88px] min-w-0 min-h-[48px] rounded-2xl border px-2 py-2 text-[20px] font-bold leading-tight break-words whitespace-normal text-center cursor-pointer transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-emergency)] ${
                     isSelected
-                      ? 'border-[var(--color-text)] bg-[var(--color-text)] text-[var(--color-surface)]'
-                      : 'border-[var(--color-border-subtle)] bg-[var(--color-surface)] text-[var(--color-text)] hover:border-[var(--color-border)]'
+                      ? 'border-[var(--color-text)] bg-[var(--color-text)] text-[var(--color-surface)] shadow-sm'
+                      : 'border-[var(--color-border-subtle)] bg-[var(--color-surface-muted)] text-[var(--color-text)] hover:border-[var(--color-border)]'
                   }`}
                 >
                   {copy.passport.bloodThinnerOptions[option]}
@@ -136,7 +136,7 @@ export function PassportIntakeForm({
             onChange={(event) => {
               onAgeChange(event.target.value.replace(/[^\d]/g, ''));
             }}
-            className="w-full min-h-[48px] rounded-2xl border-2 border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-[20px] font-medium text-[var(--color-text)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-emergency)]"
+            className="w-full min-h-[48px] rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-[20px] font-medium text-[var(--color-text)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-emergency)]"
           />
 
           <label
@@ -153,7 +153,7 @@ export function PassportIntakeForm({
             placeholder={copy.passport.familyContactPlaceholder}
             value={fields.emergencyContactPhone}
             onChange={(event) => onPhoneChange(event.target.value)}
-            className="w-full min-h-[48px] rounded-2xl border-2 border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-[20px] font-medium text-[var(--color-text)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-emergency)]"
+            className="w-full min-h-[48px] rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-[20px] font-medium text-[var(--color-text)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-emergency)]"
           />
         </div>
       </div>

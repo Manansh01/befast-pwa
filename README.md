@@ -5,8 +5,8 @@
 [![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF)](.github/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0F172A.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/Version-0.7.0-0F172A.svg)](CHANGELOG.md)
-[![Vitest](https://img.shields.io/badge/Vitest-122%20tests%20%2F%2022%20files-16A34A)](docs/testing.md)
-[![Playwright](https://img.shields.io/badge/Playwright-20%20cases%20%2810x2%29-16A34A)](docs/testing.md)
+[![Vitest](https://img.shields.io/badge/Vitest-126%20tests%20%2F%2023%20files-16A34A)](docs/testing.md)
+[![Playwright](https://img.shields.io/badge/Playwright-28%20cases%20%2814x2%29-16A34A)](docs/testing.md)
 
 > **Triage-Awareness Aid Only:** This app is not a medical diagnosis or medical device. See [MEDICAL_DISCLAIMER.md](MEDICAL_DISCLAIMER.md).
 
@@ -116,9 +116,9 @@ Runs sequentially:
 1. `npm run typecheck` (`tsc --noEmit && tsc -p tsconfig.test.json --noEmit`)
 2. `npm run lint` (`eslint .` — flat config with `typescript-eslint`, `react-hooks`, `jsx-a11y`, and XSS/eval bans)
 3. `npm run format:check` (`prettier --check .`)
-4. `npm run test:coverage` (`vitest run --coverage` — **122 tests across 22 files**, enforcing `95/87/95/95` thresholds)
+4. `npm run test:coverage` (`vitest run --coverage` — **126 tests across 23 files**, enforcing `95/87/95/95` thresholds)
 5. `npm run build` (`scripts/validate-hospitals.mjs` + Vite + Workbox SW)
-6. `npm run test:e2e` (Playwright Chromium across `360×800` and `360×640` — **20 cases = 10 specs × 2 viewports**)
+6. `npm run test:e2e` (Playwright Chromium across `360×800` and `360×640` — **28 cases = 14 specs × 2 viewports**)
 7. `npm run check:docs` (`scripts/check-docs.mjs` — verifies links, layer counts, Lighthouse parity, and placeholders)
 
 Additional check: `npm run audit:prod` (`npm audit --omit=dev --audit-level=high` — `0` vulnerabilities).
@@ -161,13 +161,13 @@ Additional check: `npm run audit:prod` (`npm audit --omit=dev --audit-level=high
 
 ## Testing
 
-| Layer                                                | Coverage                                                                                                                                                                                                                                                             | Result           |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| TypeScript (`tsc --noEmit`)                          | Strict type checking (`noImplicitOverride`, `exactOptionalPropertyTypes`, isolated `@types/node` test scope)                                                                                                                                                         | **PASS**         |
-| ESLint + Prettier (`lint`, `format:check`)           | `typescript-eslint`, `react-hooks`, `jsx-a11y`, zero `any`/suppression/console rules                                                                                                                                                                                 | **PASS**         |
-| Dataset validator (`scripts/validate-hospitals.mjs`) | 10 Pune hospitals, bounds, `+91` phones, `BUG-012` duplicate-phone warning                                                                                                                                                                                           | **PASS**         |
-| **Vitest (`22` files)**                              | 1,024-combo engine, Haversine ranker, passport `v2`, security, tokens, haptics, clipboard, LKW timer, hooks, `ErrorBoundary`, `HospitalFinder`, `EmergencyHeader`, `App` states, TTS, `vitest-axe`                                                                   | **122/122 PASS** |
-| **Playwright Chromium (`360×800` & `360×640`)**      | `10` e2e specs × `2` viewports (5-step flow, Monitor, sticky `tel:108`, `en`/`hi`/`mr` matrix, WCAG invariants, Passport staleness, SW offline reload, GPS refine-window timeout, city search/no-coverage, manual override while locating, 0 console/network errors) | **20/20 PASS**   |
+| Layer                                                | Coverage                                                                                                                                                                                                                                                                                                        | Result           |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| TypeScript (`tsc --noEmit`)                          | Strict type checking (`noImplicitOverride`, `exactOptionalPropertyTypes`, isolated `@types/node` test scope)                                                                                                                                                                                                    | **PASS**         |
+| ESLint + Prettier (`lint`, `format:check`)           | `typescript-eslint`, `react-hooks`, `jsx-a11y`, zero `any`/suppression/console rules                                                                                                                                                                                                                            | **PASS**         |
+| Dataset validator (`scripts/validate-hospitals.mjs`) | 10 Pune hospitals, bounds, `+91` phones, `BUG-012` duplicate-phone warning                                                                                                                                                                                                                                      | **PASS**         |
+| **Vitest (`23` files)**                              | 1,024-combo engine, Haversine ranker, passport `v2`, security, tokens, haptics, clipboard, LKW timer, hooks (`motionHooks`), `ErrorBoundary`, `HospitalFinder`, `EmergencyHeader`, `App` states, TTS, `vitest-axe`                                                                                              | **126/126 PASS** |
+| **Playwright Chromium (`360×800` & `360×640`)**      | `14` e2e specs × `2` viewports (5-step flow, Monitor, sticky `tel:108`, `en`/`hi`/`mr` matrix, WCAG invariants, Passport staleness, SW offline reload, GPS refine-window timeout, city search/no-coverage, manual override while locating, IntroSplash/reduced-motion/ViewTransition, 0 console/network errors) | **28/28 PASS**   |
 
 ---
 

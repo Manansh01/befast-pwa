@@ -60,6 +60,7 @@ export function StrokePassportCard({
   const [lastKnownWell, setLastKnownWell] = useState<string>('');
   const [lastKnownWellSelectedAt, setLastKnownWellSelectedAt] =
     useState<Date | null>(null);
+  const [recordedAt] = useState<Date>(() => new Date());
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>(
     'idle',
@@ -113,7 +114,7 @@ export function StrokePassportCard({
           semiPersistentConfirmed,
           nearestHospital,
         },
-        new Date(),
+        recordedAt,
       ),
     [
       outcome.positiveSigns,
@@ -123,6 +124,7 @@ export function StrokePassportCard({
       fields,
       semiPersistentConfirmed,
       nearestHospital,
+      recordedAt,
     ],
   );
 
@@ -213,11 +215,11 @@ export function StrokePassportCard({
   return (
     <section
       aria-labelledby="stroke-passport-heading"
-      className="w-full rounded-[20px] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] shadow-[var(--shadow-card)] p-4 flex flex-col gap-4"
+      className="clinical-card w-full p-4 flex flex-col gap-4"
     >
       <div className="flex items-center gap-2">
         <FileText
-          className="h-6 w-6 text-[var(--color-emergency)] shrink-0 breathe"
+          className="h-6 w-6 text-[var(--color-emergency)] shrink-0"
           aria-hidden="true"
         />
         <h2

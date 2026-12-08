@@ -33,7 +33,7 @@ export function PassportShareSection({
 
   return (
     <>
-      <div className="rounded-2xl border-2 border-[var(--color-border)] bg-[#FFFFFF] p-4 flex flex-col items-center gap-3">
+      <div className="rounded-[22px] border border-[var(--color-border-subtle)] bg-[#FFFFFF] p-4 flex flex-col items-center gap-3 shadow-[var(--shadow-card)]">
         <div className="flex items-center gap-2 text-[20px] font-bold text-[#0F172A]">
           <QrCode className="h-6 w-6 shrink-0" aria-hidden="true" />
           <span>{copy.passport.showQrToErDoctor}</span>
@@ -70,10 +70,10 @@ export function PassportShareSection({
         <button
           type="button"
           onClick={onCopySummary}
-          className={`w-full min-h-[56px] min-w-[48px] inline-flex items-center justify-center gap-2 rounded-2xl border-2 px-4 py-3 text-[22px] font-bold leading-tight cursor-pointer transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)] ${
+          className={`w-full min-h-[56px] min-w-[48px] inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-[22px] font-bold leading-tight cursor-pointer transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)] ${
             copyStatus === 'copied'
               ? 'border-[var(--color-calm)] bg-[var(--color-calm-soft)] text-[var(--color-calm-text)]'
-              : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] active:bg-[var(--color-surface-muted)]'
+              : 'border-[var(--color-border-subtle)] bg-[var(--color-surface-muted)] text-[var(--color-text)] hover:border-[var(--color-border)] active:opacity-90'
           }`}
         >
           {copyStatus === 'copied' ? (
@@ -109,7 +109,7 @@ export function PassportShareSection({
 
         <a
           href={smsUrl}
-          className="w-full min-h-[56px] min-w-[48px] inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[22px] font-bold leading-tight text-[var(--color-text)] no-underline active:bg-[var(--color-surface-muted)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]"
+          className="w-full min-h-[56px] min-w-[48px] inline-flex items-center justify-center gap-2 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-muted)] px-4 py-3 text-[22px] font-bold leading-tight text-[var(--color-text)] no-underline hover:border-[var(--color-border)] active:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]"
         >
           <Send className="h-6 w-6 shrink-0" aria-hidden="true" />
           <span className="text-center">{copy.passport.shareSms}</span>

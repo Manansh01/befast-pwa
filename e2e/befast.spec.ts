@@ -3,6 +3,8 @@ import {
   attachStrictGuards,
   completeWizard,
   getWhatsAppPayload,
+  startCheckFromHome,
+  waitForCalmHome,
 } from './helpers';
 
 test.describe('BE-FAST PWA End-to-End Safety & Regression Suite', () => {
@@ -11,6 +13,8 @@ test.describe('BE-FAST PWA End-to-End Safety & Regression Suite', () => {
   }) => {
     const guards = attachStrictGuards(page);
     await page.goto('/');
+
+    await startCheckFromHome(page);
 
     // Step 1 -> Step 2 -> Back to Step 1
     await page.getByRole('button', { name: 'Yes', exact: true }).click();
@@ -73,7 +77,14 @@ test.describe('BE-FAST PWA End-to-End Safety & Regression Suite', () => {
 
     const header108 = page.locator('header a[href="tel:108"]');
 
+    // Calm Home scrolled to bottom
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect(header108).toBeVisible();
+    const homeBox = await header108.boundingBox();
+    expect(homeBox?.y ?? -1).toBeGreaterThanOrEqual(0);
+
     // Wizard scrolled to bottom
+    await startCheckFromHome(page);
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await expect(header108).toBeVisible();
     const wizardBox = await header108.boundingBox();
@@ -122,6 +133,24 @@ test.describe('BE-FAST PWA End-to-End Safety & Regression Suite', () => {
     await page.goto('/');
 
     const langLabels = ['English', 'हिन्दी', 'मराठी'] as const;
+
+    // Calm Home across all 3 languages (after brief intro reveal)
+    await waitForCalmHome(page);
+    for (const label of langLabels) {
+      await page.getByRole('button', { name: label }).click();
+      const metrics = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+        text: document.body.innerText,
+      }));
+      expect(metrics.scrollWidth).toBe(metrics.innerWidth);
+      const rawKeyMatches = metrics.text
+        .split(/\s+/)
+        .filter((token) => /^[a-z][A-Za-z]*(\.[A-Za-z]+)+$/.test(token));
+      expect(rawKeyMatches).toEqual([]);
+    }
+    await page.getByRole('button', { name: 'English' }).click();
+    await startCheckFromHome(page);
 
     // Wizard across all 3 languages
     for (const label of langLabels) {
@@ -271,7 +300,15 @@ test.describe('BE-FAST PWA End-to-End Safety & Regression Suite', () => {
       expect(result.overCtaCards).toEqual([]);
     };
 
+    // Calm Home screen invariants (including Intro -> Calm Home reveal)
+    await waitForCalmHome(page);
     await checkScreenInvariants();
+
+    // Wizard screen invariants
+    await startCheckFromHome(page);
+    await checkScreenInvariants();
+
+    // Escalation screen invariants
     await completeWizard(page, ['Yes', 'No', 'No', 'No', 'No']);
     await expect(page.getByTestId('lkw-timer-chip')).toContainText(
       'Set when they were last well',
@@ -348,6 +385,14 @@ test.describe('BE-FAST PWA End-to-End Safety & Regression Suite', () => {
       await context.setOffline(true);
       await page.reload();
 
+      await waitForCalmHome(page);
+      await expect(
+        page.getByRole('heading', {
+          level: 1,
+          name: 'In 60 seconds, spot stroke signs.',
+        }),
+      ).toBeVisible();
+      await startCheckFromHome(page);
       await expect(
         page.getByRole('heading', { level: 1, name: 'Balance' }),
       ).toBeVisible();
@@ -498,46 +543,123 @@ test.describe('BE-FAST PWA End-to-End Safety & Regression Suite', () => {
 
   /** ---------- Phase 5: Reduced-motion & ViewTransition tests ---------- */
 
-  /** Reduced-motion: OS prefers-reduce-motion honored on first load */
-  test('11. OS prefers-reduce-motion honored on first load', async ({
+  /** Reduced-motion: OS prefers-reduced-motion honored on first load */
+  test('11. OS prefers-reduced-motion honored on first load', async ({
     page,
   }) => {
     const guards = attachStrictGuards(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    const hasReducedMotion = await page.evaluate(() => {
-      return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    });
+    // With reduced motion on, IntroSplash is bypassed straight to Calm Home
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: 'In 60 seconds, spot stroke signs.',
+      }),
+    ).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-reduce-motion',
+      'true',
+    );
+    await page.getByRole('button', { name: 'Preferences' }).click();
+    await expect(
+      page.getByRole('button', { name: 'Reduce motion' }),
+    ).toHaveAttribute('aria-pressed', 'true');
     guards.assertClean();
   });
 
-  /** Reduced-motion: in-app toggle persists across sessions */
-  test('12. In-app reduce-motion toggle persists across sessions', async ({
+  /** IntroSplash -> Calm Home -> Preferences persistence -> B-E-F-A-S-T explorer */
+  test('12. IntroSplash transitions to Calm Home, Preferences toggle persists, and signs preview works', async ({
     page,
   }) => {
     const guards = attachStrictGuards(page);
     await page.goto('/');
-    await page.getByRole('button', { name: '🌙 Motion' }).click();
+
+    // Centered IntroSplash appears on open and transitions smoothly (~1s) into Calm Home
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'BE-FAST Stroke Check' }),
+    ).toBeVisible();
+    await expect(page.locator('header a[href="tel:108"]')).toBeVisible();
+    await waitForCalmHome(page);
+
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: 'In 60 seconds, spot stroke signs.',
+      }),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Speech' }).click();
+    await expect(page.getByText('S — Speech')).toBeVisible();
+    await page.getByRole('button', { name: 'Why trust this app?' }).click();
+    await expect(
+      page.getByText(
+        'Built on standard clinical BE-FAST stroke screening rules.',
+      ),
+    ).toBeVisible();
+
+    // Open unified Preferences sheet & toggle Reduce Motion
+    await page.getByRole('button', { name: 'Preferences' }).click();
+    const motionBtn = page.getByRole('button', { name: 'Reduce motion' });
+    await expect(motionBtn).toHaveAttribute('aria-pressed', 'false');
+    await motionBtn.click();
+    await expect(motionBtn).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-reduce-motion',
+      'true',
+    );
     const isToggledOn = await page.evaluate(
       () => localStorage.getItem('befast_reduce_motion') === 'true',
     );
     expect(isToggledOn).toBe(true);
+    await page.getByRole('button', { name: 'Done' }).click();
+
     await page.reload();
     const stillToggled = await page.evaluate(
       () => localStorage.getItem('befast_reduce_motion') === 'true',
     );
     expect(stillToggled).toBe(true);
+    await page.getByRole('button', { name: 'Preferences' }).click();
+    await expect(
+      page.getByRole('button', { name: 'Reduce motion' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: 'Done' }).click();
+
+    await page.getByRole('button', { name: 'Start 60-second check' }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Balance' }),
+    ).toBeVisible();
+
     guards.assertClean();
   });
 
-  /** ViewTransition: native VT available and crossfade applied */
-  test('13. ViewTransition crossfade applied on navigation', async ({
+  /** ViewTransition: native startViewTransition invoked on navigation when supported */
+  test('13. ViewTransition invokes native startViewTransition on navigation', async ({
     page,
   }) => {
     const guards = attachStrictGuards(page);
+    await page.addInitScript(() => {
+      const w = window as unknown as { __vtCalls?: number };
+      w.__vtCalls = 0;
+      const orig = document.startViewTransition?.bind(document);
+      if (orig) {
+        document.startViewTransition = ((cb: ViewTransitionUpdateCallback) => {
+          w.__vtCalls = (w.__vtCalls ?? 0) + 1;
+          return orig(cb);
+        }) as typeof document.startViewTransition;
+      }
+    });
     await page.goto('/');
     await completeWizard(page, ['Yes', 'No', 'No', 'No', 'No']);
-    const html = await page.evaluate(() => document.documentElement.innerHTML);
-    expect(html).toContain('view-transition');
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: 'Emergency Stroke Escalation',
+      }),
+    ).toBeVisible();
+    const vtCalls = await page.evaluate(
+      () => (window as unknown as { __vtCalls?: number }).__vtCalls ?? 0,
+    );
+    expect(vtCalls).toBeGreaterThanOrEqual(5);
     guards.assertClean();
   });
 
@@ -546,11 +668,34 @@ test.describe('BE-FAST PWA End-to-End Safety & Regression Suite', () => {
     page,
   }) => {
     const guards = attachStrictGuards(page);
+    await page.addInitScript(() => {
+      Object.defineProperty(document, 'startViewTransition', {
+        configurable: true,
+        writable: true,
+        value: undefined,
+      });
+      const w = window as unknown as { __sawVtFallback?: boolean };
+      w.__sawVtFallback = false;
+      const origAdd = DOMTokenList.prototype.add;
+      DOMTokenList.prototype.add = function (...tokens: string[]) {
+        if (tokens.includes('view-transition-fallback')) {
+          w.__sawVtFallback = true;
+        }
+        return origAdd.apply(this, tokens);
+      };
+    });
     await page.goto('/');
-    const hasFallback = await page.evaluate(() =>
-      document.documentElement.classList.contains('view-transition-fallback'),
+    await startCheckFromHome(page);
+    await page.getByRole('button', { name: 'Yes', exact: true }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Eyes' }),
+    ).toBeVisible();
+    const sawFallback = await page.evaluate(
+      () =>
+        (window as unknown as { __sawVtFallback?: boolean }).__sawVtFallback ??
+        false,
     );
-    expect(typeof hasFallback).toBe('boolean');
+    expect(sawFallback).toBe(true);
     guards.assertClean();
   });
 });

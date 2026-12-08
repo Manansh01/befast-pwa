@@ -23,7 +23,7 @@ npm run verify
 **Expected output:**
 
 - `npm run typecheck` (`tsc --noEmit`): exit `0`
-- `npm run test:coverage` (`vitest run --coverage`): **22 test files, 122/122 tests passed** (`97.02%` statements, `87.23%` branches, `100%` functions, `97.02%` lines; thresholds `95/87/95/95`)
-- `npm run build`: `prebuild` validator passes (`10` hospitals, logs non-fatal `BUG-012` duplicate-phone warning), Vite + Workbox generates `dist/sw.js` (`11` precached entries, `413.13 KiB`; entry JS `92.71 kB` gzipped + lazy `StrokePassportCard` `10.69 kB` gzipped, CSS `5.62 kB` gzipped)
-- `npm run test:e2e` (`playwright test`): **20/20 headless Chromium cases passed** (`10` specs × `2` viewports: `chromium-360x800` and `chromium-360x640`), `0` console errors/warnings, `0` external network requests
+- `npm run test:coverage` (`vitest run --coverage`): **23 test files, 126/126 tests passed** (thresholds `95/87/95/95`)
+- `npm run build`: `prebuild` validator passes (`10` hospitals, logs non-fatal `BUG-012` duplicate-phone warning), Vite + Workbox generates `dist/sw.js`
+- `npm run test:e2e` (`playwright test`): **28/28 headless Chromium cases passed** (`14` specs × `2` viewports: `chromium-360x800` and `chromium-360x640`), `0` console errors/warnings, `0` external network requests
 - `npm run check:docs` (`node scripts/check-docs.mjs`): documentation links, layer counts, Lighthouse parity, and placeholders verified

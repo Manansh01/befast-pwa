@@ -1,7 +1,7 @@
 {
   "name": "befast-stroke-triage-pwa",
   "private": true,
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Offline-first, zero-backend BE-FAST stroke triage-awareness PWA with 108 escalation, Pune hospital finder, and QR Stroke Passport in English, Hindi, and Marathi.",
   "keywords": [
     "be-fast",

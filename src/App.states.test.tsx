@@ -86,11 +86,30 @@ describe('App states: wake lock, offline toast, theme & haptics toggles', () => 
     });
 
     expect(requestWakeLockMock).toHaveBeenCalledWith('screen');
+
+    // IntroSplash transitions cleanly into Calm Home via Skip intro
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'BE-FAST Stroke Check' }),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Skip intro' }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: 'In 60 seconds, spot stroke signs.',
+      }),
+    ).toBeTruthy();
+
     expect(screen.getByText('Ready to use offline')).toBeTruthy();
 
     // Dismiss offline toast
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
     expect(screen.queryByText('Ready to use offline')).toBeNull();
+
+    // Open unified Preferences sheet
+    fireEvent.click(screen.getByRole('button', { name: 'Preferences' }));
 
     // Toggle theme Light -> Dark -> Light
     const themeBtn = screen.getByRole('button', { name: 'Dark theme' });
@@ -106,13 +125,69 @@ describe('App states: wake lock, offline toast, theme & haptics toggles', () => 
     fireEvent.click(screen.getByRole('button', { name: 'Haptics: Off' }));
     expect(screen.getByRole('button', { name: 'Haptics: On' })).toBeTruthy();
 
-    // Complete 5 steps to Monitor and test Start Over resets back to Balance
-    for (let i = 0; i < 5; i += 1) {
+    // Toggle Reduce Motion Off -> On and persist to localStorage
+    const motionBtn = screen.getByRole('button', { name: 'Reduce motion' });
+    expect(motionBtn.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(motionBtn);
+    expect(motionBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(document.documentElement.dataset.reduceMotion).toBe('true');
+    expect(window.localStorage.getItem('befast_reduce_motion')).toBe('true');
+
+    // Close Preferences sheet
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+
+    // Interactive B-E-F-A-S-T preview on Calm Home
+    fireEvent.click(screen.getByRole('button', { name: 'Speech' }));
+    expect(screen.getByText('S — Speech')).toBeTruthy();
+
+    // Enter wizard from Calm Home
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Start 60-second check' }),
+    );
+
+    // Advance to Step 2 and step Back to confirm previous answer highlight
+    fireEvent.click(screen.getByRole('button', { name: 'No' }));
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Eyes' }),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(
+      screen.getByRole('button', { name: 'No' }).getAttribute('aria-pressed'),
+    ).toBe('true');
+
+    // Open BE-FAST Guide mid-wizard -> verify Resume Check + Paused at Step 1 -> return via Resume
+    fireEvent.click(screen.getByRole('button', { name: 'No' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Preferences' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BE-FAST Guide' }));
+    expect(screen.getByText('Paused at Step 2 of 5')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Resume check' }));
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Eyes' }),
+    ).toBeTruthy();
+
+    // Complete remaining 4 steps to Monitor and test Start Over resets back to Balance
+    for (let i = 0; i < 4; i += 1) {
       fireEvent.click(screen.getByRole('button', { name: 'No' }));
     }
     expect(releaseMock).toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Start Over' }));
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Balance' }),
+    ).toBeTruthy();
+
+    // Re-open BE-FAST Guide via Preferences, expand trust note, and return cleanly
+    fireEvent.click(screen.getByRole('button', { name: 'Preferences' }));
+    fireEvent.click(screen.getByRole('button', { name: 'BE-FAST Guide' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Why trust this app?' }),
+    );
+    expect(
+      screen.getByText(/standard clinical BE-FAST stroke screening/i),
+    ).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Start 60-second check' }),
+    );
     expect(
       screen.getByRole('heading', { level: 1, name: 'Balance' }),
     ).toBeTruthy();

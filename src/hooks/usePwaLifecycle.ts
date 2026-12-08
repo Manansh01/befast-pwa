@@ -34,6 +34,7 @@ export interface UsePwaLifecycleResult {
  */
 export function usePwaLifecycle(
   isPastFirstStep: boolean,
+  isUiVisible = true,
 ): UsePwaLifecycleResult {
   const [installPromptEvent, setInstallPromptEvent] =
     useState<BeforeInstallPromptEvent | null>(null);
@@ -57,6 +58,7 @@ export function usePwaLifecycle(
 
   useEffect(() => {
     if (
+      !isUiVisible ||
       readStorageBooleanFlag(STORAGE_KEYS.offlineToastShown) ||
       typeof navigator === 'undefined' ||
       !('serviceWorker' in navigator)
@@ -88,7 +90,7 @@ export function usePwaLifecycle(
         window.clearTimeout(dismissTimer);
       }
     };
-  }, []);
+  }, [isUiVisible]);
 
   const triggerInstall = useCallback(async () => {
     if (!installPromptEvent) {

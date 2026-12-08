@@ -1,63 +1,100 @@
-import { useEffect, useState, useRef } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { STORAGE_KEYS } from '../constants/app';
+import { readStorageItem, writeStorageItem } from '../utils/storage';
+
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+
+export interface UseReducedMotionPrefResult {
+  reducedMotion: boolean;
+  toggle: () => void;
+}
+
+function readExplicitReduceMotion(): boolean | null {
+  const stored = readStorageItem(STORAGE_KEYS.reduceMotion);
+  if (stored === 'true') {
+    return true;
+  }
+  if (stored === 'false') {
+    return false;
+  }
+  return null;
+}
+
+function readOsReducedMotion(): boolean {
+  try {
+    if (
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function'
+    ) {
+      return window.matchMedia(REDUCED_MOTION_QUERY).matches;
+    }
+  } catch {
+    // Ignore matchMedia failures in restricted webviews.
+  }
+  return false;
+}
+
+function readInitialReducedMotion(): boolean {
+  const explicit = readExplicitReduceMotion();
+  return explicit !== null ? explicit : readOsReducedMotion();
+}
 
 /**
- * Reduce motion preference hook.
- *
- * Honors:
- *   1. OS-level `prefers-reduced-motion` media query
- *   2. In-app toggle persisted to `befast_reduce_motion` in localStorage
- *
- * The in-app toggle overrides the OS setting when explicitly set.
- * When null (no explicit toggle), the OS preference is used.
+ * Tracks reduced-motion preference across explicit user toggle (`localStorage`)
+ * and OS `prefers-reduced-motion` media query, syncing `data-reduce-motion`
+ * onto the root element cleanly.
  */
-export function useReducedMotionPref(): boolean {
-  const [reducedMotion, setReducedMotion] = useState<boolean>(false);
-  const preferReducedMotionRef = useRef<boolean | null>(null);
+export function useReducedMotionPref(): UseReducedMotionPrefResult {
+  const [reducedMotion, setReducedMotion] = useState<boolean>(
+    readInitialReducedMotion,
+  );
 
-  // On mount, check OS preference + persisted in-app toggle
   useEffect(() => {
-    // Check OS preference
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    try {
+      document.documentElement.dataset.reduceMotion = reducedMotion
+        ? 'true'
+        : 'false';
+    } catch {
+      // Ignore DOM dataset update failures in restricted environments.
+    }
+  }, [reducedMotion]);
 
-    // Check localStorage for explicit in-app toggle
-    const stored =
-      typeof window !== 'undefined'
-        ? localStorage.getItem('befast_reduce_motion')
-        : null;
-    const explicitToggle =
-      stored === 'true' ? true : stored === 'false' ? false : null;
+  useEffect(() => {
+    let mediaQuery: MediaQueryList | null = null;
+    try {
+      if (
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function'
+      ) {
+        mediaQuery = window.matchMedia(REDUCED_MOTION_QUERY);
+      }
+    } catch {
+      return undefined;
+    }
 
-    // If user has explicitly set the toggle, honor it;
-    // otherwise fall back to OS preference
-    const effective = explicitToggle !== null ? explicitToggle : mq.matches;
+    if (!mediaQuery) {
+      return undefined;
+    }
 
-    setReducedMotion(effective);
-    preferReducedMotionRef.current = effective;
-
-    // Listen for OS preference changes (if no explicit toggle)
-    const listener = (e: MediaQueryListEvent) => {
-      if (explicitToggle === null) {
-        setReducedMotion(e.matches);
+    const handleChange = (event: MediaQueryListEvent) => {
+      if (readExplicitReduceMotion() === null) {
+        setReducedMotion(event.matches);
       }
     };
-    mq.addEventListener?.('change', listener);
 
+    mediaQuery.addEventListener?.('change', handleChange);
     return () => {
-      mq.removeEventListener?.('change', listener);
+      mediaQuery.removeEventListener?.('change', handleChange);
     };
   }, []);
 
-  // Persist toggle changes when user interacts with the UI
-  const setExplicit = (value: boolean) => {
-    setReducedMotion(value);
-    localStorage.setItem('befast_reduce_motion', value ? 'true' : 'false');
-    preferReducedMotionRef.current = value;
-  };
-
-  // Public API: toggle the explicit preference
-  const toggle = () => {
-    setExplicit(!reducedMotion);
-  };
+  const toggle = useCallback(() => {
+    setReducedMotion((prev) => {
+      const next = !prev;
+      writeStorageItem(STORAGE_KEYS.reduceMotion, next ? 'true' : 'false');
+      return next;
+    });
+  }, []);
 
   return { reducedMotion, toggle };
 }

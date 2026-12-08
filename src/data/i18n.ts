@@ -37,6 +37,40 @@ interface TranslationSchema {
     toLight: string;
     hapticsOn: string;
     hapticsOff: string;
+    reduceMotionLabel: string;
+    reduceMotionOn: string;
+    reduceMotionOff: string;
+    guideOpen: string;
+    guideClose: string;
+    preferencesOpen: string;
+    preferencesTitle: string;
+    preferencesClose: string;
+    appearanceLabel: string;
+    motionLabel: string;
+    hapticsLabel: string;
+    guideSectionLabel: string;
+  };
+  home: {
+    brandSubtitle: string;
+    splashTagline: string;
+    skipIntroCta: string;
+    headline: string;
+    subheadline: string;
+    startCheckCta: string;
+    resumeCheckCta: string;
+    startFreshCta: string;
+    pausedStepNote: string;
+    stepCheck: string;
+    stepDecide: string;
+    stepAct: string;
+    signsSectionTitle: string;
+    signsGroupLabel: string;
+    notDiagnosis: string;
+    whyTrust: string;
+    whyTrustBody: string;
+    offlineBadge: string;
+    privateBadge: string;
+    languagesBadge: string;
   };
   pwa: {
     installBannerText: string;
@@ -104,6 +138,8 @@ interface TranslationSchema {
     callingLabel: string;
     showAllHospitals: string;
     showTopFive: string;
+    jumpHospitals: string;
+    jumpPassport: string;
   };
   location: {
     searchLabel: string;

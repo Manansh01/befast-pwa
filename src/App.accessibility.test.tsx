@@ -138,6 +138,24 @@ describe('App accessibility, focus management, metadata, TTS honesty & axe', () 
     expect(document.title).toBe('BE-FAST Stroke Check | Call 108');
     expect(liveRegion?.textContent).toBe('');
 
+    // Enter Calm Home from IntroSplash, then BE-FAST Wizard -> focus lands on Balance <h1>
+    fireEvent.click(screen.getByRole('button', { name: 'Skip intro' }));
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: 'In 60 seconds, spot stroke signs.',
+      }),
+    ).toBeTruthy();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Start 60-second check' }),
+    );
+    const initialWizardHeading = screen.getByRole('heading', {
+      level: 1,
+      name: 'Balance',
+    });
+    expect(document.activeElement).toBe(initialWizardHeading);
+
     // Step 1 -> Step 2 (Next) moves focus to new <h1> and updates same mounted live region
     fireEvent.click(screen.getByRole('button', { name: 'Yes' }));
     const step2Heading = screen.getByRole('heading', {
@@ -175,6 +193,10 @@ describe('App accessibility, focus management, metadata, TTS honesty & axe', () 
 
   it('moves focus to Monitor heading when all 5 BE-FAST steps are No', () => {
     render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Skip intro' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Start 60-second check' }),
+    );
     for (let i = 0; i < 5; i += 1) {
       fireEvent.click(screen.getByRole('button', { name: 'No' }));
     }
@@ -190,6 +212,10 @@ describe('App accessibility, focus management, metadata, TTS honesty & axe', () 
   it('shows Marathi-to-Hindi TTS fallback note when Listen is tapped and disables Listen with aria-disabled when no voices exist', async () => {
     // 1. Marathi with only Hindi voice available
     render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Skip intro' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Start 60-second check' }),
+    );
     fireEvent.click(screen.getByRole('button', { name: 'मराठी' }));
 
     const listenBtnMr = screen.getByRole('button', { name: 'ऐका' });
@@ -220,6 +246,10 @@ describe('App accessibility, focus management, metadata, TTS honesty & axe', () 
     });
 
     render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Skip intro' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Start 60-second check' }),
+    );
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1000);
     });
@@ -236,10 +266,38 @@ describe('App accessibility, focus management, metadata, TTS honesty & axe', () 
     ).toBeTruthy();
   });
 
-  it('passes vitest-axe accessibility checks (excluding color-contrast) on Wizard and Escalation screens in English', async () => {
+  it('passes vitest-axe accessibility checks (excluding color-contrast) on IntroSplash, Calm Home, Wizard, and Escalation screens in English', async () => {
     const { container } = render(<App />);
 
+    // IntroSplash screen
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: 'BE-FAST Stroke Check',
+      }),
+    ).toBeTruthy();
+    const introResults = await axe(container, {
+      rules: { 'color-contrast': { enabled: false } },
+    });
+    expect(introResults.violations).toEqual([]);
+
+    // Calm Home screen
+    fireEvent.click(screen.getByRole('button', { name: 'Skip intro' }));
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: 'In 60 seconds, spot stroke signs.',
+      }),
+    ).toBeTruthy();
+    const homeResults = await axe(container, {
+      rules: { 'color-contrast': { enabled: false } },
+    });
+    expect(homeResults.violations).toEqual([]);
+
     // Wizard screen
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Start 60-second check' }),
+    );
     await waitFor(() => {
       expect(
         screen.getByRole('heading', { level: 1, name: 'Balance' }),

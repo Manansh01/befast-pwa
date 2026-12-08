@@ -20,7 +20,7 @@ interface CitySearchProps {
 }
 
 const chipClass =
-  'inline-flex min-h-[48px] min-w-[48px] items-center justify-center gap-2 rounded-2xl border-2 border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-[20px] font-bold leading-tight text-[var(--color-text)] cursor-pointer active:bg-[var(--color-surface-muted)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]';
+  'inline-flex min-h-[48px] min-w-[48px] items-center justify-center gap-2 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-muted)] px-3.5 py-2 text-[20px] font-bold leading-tight text-[var(--color-text)] cursor-pointer transition-colors hover:border-[var(--color-border)] active:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)]';
 
 /**
  * Single-field emergency city fallback. Results appear as the user types and
@@ -72,7 +72,7 @@ export function CitySearch({
           placeholder={copy.location.searchPlaceholder}
           autoComplete="off"
           enterKeyHint="search"
-          className="w-full min-h-[52px] rounded-2xl border-2 border-[var(--color-border)] bg-[var(--color-surface)] pl-11 pr-3 py-2 text-[20px] font-medium text-[var(--color-text)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-emergency)]"
+          className="w-full min-h-[52px] rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] pl-11 pr-3 py-2 text-[20px] font-medium text-[var(--color-text)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-emergency)]"
         />
       </div>
 

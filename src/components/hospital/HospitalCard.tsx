@@ -34,43 +34,45 @@ export const HospitalCard = memo(function HospitalCard({
   const isComprehensive = hospital.strokeTier === 'comprehensive';
 
   return (
-    <article className="rounded-[20px] border border-[var(--color-border-subtle)] bg-[var(--color-surface)] shadow-[var(--shadow-card)] p-4 flex flex-col gap-3">
+    <article className="clinical-card p-4 flex flex-col gap-3">
       <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={`inline-flex items-center rounded-xl px-2.5 py-1 text-[20px] font-bold leading-tight ${
-              isComprehensive
-                ? 'bg-[var(--color-emergency)] text-[var(--color-on-solid)]'
-                : 'bg-[var(--color-text)] text-[var(--color-surface)]'
-            }`}
-          >
-            {isComprehensive
-              ? copy.escalation.comprehensiveCenter
-              : copy.escalation.primaryCenter}
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={`inline-flex items-center rounded-full px-3 py-1 text-[20px] font-bold leading-tight ${
+                isComprehensive
+                  ? 'bg-[var(--color-emergency-soft)] border border-[var(--color-emergency)]/40 text-[var(--color-emergency-text)]'
+                  : 'bg-[var(--color-surface-muted)] text-[var(--color-text)]'
+              }`}
+            >
+              {isComprehensive
+                ? copy.escalation.comprehensiveCenter
+                : copy.escalation.primaryCenter}
+            </span>
+
+            {hospital.distanceKm !== null && isApproximate && (
+              <span className="inline-flex items-center rounded-full border border-[var(--color-unsure)]/45 bg-[var(--color-unsure-soft)] px-3 py-1 text-[20px] font-semibold leading-tight text-[var(--color-unsure-text)]">
+                {copy.escalation.approximateBadge}
+              </span>
+            )}
+
+            {hospital.distanceKm === null && hospital.isSelectedAreaMatch && (
+              <span className="inline-flex items-center rounded-full border border-[var(--color-calm)]/45 bg-[var(--color-calm-soft)] px-3 py-1 text-[20px] font-semibold leading-tight text-[var(--color-calm-text)]">
+                {copy.escalation.selectedAreaBadge}
+              </span>
+            )}
+          </div>
 
           {isLocating && hospital.distanceKm === null && (
             <span
               aria-hidden="true"
-              className="inline-block h-8 w-24 rounded-xl bg-[var(--color-surface-muted)] border border-[var(--color-border-subtle)] animate-pulse motion-reduce:animate-none"
+              className="inline-block h-8 w-24 rounded-full bg-[var(--color-surface-muted)] border border-[var(--color-border-subtle)] animate-pulse motion-reduce:animate-none"
             />
           )}
 
           {hospital.distanceKm !== null && (
-            <span className="inline-flex items-center rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-muted)] px-2.5 py-1 text-[20px] font-bold leading-tight text-[var(--color-text)]">
+            <span className="inline-flex items-center rounded-full bg-[var(--color-brand-soft)] px-3 py-1 text-[20px] font-bold leading-tight text-[var(--color-brand-text)]">
               {hospital.distanceKm} {copy.escalation.kmAway}
-            </span>
-          )}
-
-          {hospital.distanceKm !== null && isApproximate && (
-            <span className="inline-flex items-center rounded-xl border border-[var(--color-unsure)] bg-[var(--color-unsure-soft)] px-2.5 py-1 text-[20px] font-bold leading-tight text-[var(--color-unsure-text)]">
-              {copy.escalation.approximateBadge}
-            </span>
-          )}
-
-          {hospital.distanceKm === null && hospital.isSelectedAreaMatch && (
-            <span className="inline-flex items-center rounded-xl border border-[var(--color-calm)] bg-[var(--color-calm-soft)] px-2.5 py-1 text-[20px] font-bold leading-tight text-[var(--color-calm-text)]">
-              {copy.escalation.selectedAreaBadge}
             </span>
           )}
         </div>
@@ -107,10 +109,10 @@ export const HospitalCard = memo(function HospitalCard({
         <a
           href={buildSafeTelUri(hospital.emergencyPhone)}
           onClick={() => onCallPress(hospital.id)}
-          className={`w-full min-h-[56px] min-w-[48px] inline-flex items-center justify-center gap-2 rounded-2xl border-2 px-4 py-3 text-[22px] font-bold leading-tight no-underline transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)] ${
+          className={`w-full min-h-[56px] min-w-[48px] inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-[22px] font-bold leading-tight no-underline transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)] ${
             isCallPressed
               ? 'border-[var(--color-emergency)] bg-[var(--color-emergency-soft)] text-[var(--color-emergency-text)]'
-              : 'border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] active:bg-[var(--color-surface-muted)]'
+              : 'border-[var(--color-border-subtle)] bg-[var(--color-surface-muted)] text-[var(--color-text)] hover:border-[var(--color-border)] active:opacity-90'
           }`}
         >
           <PhoneCall className="h-6 w-6 shrink-0" aria-hidden="true" />

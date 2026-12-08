@@ -34,6 +34,8 @@ import {
 } from './engine/triageEngine';
 import { usePwaLifecycle } from './hooks/usePwaLifecycle';
 import { useWakeLock } from './hooks/useWakeLock';
+import { useReducedMotionPref } from './hooks/useReducedMotionPref';
+import { useViewTransition } from './hooks/viewTransition';
 import type { BefastResponses, Language } from './types/stroke';
 import {
   isHapticsSupported,
@@ -106,6 +108,7 @@ export default function App() {
   );
   const [liveAnnouncement, setLiveAnnouncement] = useState<string>('');
   const [_homeScreen, _setHomeScreen] = useState<boolean>(true);
+  const [reducedMotion, setReducedMotion] = useReducedMotionPref();
 
   const escalateHeadingRef = useRef<HTMLHeadingElement>(null);
   const monitorHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -130,6 +133,8 @@ export default function App() {
       // Ignore DOM dataset issues in restricted test environments.
     }
   }, [theme]);
+
+  const { isSupported: viewTransitionIsSupported, startTransition } = useViewTransition();
 
   useEffect(() => {
     if (outcome?.severity === 'EMERGENCY_ESCALATE') {
@@ -169,15 +174,19 @@ export default function App() {
   );
 
   const handleWizardStepChange = (nextStepIndex: number) => {
-    setCurrentStepIndex(nextStepIndex);
-    setLiveAnnouncement(formatStepAnnouncement(nextStepIndex, language));
+    startTransition(() => {
+      setCurrentStepIndex(nextStepIndex);
+      setLiveAnnouncement(formatStepAnnouncement(nextStepIndex, language));
+    });
   };
 
   const handleOutcome = (nextOutcome: TriageOutcome) => {
-    setOutcome(nextOutcome);
-    if (nextOutcome.severity === 'EMERGENCY_ESCALATE') {
-      vibrateEscalation(hapticsEnabled);
-    }
+    startTransition(() => {
+      setOutcome(nextOutcome);
+      if (nextOutcome.severity === 'EMERGENCY_ESCALATE') {
+        vibrateEscalation(hapticsEnabled);
+      }
+    });
     setLiveAnnouncement(
       nextOutcome.severity === 'EMERGENCY_ESCALATE'
         ? copy.handoff.escalateTitle
@@ -187,12 +196,14 @@ export default function App() {
 
   const handleStartOver = useCallback(() => {
     stopSpeech();
-    setResponses({ ...DEFAULT_BEFAST_RESPONSES });
-    setCurrentStepIndex(0);
-    setOutcome(null);
-    setTriageEpisodeId((prev) => prev + 1);
-    setTopHospital(undefined);
-    setLiveAnnouncement(formatStepAnnouncement(0, language));
+    startTransition(() => {
+      setResponses({ ...DEFAULT_BEFAST_RESPONSES });
+      setCurrentStepIndex(0);
+      setOutcome(null);
+      setTriageEpisodeId((prev) => prev + 1);
+      setTopHospital(undefined);
+      setLiveAnnouncement(formatStepAnnouncement(0, language));
+    });
   }, [language]);
 
   return (

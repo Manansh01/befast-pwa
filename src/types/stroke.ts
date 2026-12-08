@@ -28,6 +28,9 @@ export interface StrokeHospital {
   strokeTier: 'comprehensive' | 'primary';
   capabilities: string;
   verified: boolean;
+  cityId?: string;
+  stateCode?: string;
+  districtCode?: string;
 }
 
 export type BloodThinnerStatus = 'yes' | 'no' | 'unknown';

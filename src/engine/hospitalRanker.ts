@@ -1,3 +1,4 @@
+import { MAX_HOSPITAL_SEARCH_RADIUS_KM } from '../constants/app';
 import type { StrokeHospital, StrokePassport } from '../types/stroke';
 
 export interface RankedHospital extends StrokeHospital {
@@ -9,8 +10,25 @@ export interface RankedHospital extends StrokeHospital {
 
 export type LocationInput =
   | { mode: 'gps'; lat: number; lng: number }
+  | {
+      mode: 'city';
+      cityId: string;
+      lat: number;
+      lng: number;
+      label?: string;
+    }
   | { mode: 'area'; area: string }
   | { mode: 'none' };
+
+export interface RankHospitalsOptions {
+  /** Maximum straight-line distance for coordinate-based results. */
+  maxRadiusKm?: number;
+  /**
+   * Previously rendered hospital ids. When supplied, results keep this order
+   * while distance labels update, preventing cards from moving under a finger.
+   */
+  stableOrder?: readonly string[];
+}
 
 const EARTH_RADIUS_KM = 6371;
 
@@ -20,6 +38,15 @@ function toRadians(degrees: number): number {
 
 function tierRank(tier: StrokeHospital['strokeTier']): number {
   return tier === 'comprehensive' ? 0 : 1;
+}
+
+function compareByDistance(a: RankedHospital, b: RankedHospital): number {
+  const distA = a.distanceKm ?? Number.POSITIVE_INFINITY;
+  const distB = b.distanceKm ?? Number.POSITIVE_INFINITY;
+  if (distA !== distB) {
+    return distA - distB;
+  }
+  return tierRank(a.strokeTier) - tierRank(b.strokeTier);
 }
 
 export function calculateHaversineKm(
@@ -48,17 +75,20 @@ export function buildMapsDirectionsUrl(lat: number, lng: number): string {
 export function rankHospitals(
   hospitals: readonly StrokeHospital[],
   location: LocationInput,
+  options: RankHospitalsOptions = {},
 ): RankedHospital[] {
+  const radiusKm = options.maxRadiusKm ?? MAX_HOSPITAL_SEARCH_RADIUS_KM;
+  const hasCoordinates = location.mode === 'gps' || location.mode === 'city';
+
   const enriched: RankedHospital[] = hospitals.map((hospital) => {
-    const distanceKm =
-      location.mode === 'gps'
-        ? calculateHaversineKm(
-            location.lat,
-            location.lng,
-            hospital.lat,
-            hospital.lng,
-          )
-        : null;
+    const distanceKm = hasCoordinates
+      ? calculateHaversineKm(
+          location.lat,
+          location.lng,
+          hospital.lat,
+          hospital.lng,
+        )
+      : null;
     const isSelectedAreaMatch =
       location.mode === 'area'
         ? hospital.area === location.area ||
@@ -74,29 +104,47 @@ export function rankHospitals(
     };
   });
 
-  if (location.mode === 'gps') {
-    return enriched.sort((a, b) => {
-      const distA = a.distanceKm ?? Number.POSITIVE_INFINITY;
-      const distB = b.distanceKm ?? Number.POSITIVE_INFINITY;
-      if (distA !== distB) {
-        return distA - distB;
-      }
-      return tierRank(a.strokeTier) - tierRank(b.strokeTier);
-    });
-  }
+  let ranked: RankedHospital[];
 
-  if (location.mode === 'area') {
-    return enriched.sort((a, b) => {
+  if (hasCoordinates) {
+    ranked = enriched
+      .filter(
+        (hospital) =>
+          hospital.distanceKm !== null && hospital.distanceKm <= radiusKm,
+      )
+      .sort(compareByDistance);
+  } else if (location.mode === 'area') {
+    ranked = enriched.sort((a, b) => {
       if (a.isSelectedAreaMatch !== b.isSelectedAreaMatch) {
         return a.isSelectedAreaMatch ? -1 : 1;
       }
       return tierRank(a.strokeTier) - tierRank(b.strokeTier);
     });
+  } else {
+    ranked = enriched.sort(
+      (a, b) => tierRank(a.strokeTier) - tierRank(b.strokeTier),
+    );
   }
 
-  return enriched.sort(
-    (a, b) => tierRank(a.strokeTier) - tierRank(b.strokeTier),
-  );
+  const stableOrder = options.stableOrder;
+  if (stableOrder && stableOrder.length > 0) {
+    const orderById = new Map(
+      stableOrder.map((id, index) => [id, index] as const),
+    );
+    ranked.sort((a, b) => {
+      const aIndex = orderById.get(a.id);
+      const bIndex = orderById.get(b.id);
+      if (aIndex === undefined && bIndex === undefined) {
+        return 0;
+      }
+      return (
+        (aIndex ?? Number.MAX_SAFE_INTEGER) -
+        (bIndex ?? Number.MAX_SAFE_INTEGER)
+      );
+    });
+  }
+
+  return ranked;
 }
 
 export function buildPassportShareText(

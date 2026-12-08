@@ -26,7 +26,10 @@
     "emergencyPhone": "+912061656666",
     "strokeTier": "comprehensive",
     "capabilities": "24x7 CT/MRI, IV thrombolysis, mechanical thrombectomy, neuro ICU",
-    "verified": false
+    "verified": false,
+    "cityId": "pune",
+    "stateCode": "MH",
+    "districtCode": "MH-PUN"
   },
   {
     "id": "sahyadri-nagar-road",
@@ -55,7 +58,10 @@
     "emergencyPhone": "+912067213000",
     "strokeTier": "comprehensive",
     "capabilities": "24x7 stroke emergency, CT/MRI, thrombolysis, neuro-intervention",
-    "verified": false
+    "verified": false,
+    "cityId": "pune",
+    "stateCode": "MH",
+    "districtCode": "MH-PUN"
   },
   {
     "id": "ruby-hall-sassoon",
@@ -84,7 +90,10 @@
     "emergencyPhone": "+917057700700",
     "strokeTier": "comprehensive",
     "capabilities": "24x7 comprehensive stroke center, CT/MRI, IV thrombolysis, cath lab",
-    "verified": true
+    "verified": true,
+    "cityId": "pune",
+    "stateCode": "MH",
+    "districtCode": "MH-PUN"
   },
   {
     "id": "jehangir-sassoon",
@@ -113,7 +122,10 @@
     "emergencyPhone": "+912066819999",
     "strokeTier": "comprehensive",
     "capabilities": "24x7 emergency neurology, CT/MRI, IV thrombolysis, neuro ICU",
-    "verified": false
+    "verified": false,
+    "cityId": "pune",
+    "stateCode": "MH",
+    "districtCode": "MH-PUN"
   },
   {
     "id": "noble-hadapsar",
@@ -142,7 +154,10 @@
     "emergencyPhone": "+912066285000",
     "strokeTier": "primary",
     "capabilities": "24x7 emergency CT scan, stroke stabilization, ICU care",
-    "verified": false
+    "verified": false,
+    "cityId": "pune",
+    "stateCode": "MH",
+    "districtCode": "MH-PUN"
   },
   {
     "id": "sahyadri-hadapsar",
@@ -165,7 +180,10 @@
     "emergencyPhone": "+912067215000",
     "strokeTier": "primary",
     "capabilities": "24x7 emergency CT scan, stroke stabilization, neurology support",
-    "verified": false
+    "verified": false,
+    "cityId": "pune",
+    "stateCode": "MH",
+    "districtCode": "MH-PUN"
   },
   {
     "id": "ruby-hall-wanowrie",
@@ -188,7 +206,10 @@
     "emergencyPhone": "+912066494949",
     "strokeTier": "primary",
     "capabilities": "24x7 emergency CT scan, early stroke triage and stabilization",
-    "verified": true
+    "verified": true,
+    "cityId": "pune",
+    "stateCode": "MH",
+    "districtCode": "MH-PUN"
   },
   {
     "id": "deccan-hardikar-shivajinagar",
@@ -211,7 +232,10 @@
     "emergencyPhone": "+912041095000",
     "strokeTier": "primary",
     "capabilities": "24x7 emergency ER, CT imaging, acute stroke stabilization",
-    "verified": false
+    "verified": false,
+    "cityId": "pune",
+    "stateCode": "MH",
+    "districtCode": "MH-PUN"
   },
   {
     "id": "sahyadri-deccan",
@@ -234,7 +258,10 @@
     "emergencyPhone": "+912067215000",
     "strokeTier": "comprehensive",
     "capabilities": "24x7 comprehensive stroke team, CT/MRI, thrombolysis, thrombectomy",
-    "verified": false
+    "verified": false,
+    "cityId": "pune",
+    "stateCode": "MH",
+    "districtCode": "MH-PUN"
   },
   {
     "id": "ruby-hall-hinjawadi",
@@ -257,6 +284,9 @@
     "emergencyPhone": "+912066999930",
     "strokeTier": "comprehensive",
     "capabilities": "24x7 emergency stroke care, CT/MRI, thrombolysis, ICU",
-    "verified": true
+    "verified": true,
+    "cityId": "pune",
+    "stateCode": "MH",
+    "districtCode": "MH-PUN"
   }
 ]

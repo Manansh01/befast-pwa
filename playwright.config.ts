@@ -39,7 +39,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
+    command: `npm run build && npx vite preview --port ${PORT} --strictPort --bypass-lock`,
     url: BASE_URL,
     reuseExistingServer: true,
     timeout: 120000,

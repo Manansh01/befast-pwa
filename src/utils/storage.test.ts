@@ -72,4 +72,18 @@ describe('safe storage helper', () => {
     expect(writeStorageItem('x', '1')).toBe(false);
     expect(removeStorageItem('x')).toBe(false);
   });
+
+  it('degrades cleanly when accessing window.localStorage getter throws', () => {
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      get: () => {
+        throw new Error('SecurityError');
+      },
+    });
+
+    expect(isStorageAvailable()).toBe(false);
+    expect(readStorageItem('x')).toBeNull();
+    expect(writeStorageItem('x', '1')).toBe(false);
+    expect(removeStorageItem('x')).toBe(false);
+  });
 });

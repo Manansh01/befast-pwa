@@ -4,8 +4,8 @@
 
 [![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF)](.github/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0F172A.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-0.7.0-0F172A.svg)](CHANGELOG.md)
-[![Vitest](https://img.shields.io/badge/Vitest-126%20tests%20%2F%2023%20files-16A34A)](docs/testing.md)
+[![Version](https://img.shields.io/badge/Version-0.8.0-0F172A.svg)](CHANGELOG.md)
+[![Vitest](https://img.shields.io/badge/Vitest-131%20tests%20%2F%2023%20files-16A34A)](docs/testing.md)
 [![Playwright](https://img.shields.io/badge/Playwright-28%20cases%20%2814x2%29-16A34A)](docs/testing.md)
 
 > **Triage-Awareness Aid Only:** This app is not a medical diagnosis or medical device. See [MEDICAL_DISCLAIMER.md](MEDICAL_DISCLAIMER.md).
@@ -87,10 +87,10 @@ flowchart LR
 
 ## Tech stack
 
-- **UI & Build:** React 19, TypeScript (`strict: true`), Vite 6, Tailwind CSS v4
-- **Offline PWA:** `vite-plugin-pwa` (Workbox `generateSW`), self-hosted `Inter` variable font (`public/fonts/inter-var-latin.woff2`)
-- **Icons & QR:** `lucide-react`, `qrcode.react` (`QRCodeSVG`)
-- **Testing & QA:** Vitest, React Testing Library, `vitest-axe`, Playwright Chromium, Lighthouse
+- **UI & Build:** React 19, TypeScript 6 (`strict: true`), Vite 8, Tailwind CSS v4
+- **Offline PWA:** `vite-plugin-pwa` v2 (Workbox `generateSW`), self-hosted `Inter` variable font (`public/fonts/inter-var-latin.woff2`)
+- **Icons & QR:** `lucide-react` v1, `qrcode.react` (`QRCodeSVG`)
+- **Testing & QA:** Vitest 5, React Testing Library, `vitest-axe`, Playwright Chromium, Lighthouse
 
 ---
 

@@ -200,4 +200,18 @@ describe('BrandLogo, IntroSplash, PreferencesSheet, useReducedMotionPref, and us
       document.documentElement.classList.contains('view-transition-fallback'),
     ).toBe(false);
   });
+
+  it('persists explicit reduced-motion preference across toggle and remount', () => {
+    window.localStorage.setItem('befast_reduce_motion', 'true');
+    const { unmount } = render(<MotionHooksHarness />);
+    expect(screen.getByTestId('rm-val').textContent).toBe('true');
+
+    fireEvent.click(screen.getByRole('button', { name: 'toggle-rm' }));
+    expect(screen.getByTestId('rm-val').textContent).toBe('false');
+    expect(window.localStorage.getItem('befast_reduce_motion')).toBe('false');
+    unmount();
+
+    render(<MotionHooksHarness />);
+    expect(screen.getByTestId('rm-val').textContent).toBe('false');
+  });
 });

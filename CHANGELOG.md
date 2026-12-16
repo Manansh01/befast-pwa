@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Upgraded toolchain and runtime dependencies to latest compatible versions: Vite (`8.4.2`), `@vitejs/plugin-react` (`6.3.1`), `vite-plugin-pwa` (`2.0.0`), Vitest (`5.1.2`), `@vitest/coverage-v8` (`5.1.2`), TypeScript (`6.0.3`), `typescript-eslint` (`8.75.0`), Tailwind CSS (`4.3.5`), `lucide-react` (`1.91.0`), `react`/`react-dom` (`19.3.1`), `@playwright/test` (`1.66.0`), and `jsdom` (`31.3.0`), eliminating critical/high dev-dependency advisories.
+- Added `src/vite-env.d.ts` (`vite/client` types for TypeScript 6 side-effect CSS imports), updated `tsconfig.json` target/lib to `ES2023`, and excluded `**/*.d.ts` from `vitest.config.ts` coverage.
+- Hardened `src/engine/hospitalRanker.ts` to reuse `buildSafeMapsUrl`, `buildSafeTelUri`, `buildSafeWhatsAppUrl`, and `buildSafeSmsUrl`, and guarded `navigator.serviceWorker?.ready` in `src/hooks/usePwaLifecycle.ts`.
+- Added `id`, `scope`, and `dir` metadata to the PWA manifest in `vite.config.ts`, expanded Vitest suite to `131` tests (`>95%` coverage), and synced `docs/sbom.json`, `docs/licenses.md`, and docs.
+
 ## [0.8.0] - 2026-12-08
 
 ### Added

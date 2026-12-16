@@ -184,4 +184,23 @@ describe('StrokePassportCard confirmation & episode reset', () => {
     ).toBe('');
     expect(getWhatsAppPayloadText()).toContain('Patient age: not provided');
   });
+
+  it('updates blood thinners and emergency contact fields and persists them to v2 storage', () => {
+    render(<StrokePassportCard language="en" outcome={ESCALATION_OUTCOME} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Yes' }));
+    fireEvent.change(screen.getByLabelText('Family Contact'), {
+      target: { value: '+919822112233' },
+    });
+
+    const payload = getWhatsAppPayloadText();
+    expect(payload).toContain('Blood thinners: yes');
+    expect(payload).toContain('Emergency contact: +919822112233');
+
+    const stored = JSON.parse(
+      window.localStorage.getItem(PASSPORT_STORAGE_KEY_V2) ?? '{}',
+    ) as { onBloodThinners?: string; emergencyContactPhone?: string };
+    expect(stored.onBloodThinners).toBe('yes');
+    expect(stored.emergencyContactPhone).toBe('+919822112233');
+  });
 });

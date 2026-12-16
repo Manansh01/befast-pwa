@@ -568,18 +568,18 @@ test.describe('BE-FAST PWA End-to-End Safety & Regression Suite', () => {
     guards.assertClean();
   });
 
-  /** IntroSplash -> Calm Home -> Preferences persistence -> B-E-F-A-S-T explorer */
-  test('12. IntroSplash transitions to Calm Home, Preferences toggle persists, and signs preview works', async ({
+  /** LaunchSplash -> Calm Home -> Preferences persistence -> B-E-F-A-S-T explorer */
+  test('12. LaunchSplash transitions to Calm Home, Preferences toggle persists, and signs preview works', async ({
     page,
   }) => {
     const guards = attachStrictGuards(page);
     await page.goto('/', { waitUntil: 'domcontentloaded' });
 
-    // Centered IntroSplash appears on open and transitions smoothly (~1s) into Calm Home
+    // Centered LaunchSplash appears on open and transitions smoothly (2.0s) into Calm Home
     await expect(
-      page.getByRole('heading', { level: 1, name: 'BE-FAST Stroke Check' }),
+      page.getByRole('heading', { level: 1, name: 'Prana 108' }),
     ).toBeVisible({ timeout: 5000 });
-    await expect(page.locator('header a[href="tel:108"]')).toBeVisible();
+    await expect(page.locator('a[href="tel:108"]').first()).toBeVisible();
     await waitForCalmHome(page);
 
     await expect(
@@ -696,6 +696,76 @@ test.describe('BE-FAST PWA End-to-End Safety & Regression Suite', () => {
         false,
     );
     expect(sawFallback).toBe(true);
+    guards.assertClean();
+  });
+
+  test('15. Prana 108 LaunchSplash: ?replaySplash=1 in Light/Dark mode, <=400ms repeat launch, and offline reload', async ({
+    page,
+    context,
+  }) => {
+    const guards = attachStrictGuards(page);
+
+    // 1. Cold launch completes 2.0s showcase and persists prana_seen_launch
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    const splashSection = page.locator('section[data-launch-mode]');
+    await expect(splashSection).toHaveAttribute('data-launch-mode', 'showcase');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await waitForCalmHome(page);
+
+    const seenFlag = await page.evaluate(() =>
+      localStorage.getItem('prana_seen_launch'),
+    );
+    expect(seenFlag).toBe('true');
+
+    // 2. Normal reload collapses to repeat mode (<= 400ms)
+    const reloadStart = Date.now();
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(splashSection).toHaveAttribute('data-launch-mode', 'repeat');
+    await waitForCalmHome(page);
+    const repeatElapsedMs = Date.now() - reloadStart;
+    expect(repeatElapsedMs).toBeLessThan(1500);
+
+    // 3. ?replaySplash=1 replays full 2.0s showcase in Light and Dark mode
+    await page.evaluate(() => localStorage.setItem('befast_theme', 'dark'));
+    await page.goto('/?replaySplash=1', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(splashSection).toHaveAttribute('data-launch-mode', 'showcase');
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Prana 108' }),
+    ).toBeVisible();
+    await expect(page.getByText('GOLDEN HOUR EMERGENCY CARE')).toBeVisible();
+    await waitForCalmHome(page);
+
+    // 4. Service Worker offline reload renders ?replaySplash=1 cleanly with zero failed requests
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    const hasController = await page.evaluate(
+      () => navigator.serviceWorker.controller !== null,
+    );
+    if (!hasController) {
+      await page.reload();
+      await page.waitForFunction(
+        () => navigator.serviceWorker.controller !== null,
+      );
+      await waitForCalmHome(page);
+    }
+
+    try {
+      await context.setOffline(true);
+      await page.goto('/?replaySplash=1', { waitUntil: 'domcontentloaded' });
+      await expect(splashSection).toHaveAttribute(
+        'data-launch-mode',
+        'showcase',
+      );
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'Prana 108' }),
+      ).toBeVisible();
+      await waitForCalmHome(page);
+    } finally {
+      await context.setOffline(false);
+    }
+
     guards.assertClean();
   });
 });

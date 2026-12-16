@@ -1,5 +1,5 @@
 # Third-party actions use major version tags (@v4) so Dependabot can propose updates cleanly.
-name: BE-FAST PWA CI
+name: Prana 108 PWA CI
 
 on:
   push:

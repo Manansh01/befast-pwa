@@ -1,5 +1,11 @@
 import { MAX_HOSPITAL_SEARCH_RADIUS_KM } from '../constants/app';
 import type { StrokeHospital, StrokePassport } from '../types/stroke';
+import {
+  buildSafeMapsUrl,
+  buildSafeSmsUrl,
+  buildSafeTelUri,
+  buildSafeWhatsAppUrl,
+} from '../utils/passport';
 
 export interface RankedHospital extends StrokeHospital {
   distanceKm: number | null;
@@ -69,7 +75,7 @@ export function calculateHaversineKm(
 }
 
 export function buildMapsDirectionsUrl(lat: number, lng: number): string {
-  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+  return buildSafeMapsUrl(lat, lng);
 }
 
 export function rankHospitals(
@@ -99,7 +105,7 @@ export function rankHospitals(
       ...hospital,
       distanceKm,
       mapsDirectionsUrl: buildMapsDirectionsUrl(hospital.lat, hospital.lng),
-      telUri: `tel:${hospital.emergencyPhone}`,
+      telUri: buildSafeTelUri(hospital.emergencyPhone),
       isSelectedAreaMatch,
     };
   });
@@ -184,9 +190,9 @@ export function buildPassportShareText(
 }
 
 export function buildWhatsAppShareUrl(text: string): string {
-  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+  return buildSafeWhatsAppUrl(text);
 }
 
 export function buildSmsShareUrl(text: string, phone?: string): string {
-  return `sms:${phone ?? ''}?body=${encodeURIComponent(text)}`;
+  return buildSafeSmsUrl(text, phone);
 }

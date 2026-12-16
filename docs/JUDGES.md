@@ -23,7 +23,7 @@ npm run verify
 **Expected output:**
 
 - `npm run typecheck` (`tsc --noEmit`): exit `0`
-- `npm run test:coverage` (`vitest run --coverage`): **23 test files, 126/126 tests passed** (thresholds `95/87/95/95`)
+- `npm run test:coverage` (`vitest run --coverage`): **23 test files, 131/131 tests passed** (thresholds `95/87/95/95`)
 - `npm run build`: `prebuild` validator passes (`10` hospitals, logs non-fatal `BUG-012` duplicate-phone warning), Vite + Workbox generates `dist/sw.js`
 - `npm run test:e2e` (`playwright test`): **28/28 headless Chromium cases passed** (`14` specs × `2` viewports: `chromium-360x800` and `chromium-360x640`), `0` console errors/warnings, `0` external network requests
 - `npm run check:docs` (`node scripts/check-docs.mjs`): documentation links, layer counts, Lighthouse parity, and placeholders verified

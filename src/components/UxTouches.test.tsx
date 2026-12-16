@@ -115,6 +115,15 @@ describe('UX touches: LKW timer, clipboard fallback, install banner', () => {
     expect(execCommandMock).toHaveBeenCalledWith('copy');
     expect(screen.getByRole('button', { name: 'Copied' })).toBeTruthy();
     expect(onAnnounce).toHaveBeenCalledWith('Summary copied to clipboard');
+
+    vi.useFakeTimers();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Copied' }));
+    });
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+    expect(screen.getByRole('button', { name: 'Copy summary' })).toBeTruthy();
   });
 
   it('shows friendly fallback note when both clipboard API and execCommand fail', async () => {

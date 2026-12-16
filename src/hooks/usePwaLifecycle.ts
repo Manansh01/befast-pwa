@@ -61,7 +61,7 @@ export function usePwaLifecycle(
       !isUiVisible ||
       readStorageBooleanFlag(STORAGE_KEYS.offlineToastShown) ||
       typeof navigator === 'undefined' ||
-      !('serviceWorker' in navigator)
+      !navigator.serviceWorker?.ready
     ) {
       return;
     }

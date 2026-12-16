@@ -146,4 +146,17 @@ describe('existing ranking modes remain unchanged', () => {
       .lastIndexOf('comprehensive');
     expect(lastComprehensiveIndex).toBeLessThan(firstPrimaryIndex);
   });
+
+  it('sanitizes invalid emergency phone URIs to tel:108 fallback', () => {
+    const ranked = rankHospitals(
+      [
+        {
+          ...PUNE_HOSPITALS[0]!,
+          emergencyPhone: 'javascript:alert(1)',
+        },
+      ],
+      { mode: 'none' },
+    );
+    expect(ranked[0]?.telUri).toBe('tel:108');
+  });
 });

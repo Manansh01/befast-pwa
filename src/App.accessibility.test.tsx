@@ -122,10 +122,23 @@ describe('App accessibility, focus management, metadata, TTS honesty & axe', () 
   it('does not steal focus or announce on load/language change; moves focus & updates live region on step & outcome changes', async () => {
     const { container } = render(<App />);
 
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Prana 108' }),
+    ).toBeTruthy();
+    expect(document.activeElement).toBe(document.body);
+
+    // Enter Calm Home from LaunchSplash, then check live region & language switch
+    fireEvent.click(screen.getByRole('button', { name: 'Skip intro' }));
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: 'In 60 seconds, spot stroke signs.',
+      }),
+    ).toBeTruthy();
+
     const liveRegion = container.querySelector('[aria-live="polite"]');
     expect(liveRegion).not.toBeNull();
     expect(liveRegion?.textContent).toBe('');
-    expect(document.activeElement).toBe(document.body);
 
     // Language switch updates <html lang> and document.title without moving focus or announcing
     fireEvent.click(screen.getByRole('button', { name: 'हिन्दी' }));
@@ -137,15 +150,6 @@ describe('App accessibility, focus management, metadata, TTS honesty & axe', () 
     expect(document.documentElement.lang).toBe('en');
     expect(document.title).toBe('BE-FAST Stroke Check | Call 108');
     expect(liveRegion?.textContent).toBe('');
-
-    // Enter Calm Home from IntroSplash, then BE-FAST Wizard -> focus lands on Balance <h1>
-    fireEvent.click(screen.getByRole('button', { name: 'Skip intro' }));
-    expect(
-      screen.getByRole('heading', {
-        level: 1,
-        name: 'In 60 seconds, spot stroke signs.',
-      }),
-    ).toBeTruthy();
 
     fireEvent.click(
       screen.getByRole('button', { name: 'Start 60-second check' }),
@@ -269,11 +273,11 @@ describe('App accessibility, focus management, metadata, TTS honesty & axe', () 
   it('passes vitest-axe accessibility checks (excluding color-contrast) on IntroSplash, Calm Home, Wizard, and Escalation screens in English', async () => {
     const { container } = render(<App />);
 
-    // IntroSplash screen
+    // LaunchSplash screen
     expect(
       screen.getByRole('heading', {
         level: 1,
-        name: 'BE-FAST Stroke Check',
+        name: 'Prana 108',
       }),
     ).toBeTruthy();
     const introResults = await axe(container, {

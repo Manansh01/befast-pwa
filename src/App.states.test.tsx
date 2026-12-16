@@ -87,9 +87,9 @@ describe('App states: wake lock, offline toast, theme & haptics toggles', () => 
 
     expect(requestWakeLockMock).toHaveBeenCalledWith('screen');
 
-    // IntroSplash transitions cleanly into Calm Home via Skip intro
+    // LaunchSplash transitions cleanly into Calm Home via Skip intro
     expect(
-      screen.getByRole('heading', { level: 1, name: 'BE-FAST Stroke Check' }),
+      screen.getByRole('heading', { level: 1, name: 'Prana 108' }),
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Skip intro' }));
     await act(async () => {
@@ -190,6 +190,35 @@ describe('App states: wake lock, offline toast, theme & haptics toggles', () => 
     );
     expect(
       screen.getByRole('heading', { level: 1, name: 'Balance' }),
+    ).toBeTruthy();
+  });
+
+  it('escalates conservatively when "Not sure" is selected across BE-FAST steps', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Skip intro' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Start 60-second check' }),
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Not Sure' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(
+      screen
+        .getByRole('button', { name: 'Not Sure' })
+        .getAttribute('aria-pressed'),
+    ).toBe('true');
+
+    for (let i = 0; i < 5; i += 1) {
+      fireEvent.click(
+        screen.getByRole('button', { name: i === 0 ? 'Not Sure' : 'No' }),
+      );
+    }
+
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: /Emergency Stroke Escalation/i,
+      }),
     ).toBeTruthy();
   });
 });

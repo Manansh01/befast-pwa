@@ -9,6 +9,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      manifestFilename: 'manifest.json',
       includeAssets: [
         'icon.svg',
         'favicon.ico',
@@ -16,30 +17,70 @@ export default defineConfig({
         'favicon-32x32.png',
         'apple-touch-icon-180x180.png',
         'pwa-icon-192x192.png',
+        'pwa-maskable-192x192.png',
         'pwa-icon-512x512.png',
         'pwa-maskable-512x512.png',
         'og-image.png',
+        'fonts/plus-jakarta-sans-var-latin.woff2',
+        'fonts/jetbrains-mono-var-latin.woff2',
         'fonts/inter-var-latin.woff2',
         'fonts/noto-sans-devanagari-regular.woff2',
         'fonts/noto-sans-devanagari-bold.woff2',
       ],
       manifest: {
-        name: 'BE-FAST Stroke Triage & Pune Hospital Finder',
-        short_name: 'BE-FAST 108',
+        id: '/',
+        scope: '/',
+        name: 'Prana 108 — Golden Hour Emergency Care',
+        short_name: 'Prana 108',
         description:
-          'Offline-first BE-FAST stroke check, 108 escalation, and Pune stroke hospital finder.',
+          'Offline-first Golden Hour emergency care, stroke triage, 108 escalation, and hospital finder.',
         lang: 'en',
+        dir: 'ltr',
         categories: ['medical', 'health', 'utilities'],
-        theme_color: '#0F766E',
-        background_color: '#F7F6F2',
+        theme_color: '#F7F8FA',
+        background_color: '#F7F8FA',
         display: 'standalone',
         start_url: '/',
+        shortcuts: [
+          {
+            name: 'CPR Coach & Call 108',
+            short_name: 'CPR & 108',
+            description:
+              'Open instant 110 BPM hands-only CPR coach and 108 call.',
+            url: '/?shortcut=cpr',
+          },
+          {
+            name: 'My Emergency QR ID',
+            short_name: 'QR ID',
+            description:
+              'Display personal Medical ID and QR code for ER teams.',
+            url: '/?shortcut=passport',
+          },
+          {
+            name: 'Nearest Capable ERs',
+            short_name: 'Capable ERs',
+            description: 'Find nearby verified emergency hospitals.',
+            url: '/?shortcut=ers',
+          },
+        ],
         icons: [
+          {
+            src: 'icon.svg',
+            sizes: 'any',
+            type: 'image/svg+xml',
+            purpose: 'any',
+          },
           {
             src: 'pwa-icon-192x192.png',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any',
+          },
+          {
+            src: 'pwa-maskable-192x192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'maskable',
           },
           {
             src: 'pwa-icon-512x512.png',

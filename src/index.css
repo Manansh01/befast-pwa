@@ -1,5 +1,23 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('/fonts/plus-jakarta-sans-var-latin.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/jetbrains-mono-var-latin.woff2') format('woff2');
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 @font-face {
   font-family: 'Inter';
   src: url('/fonts/inter-var-latin.woff2') format('woff2');
@@ -26,34 +44,65 @@
 
 @theme {
   --font-sans:
-    'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI',
-    Roboto, 'Kohinoor Devanagari', 'Mangal', sans-serif;
+    'Plus Jakarta Sans', 'Inter', 'Noto Sans Devanagari', system-ui,
+    -apple-system, 'Segoe UI', Roboto, 'Kohinoor Devanagari', 'Mangal',
+    sans-serif;
+  --font-mono:
+    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
   --radius-card: 22px;
   --radius-pill: 16px;
-  --shadow-card:
-    0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -6px rgba(15, 23, 42, 0.07);
-  --shadow-elevated:
-    0 4px 12px rgba(15, 23, 42, 0.06), 0 18px 36px -12px rgba(15, 23, 42, 0.14);
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-panel: var(--bg-surface);
+  --color-ink: var(--text-primary);
+  --color-ink-muted: var(--text-secondary);
+  --color-crimson: var(--accent-crimson);
+  --color-emerald-accent: var(--accent-emerald);
+  --color-amber-accent: var(--accent-amber);
+  --color-teal-tint: var(--tint-teal-bg);
+  --color-teal-ink: var(--tint-teal-fg);
+  --color-crimson-tint: var(--tint-crimson-bg);
 }
 
 :root {
-  color-scheme: light dark;
-  --color-bg: #f6f7f6;
+  color-scheme: light;
+
+  /* Prana 108 Daylight Clinical (Default) */
+  --bg-canvas: #f7f8fa;
+  --bg-surface: #ffffff;
+  --border-subtle: #e5e7eb;
+  --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.05);
+  --shadow-elevated:
+    0 4px 12px rgba(15, 23, 42, 0.06), 0 18px 36px -12px rgba(15, 23, 42, 0.14);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --accent-crimson: #e02438;
+  --accent-emerald: #10b981;
+  --accent-amber: #d97706;
+  --tint-teal-bg: #e6f4f1;
+  --tint-teal-fg: #0f766e;
+  --tint-crimson-bg: #fdecef;
+
+  /* Clinical safety semantic tokens (WCAG AA/AAA verified) */
+  --color-bg: #f7f8fa;
   --color-surface: #ffffff;
-  --color-surface-muted: #edf2f0;
-  --color-text: #10201e;
-  --color-text-muted: #3e4f4c;
-  --color-border: #5b6e6a;
-  --color-border-subtle: #d6e0dd;
+  --color-surface-muted: #eef2f6;
+  --color-text: #0f172a;
+  --color-text-muted: #475569;
+  --color-border: #64748b;
+  --color-border-subtle: #e5e7eb;
 
   --color-brand: #0f766e;
   --color-brand-strong: #115e59;
   --color-brand-soft: #e6f4f1;
-  --color-brand-text: #0b5a54;
+  --color-brand-text: #0f766e;
   --color-on-solid: #ffffff;
 
   --color-emergency: #dc2626;
-  --color-emergency-soft: #fef2f2;
+  --color-emergency-soft: #fdecef;
   --color-emergency-text: #991b1b;
 
   --color-unsure: #b45309;
@@ -67,18 +116,34 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --color-bg: #071412;
-    --color-surface: #0c1d1a;
-    --color-surface-muted: #132a26;
-    --color-text: #f2f7f5;
-    --color-text-muted: #c2d2cd;
-    --color-border: #8fa7a1;
-    --color-border-subtle: #1f3933;
+    color-scheme: dark;
+    --bg-canvas: #0b111a;
+    --bg-surface: #151c28;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.28);
+    --shadow-elevated:
+      0 6px 16px rgba(0, 0, 0, 0.4), 0 20px 40px -12px rgba(0, 0, 0, 0.55);
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --accent-crimson: #e02438;
+    --accent-emerald: #10b981;
+    --accent-amber: #f59e0b;
+    --tint-teal-bg: rgba(15, 118, 110, 0.22);
+    --tint-teal-fg: #2dd4bf;
+    --tint-crimson-bg: rgba(224, 36, 56, 0.18);
+
+    --color-bg: #0b111a;
+    --color-surface: #151c28;
+    --color-surface-muted: #1e2736;
+    --color-text: #f8fafc;
+    --color-text-muted: #94a3b8;
+    --color-border: #64748b;
+    --color-border-subtle: rgba(255, 255, 255, 0.08);
 
     --color-brand: #0f766e;
     --color-brand-strong: #115e59;
-    --color-brand-soft: #0e2b27;
-    --color-brand-text: #5eead4;
+    --color-brand-soft: #112a2e;
+    --color-brand-text: #2dd4bf;
     --color-on-solid: #ffffff;
 
     --color-emergency: #dc2626;
@@ -92,28 +157,40 @@
     --color-calm: #15803d;
     --color-calm-soft: #052e16;
     --color-calm-text: #86efac;
-
-    --shadow-card:
-      0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 26px -8px rgba(0, 0, 0, 0.45);
-    --shadow-elevated:
-      0 6px 16px rgba(0, 0, 0, 0.4), 0 20px 40px -12px rgba(0, 0, 0, 0.55);
   }
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --color-bg: #071412;
-  --color-surface: #0c1d1a;
-  --color-surface-muted: #132a26;
-  --color-text: #f2f7f5;
-  --color-text-muted: #c2d2cd;
-  --color-border: #8fa7a1;
-  --color-border-subtle: #1f3933;
+
+  /* Prana 108 Matte Graphite (Dark) */
+  --bg-canvas: #0b111a;
+  --bg-surface: #151c28;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.28);
+  --shadow-elevated:
+    0 6px 16px rgba(0, 0, 0, 0.4), 0 20px 40px -12px rgba(0, 0, 0, 0.55);
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --accent-crimson: #e02438;
+  --accent-emerald: #10b981;
+  --accent-amber: #f59e0b;
+  --tint-teal-bg: rgba(15, 118, 110, 0.22);
+  --tint-teal-fg: #2dd4bf;
+  --tint-crimson-bg: rgba(224, 36, 56, 0.18);
+
+  --color-bg: #0b111a;
+  --color-surface: #151c28;
+  --color-surface-muted: #1e2736;
+  --color-text: #f8fafc;
+  --color-text-muted: #94a3b8;
+  --color-border: #64748b;
+  --color-border-subtle: rgba(255, 255, 255, 0.08);
 
   --color-brand: #0f766e;
   --color-brand-strong: #115e59;
-  --color-brand-soft: #0e2b27;
-  --color-brand-text: #5eead4;
+  --color-brand-soft: #112a2e;
+  --color-brand-text: #2dd4bf;
   --color-on-solid: #ffffff;
 
   --color-emergency: #dc2626;
@@ -127,11 +204,6 @@
   --color-calm: #15803d;
   --color-calm-soft: #052e16;
   --color-calm-text: #86efac;
-
-  --shadow-card:
-    0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 26px -8px rgba(0, 0, 0, 0.45);
-  --shadow-elevated:
-    0 6px 16px rgba(0, 0, 0, 0.4), 0 20px 40px -12px rgba(0, 0, 0, 0.55);
 }
 
 :root[data-theme='light'] {
@@ -148,37 +220,203 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background-color: var(--color-bg);
-  color: var(--color-text);
+  min-height: 100dvh;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: 20px;
   line-height: 1.45;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Native touch ergonomics: disable callout & accidental text selection on controls */
+button,
+a,
+[role='button'],
+[role='switch'],
+summary {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Keep form inputs & editable regions naturally selectable */
+input,
+textarea,
+select,
+[contenteditable='true'] {
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: default;
+}
+
+.font-mono-telemetry,
+.tabular-nums {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 .safe-sticky-header {
   padding-top: max(10px, env(safe-area-inset-top));
 }
 
+.safe-main-bottom {
+  padding-bottom: max(24px, calc(env(safe-area-inset-bottom) + 16px));
+}
+
 .glass-surface {
-  background-color: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  background-color: color-mix(in srgb, var(--bg-surface) 88%, transparent);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
 
 .clinical-card {
   border-radius: 22px;
-  border: 1px solid var(--color-border-subtle);
-  background-color: var(--color-surface);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
   box-shadow: var(--shadow-card);
 }
 
 .splash-canvas {
-  background: radial-gradient(
-    circle at 50% 35%,
-    color-mix(in srgb, var(--color-brand) 16%, var(--color-bg)),
-    var(--color-bg) 72%
-  );
+  background-color: var(--bg-canvas);
+}
+
+/* 7.5s Prana 108 ECG-to-Heart-108 Every-Launch Choreography (GPU-composited) */
+@keyframes prana-draw-stroke {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 100;
+  }
+  3% {
+    opacity: 1;
+    stroke-dashoffset: 100;
+  }
+  100% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes prana-emblem-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes prana-wordmark-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 0.0s - 2.2s: ECG Lifeline forms deliberately left-to-right into R-peak */
+.prana-stroke-ecg {
+  opacity: 0;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: prana-draw-stroke 2200ms cubic-bezier(0.35, 0, 0.25, 1) 0ms
+    forwards;
+}
+
+/* 2.0s - 4.5s: Integrated 108 + Heart lobes & lower V morph synchronously */
+.prana-stroke-zero {
+  opacity: 0;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: prana-draw-stroke 1100ms cubic-bezier(0.35, 0, 0.25, 1) 2000ms
+    forwards;
+}
+
+.prana-stroke-eight {
+  opacity: 0;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: prana-draw-stroke 1200ms cubic-bezier(0.35, 0, 0.25, 1) 2700ms
+    forwards;
+}
+
+.prana-stroke-heart {
+  opacity: 0;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: prana-draw-stroke 2000ms cubic-bezier(0.35, 0, 0.25, 1) 2500ms
+    forwards;
+}
+
+.prana-stroke-vee {
+  opacity: 0;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: prana-draw-stroke 1600ms cubic-bezier(0.35, 0, 0.25, 1) 2800ms
+    forwards;
+}
+
+/* 4.5s - 5.5s: Calm micro-pulse & upward title glide, holding cleanly until 6.9s */
+.prana-emblem-pulse {
+  transform-origin: center;
+  will-change: transform;
+  animation: prana-emblem-pulse 1000ms ease-out 4500ms 1 both;
+}
+
+.prana-wordmark-reveal {
+  will-change: transform, opacity;
+  animation: prana-wordmark-reveal 800ms cubic-bezier(0.22, 1, 0.36, 1) 4500ms
+    both;
+}
+
+/* Frosted floating capsule dock & printable Medical Wallet ID utilities */
+.floating-dock-glass {
+  background-color: color-mix(in srgb, var(--bg-surface) 90%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 10px 30px rgba(15, 23, 42, 0.1),
+    0 1px 0 rgba(255, 255, 255, 0.4) inset;
+}
+
+:root[data-theme='dark'] .floating-dock-glass {
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.45),
+    0 1px 0 rgba(255, 255, 255, 0.06) inset;
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #wallet-id-print-card,
+  #wallet-id-print-card * {
+    visibility: visible !important;
+  }
+  #wallet-id-print-card {
+    position: fixed !important;
+    inset: 24px !important;
+    box-shadow: none !important;
+    border: 2px solid #0f172a !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
 }
 
 @keyframes pulse-once {
@@ -330,6 +568,16 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  [data-launch-mode='reduced'] .prana-stroke-ecg,
+  [data-launch-mode='reduced'] .prana-stroke-zero,
+  [data-launch-mode='reduced'] .prana-stroke-eight,
+  [data-launch-mode='reduced'] .prana-stroke-heart,
+  [data-launch-mode='reduced'] .prana-stroke-vee {
+    opacity: 1 !important;
+    stroke-dashoffset: 0 !important;
+    animation: none !important;
+  }
+
   .animate-pulse-once,
   .animate-lifeline-draw,
   .animate-splash-rise,
@@ -345,6 +593,32 @@ body {
   }
 }
 
+:root[data-reduce-motion='true']
+  section:not([data-replay-splash='true'])
+  .prana-stroke-ecg,
+:root[data-reduce-motion='true']
+  section:not([data-replay-splash='true'])
+  .prana-stroke-zero,
+:root[data-reduce-motion='true']
+  section:not([data-replay-splash='true'])
+  .prana-stroke-eight,
+:root[data-reduce-motion='true']
+  section:not([data-replay-splash='true'])
+  .prana-stroke-heart,
+:root[data-reduce-motion='true']
+  section:not([data-replay-splash='true'])
+  .prana-stroke-vee {
+  opacity: 1 !important;
+  stroke-dashoffset: 0 !important;
+  animation: none !important;
+}
+
+:root[data-reduce-motion='true']
+  section:not([data-replay-splash='true'])
+  .prana-emblem-pulse,
+:root[data-reduce-motion='true']
+  section:not([data-replay-splash='true'])
+  .prana-wordmark-reveal,
 :root[data-reduce-motion='true'] .animate-pulse-once,
 :root[data-reduce-motion='true'] .animate-lifeline-draw,
 :root[data-reduce-motion='true'] .animate-splash-rise,
@@ -364,12 +638,16 @@ body {
     --color-text-muted: #0f172a;
     --color-border: #0f172a;
     --color-border-subtle: #334155;
+    --text-secondary: #0f172a;
+    --border-subtle: #334155;
   }
 
   :root[data-theme='dark'] {
     --color-text-muted: #ffffff;
     --color-border: #ffffff;
     --color-border-subtle: #cbd5e1;
+    --text-secondary: #ffffff;
+    --border-subtle: #cbd5e1;
   }
 
   @media (prefers-color-scheme: dark) {
@@ -377,6 +655,8 @@ body {
       --color-text-muted: #ffffff;
       --color-border: #ffffff;
       --color-border-subtle: #cbd5e1;
+      --text-secondary: #ffffff;
+      --border-subtle: #cbd5e1;
     }
   }
 }

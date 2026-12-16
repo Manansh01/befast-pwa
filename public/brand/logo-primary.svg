@@ -1,18 +1,16 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 128" role="img" aria-label="BE-FAST Stroke Check">
-  <defs>
-    <linearGradient id="primaryTileGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0F766E" />
-      <stop offset="100%" stop-color="#115E59" />
-    </linearGradient>
-  </defs>
-  <rect x="0" y="0" width="128" height="128" rx="30" fill="url(#primaryTileGrad)" />
-  <g fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" transform="translate(16, 16)">
-    <path d="M4 54 L20 54 Q28 40 36 54 L43 74 L51 22 L59 54 Q70 38 80 54 L92 54" />
-    <circle cx="51" cy="54" r="4.5" fill="#FFFFFF" stroke="none" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 220" role="img" aria-label="Prana 108 — Golden Hour Emergency Care">
+  <rect width="360" height="220" rx="24" fill="#F7F8FA" />
+  <g transform="translate(108, 18)" fill="none" stroke="#E02438" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 10 58 L 32 58 L 42 29 L 50 75 L 58 53" />
+    <path d="M 58 53 C 58 44 62 40 67 40 C 72 40 76 45 76 53 C 76 62 72 67 67 67 C 62 67 58 62 58 53 Z" />
+    <path d="M 91 52 C 84 51 83 40 91 40 C 99 40 98 51 91 52 C 82 53 82 67 91 67 C 100 67 100 53 91 52 Z" />
+    <path d="M 98 63 C 110 64 121 55 122 39 C 123 23 109 15 95 15 C 83 15 76 23 73 29 C 70 23 63 15 51 15 C 35 15 21 26 24 48" />
+    <path d="M 32 69 L 73 104 L 109 73" />
   </g>
-  <text x="156" y="56" font-family="'Inter', system-ui, sans-serif" font-size="38" font-weight="800" fill="#0F766E" letter-spacing="-0.02em">BE-FAST</text>
-  <text x="156" y="94" font-family="'Inter', system-ui, sans-serif" font-size="22" font-weight="600" fill="#3E4F4C">Stroke Check</text>
-  <rect x="372" y="38" width="76" height="44" rx="22" fill="#DC2626" />
-  <text x="410" y="61" font-family="'Inter', system-ui, sans-serif" font-size="20" font-weight="800" fill="#FFFFFF" text-anchor="middle" dominant-baseline="central">108</text>
+  <text x="180" y="172" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', system-ui, sans-serif" font-size="36" font-weight="800" letter-spacing="-0.03em">
+    <tspan fill="#0F172A">Prana </tspan><tspan fill="#E02438">108</tspan>
+  </text>
+  <text x="180" y="196" text-anchor="middle" font-family="'Plus Jakarta Sans', 'Inter', system-ui, sans-serif" font-size="11.5" font-weight="600" letter-spacing="0.18em" fill="#475569">
+    GOLDEN HOUR EMERGENCY CARE
+  </text>
 </svg>

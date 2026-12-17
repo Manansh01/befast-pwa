@@ -1,24 +1,26 @@
-# BE-FAST Stroke Triage & Pune Hospital Finder PWA
+# Prana 108 — Golden Hour Emergency Care PWA
 
-> Offline-first, zero-backend React/TypeScript PWA for BE-FAST stroke warning-sign awareness, unobstructed `108` ambulance escalation, Pune stroke hospital distance ranking, and local QR Stroke Passport sharing in English, Hindi, and Marathi.
+> Offline-first Pan-India React/TypeScript/IndexedDB/Supabase PWA (`v1.0.0`) for Golden Hour emergency triage (`neuro`, `cardiac`, `airway`, `trauma`), unobstructed `108`/`112`/`1033` escalation, `307`-city capability-matched hospital routing, synthesized `110 BPM` CPR & choking coaching, `/er-desk` live pre-alerts, Gemini (`gemini-3.5-flash-lite`) triage assistance, and ABDM QR Passport sharing in English, Hindi, and Marathi.
 
 ## Key Facts
-- Stack: React 19, TypeScript (strict), Vite 6, Tailwind CSS v4, vite-plugin-pwa (Workbox), lucide-react, qrcode.react
-- Runtime external calls: None (`connect-src 'self'`, zero analytics, zero backend)
-- Languages: English (`en`), Hindi (`hi`), Marathi (`mr`)
-- Testing: Vitest (`49` tests across `11` files) + Playwright Chromium e2e (`18` cases = `9` specs × `2` viewports: `360x800`, `360x640`)
+- Stack: React 19 (`19.3.1`), TypeScript 6 (strict), Vite 8 (`8.4.2`), Tailwind CSS v4 (`4.3.5`), `vite-plugin-pwa` (Workbox `41` precache entries), Browser `IndexedDB` (`prana108_db`), Supabase (`ap-south-1` PostgreSQL + RLS + Phone Auth + 5 Edge Functions), Google Gemini (`gemini-3.5-flash-lite` server-only), Vercel SPA/PWA config (`vercel.json`)
+- Deterministic Offline Engines: `src/lib/pcdm.ts` (**PCDM**), `src/engine/gh-cwr.ts` (**GH-CWR**), `src/engine/cmp-sfl.ts` (**CMP-SFL**), `src/engine/hv-trust.ts` (**HV-Trust**)
+- Runtime external calls: Bounded to `<= 2.5s` against Supabase (`connect-src 'self' https://*.supabase.co wss://*.supabase.co`); zero client AI keys, zero analytics/ad trackers; 100% deterministic offline fallback
+- Languages: English (`en`), Hindi (`hi`), Marathi (`mr`) (`Bhashini`-ready schema)
+- Testing: Vitest (`192` tests across `34` files) + Playwright Chromium e2e (`14` cases = `7` specs × `2` viewports: `360x800`, `360x640`) + `npm run audit:prod` (`0` vulnerabilities)
 
 ## Documentation
-- [README.md](README.md): Overview, Mermaid diagrams, setup, safety invariants, test counts, and Lighthouse metrics
-- [docs/architecture.md](docs/architecture.md): Component map, data flow, offline precaching, i18n, and storage model
-- [docs/clinical-basis.md](docs/clinical-basis.md): BE-FAST clinical literature basis, escalation rules, and non-diagnostic scope
-- [docs/accessibility.md](docs/accessibility.md): WCAG ergonomics, dark/high-contrast tokens, focus management, TTS honesty, and real-device gaps
-- [docs/testing.md](docs/testing.md): Unit, component, accessibility, dataset validation, and Playwright e2e strategy
-- [docs/traceability.md](docs/traceability.md): Safety invariants, bugs (`BUG-001`–`BUG-012`), and security controls (`SEC-001`–`SEC-006`) mapped to code, tests, and commits
-- [docs/threat-model.md](docs/threat-model.md): Assets, trust boundaries, and security mitigations
-- [docs/deployment.md](docs/deployment.md): Build output, HTTP security headers, HTTPS requirements, and rollback
-- [docs/data-sources.md](docs/data-sources.md): Pune hospital dataset provenance, validator rules, and human verification status
-- [docs/i18n-guide.md](docs/i18n-guide.md): Single typed i18n dictionary guide and translation review status
-- [docs/known-issues.md](docs/known-issues.md): Open gaps needing human verification or real devices
-- [PRIVACY.md](PRIVACY.md): Plain-language local storage and sharing policy
+- [README.md](README.md): Overview, Mermaid diagrams, setup, safety invariants, test counts, and metrics
+- [docs/architecture.md](docs/architecture.md): Component map, 4 flagship engines, `IndexedDB` + Supabase integration, precaching, and storage model
+- [docs/clinical-basis.md](docs/clinical-basis.md): BE-FAST & Golden Hour clinical literature basis, escalation rules, and non-diagnostic scope
+- [docs/accessibility.md](docs/accessibility.md): WCAG ergonomics, Daylight Clinical & Matte Graphite tokens, focus management, TTS honesty, and real-device gaps
+- [docs/testing.md](docs/testing.md): Unit, engine, DB, accessibility, dataset validation, and Playwright e2e strategy
+- [docs/traceability.md](docs/traceability.md): Safety invariants (`I1`–`I4`), bugs (`BUG-001`–`BUG-012`, `DEPLOY-001`–`DEPLOY-002`), and security controls (`SEC-001`–`SEC-008`) mapped to code, tests, and commits
+- [docs/threat-model.md](docs/threat-model.md): Assets, trust boundaries, AI monotonicity, anti-swatting, and security mitigations
+- [docs/deployment.md](docs/deployment.md): Vercel (`vercel.json`) setup, public Supabase env vars, HTTP security headers, and rollback
+- [docs/data-sources.md](docs/data-sources.md): Pan-India `332`-hospital / `307`-city & Pune baseline dataset provenance, validator rules, and human verification status
+- [docs/i18n-guide.md](docs/i18n-guide.md): Typed i18n dictionary guide, `Bhashini`-ready schema, and translation review status
+- [docs/known-issues.md](docs/known-issues.md): Open gaps needing human verification or physical Android hardware
+- [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md): Release highlights and verification summary for `v1.0.0`
+- [PRIVACY.md](PRIVACY.md): Plain-language DPDP Act 2023 local-vs-server policy and export/wipe controls
 - [MEDICAL_DISCLAIMER.md](MEDICAL_DISCLAIMER.md): Triage-awareness aid disclaimer

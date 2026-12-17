@@ -1,6 +1,6 @@
-# Translation Review — Pune Stroke Hospitals & Areas
+# Translation Review — Pune Baseline Hospitals & Areas
 
-Generated Devanagari transliterations (`hi` and `mr`) for display in `HospitalFinder`. Maps links, search values, and `tel:` links continue to use the canonical English fields and original coordinates/phone numbers.
+Generated Devanagari transliterations (`hi` and `mr`) for display in `HospitalFinder` (Pune `10`-hospital baseline; Pan-India `332`-hospital / `307`-city catalog uses `src/data/locations.json` and `src/data/indiaHospitals.json`). Maps links, search values, and `tel:` links continue to use the canonical English fields and original coordinates/phone numbers.
 
 Nothing below is marked verified yet; a native speaker should review each row before release.
 

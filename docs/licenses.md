@@ -1,6 +1,6 @@
 # Production Dependency Licenses
 
-All runtime dependencies in `projects/befast-pwa` use permissive open-source licenses (`MIT` / `ISC`):
+All runtime dependencies in `befast-stroke-triage-pwa` (`Prana 108`) use permissive open-source licenses (`MIT` / `ISC`):
 
 | Package        | Version  | Relationship             | License |
 | -------------- | -------- | ------------------------ | ------- |

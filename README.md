@@ -1,96 +1,88 @@
-# BE-FAST Stroke Check
+# Prana 108 — Golden Hour Emergency Care
 
-**Offline-first, zero-backend stroke triage-awareness PWA with instant `108` escalation, Pune hospital distance ranking, and local QR Stroke Passport in English, Hindi, and Marathi.**
+**Offline-first Pan-India Golden Hour emergency PWA (`neuro`, `cardiac`, `airway`, `trauma`) with unobstructed `108` / `112` / `1033` escalation, `307`-city capability-matched hospital routing, synthesized `110 BPM` CPR & choking coaches, ABDM QR Passport, and optional Supabase + Gemini triage assistance in English, Hindi, and Marathi.**
 
 [![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF)](.github/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0F172A.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-0.8.0-0F172A.svg)](CHANGELOG.md)
-[![Vitest](https://img.shields.io/badge/Vitest-131%20tests%20%2F%2023%20files-16A34A)](docs/testing.md)
-[![Playwright](https://img.shields.io/badge/Playwright-28%20cases%20%2814x2%29-16A34A)](docs/testing.md)
+[![Version](https://img.shields.io/badge/Version-1.0.0-E02438.svg)](CHANGELOG.md)
+[![Vitest](https://img.shields.io/badge/Vitest-192%20tests%20%2F%2034%20files-16A34A)](docs/testing.md)
+[![Playwright](https://img.shields.io/badge/Playwright-14%20cases%20%287x2%29-16A34A)](docs/testing.md)
 
-> **Triage-Awareness Aid Only:** This app is not a medical diagnosis or medical device. See [MEDICAL_DISCLAIMER.md](MEDICAL_DISCLAIMER.md).
+> **Emergency Triage-Awareness Aid Only:** This app is not a medical diagnosis or regulated medical device. Always prioritize calling **108** in an emergency. See [MEDICAL_DISCLAIMER.md](MEDICAL_DISCLAIMER.md).
 
 ---
 
 ## The problem
 
-In acute ischemic stroke, an estimated ~1.9–2.0 million neurons are lost every minute without treatment ([Saver, _Stroke_ 2006](https://pubmed.ncbi.nlm.nih.gov/16339467/)). Traditional FAST screening misses ~14.1% of acute strokes—often balance or vision symptoms—compared with 4.4% when **Balance** and **Eyes** are added (`BE-FAST`, [Aroor et al., _Stroke_ 2017](https://pubmed.ncbi.nlm.nih.gov/28082668/)).
-
-During an emergency in India, bystanders often face panic, low-connectivity mobile zones, unfamiliarity with English medical terms, and delays communicating symptom-onset time or blood-thinner status to emergency responders.
+During critical Golden Hour emergencies in India—acute stroke (`~1.9–2.0M` neurons lost per minute, [Saver, _Stroke_ 2006](https://pubmed.ncbi.nlm.nih.gov/16339467/); BE-FAST cuts missed strokes from `14.1%` to `4.4%`, [Aroor et al., _Stroke_ 2017](https://pubmed.ncbi.nlm.nih.gov/28082668/)), cardiac arrest, silent choking, or major trauma—bystanders lose minutes to panic, poor connectivity, language barriers, harmful first-aid myths, and "transfer-trap" hospital guesswork.
 
 ---
 
 ## The solution
 
-**BE-FAST Stroke Check** is a zero-backend Progressive Web App built for low-end Android phones (`360px` width) that runs completely offline after first visit:
+**Prana 108** (`v1.0.0`) runs deterministically offline for zero-latency emergency action while pairing cleanly with an optional Supabase (`ap-south-1`) + Gemini AI backend:
 
-- Walks bystanders through all **5 BE-FAST domains** (`Balance`, `Eyes`, `Face`, `Arm`, `Speech`) in plain **English, हिन्दी, or मराठी**.
-- Keeps a red **`108` ambulance call button** sticky and unobstructed on every screen (`top >= 0`).
-- Routes any `Yes` or conservative `Not Sure` sign to an **Emergency Escalation** view with nearest **Pune stroke hospitals** (progressive coarse→refine GPS, city search fallback) and a scannable **QR Stroke Passport** with live `Last known well` elapsed timer, clipboard copy, and WhatsApp/SMS share links.
-
----
-
-## Key features
-
-- **5-Step BE-FAST Wizard:** Segmented `B-E-F-A-S` progress bar, inline SVG domain illustrations, `Back` navigation, `aria-live="polite"` step announcements, and `tabIndex={-1}` heading focus management.
-- **Sticky `108` Emergency Header:** `<= 72px` top bar (`tel:108`) + 3-way language control (`EN` | `हि` | `म`) staying visible across scrolling and focused inputs.
-- **Honest Tap-Only Audio Readout & Haptics:** Pre-warmed `window.speechSynthesis` (`1s` `voiceschanged` cap) with Marathi-to-Hindi Devanagari disclosure and focusable `aria-disabled` empty-voice note; optional `navigator.vibrate` tap/escalation feedback disabled under `prefers-reduced-motion`.
-- **Offline Pune Hospital Finder:** `10` Pune stroke centers (`Comprehensive` & `Primary`) sorted by Haversine distance (progressive coarse→refine GPS with non-shifting distance badges) or city search (bundled Pune results; cities without verified data show `108` no-coverage).
-- **Emergency Stroke Passport:** Per-episode `Last known well` with live minute timer chip (never persisted), reload confirmation gate for semi-persistent fields (`befast.passport.v2`), `QRCodeSVG` in white quiet zone, `Copy summary` clipboard fallback, and sanitized `wa.me` / `sms:` links.
-- **Semantic Light, Dark & High-Contrast UI:** Self-hosted `Inter` variable font (`47.1 KB`), WCAG AA verified light/dark color tokens, `@media (prefers-contrast: more)`, dismissible `beforeinstallprompt` banner (suppressed on step 1), and one-time offline-ready toast.
-
----
-
-## Demo
-
-- **Live URL:** https://befast-pwa-deploy.vercel.app/
-- **Demo Video:** _Not recorded yet_
-
-| Wizard (`en`)                                                                  | Wizard (`hi`)                                                                | Wizard (`mr`)                                                                  |
-| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| ![BE-FAST Wizard Step 1 in English at 360x800](docs/screenshots/wizard-en.png) | ![BE-FAST Wizard Step 1 in Hindi at 360x800](docs/screenshots/wizard-hi.png) | ![BE-FAST Wizard Step 1 in Marathi at 360x800](docs/screenshots/wizard-mr.png) |
-
-| Escalation & `108`                                                                               | Monitor (`All No`)                                                                         | Pune Hospital Finder                                                            | Stroke Passport & QR                                                                        |
-| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| ![Emergency Stroke Escalation screen with sticky 108 header](docs/screenshots/escalation-en.png) | ![Calm Monitor screen when no BE-FAST signs are reported](docs/screenshots/monitor-en.png) | ![Pune Hospital Finder filtered to Hadapsar](docs/screenshots/hospitals-en.png) | ![Emergency Stroke Passport with QR code and share links](docs/screenshots/passport-en.png) |
+- **Zero-Gating Emergency Core (Invariant I3):** `tel:108`, `tel:112`, `tel:1033`, all 4 guided triage flows, CPR/Choking/Trauma coaches, offline `IndexedDB` (`prana108_db`) Hospital Finder, and the Flip-to-Doctor ABDM QR Passport work without logins, Phone OTP, GPS, or internet connectivity.
+- **4 Flagship Pure TypeScript Algorithms:**
+  - **PCDM** (`src/lib/pcdm.ts`): Multi-category (`neuro`, `cardiac`, `airway`, `trauma`) decision engine preserving all `1,024` BE-FAST states (`781` positive / `211` unsure / `32` low-suspicion) plus AHA/ASA acute windows and explicit `STOP — DO NOT` guards.
+  - **GH-CWR** (`src/engine/gh-cwr.ts`): Capability-window hospital router matching patient urgency/time window to facility tiers (`stroke_center`, `thrombectomy_24x7`, `cath_lab_24x7`, `respiratory_icu`, `trauma_level_1`) with `PM-JAY` and govt-ER preferences.
+  - **CMP-SFL** (`src/engine/cmp-sfl.ts`): Conservative trilingual (`en`/`hi`/`mr` + Hinglish) symptom lattice with `enforceMonotonicSafetyFloor` ensuring AI priors can raise acuity without ever suppressing deterministic red flags.
+  - **HV-Trust** (`src/engine/hv-trust.ts`): Split-authority hospital verification consensus (`er_verified`, `community_confirmed`, `flagged_stale`) and anti-swatting anomaly/cooldown engine.
+- **Interactive Coaches (`LiveCoachView.tsx`):** Synthesized Web Audio `110 BPM` CPR metronome (`0` MP3 files), infant vs. adult choking guide (blocking Heimlich on infants under 1), and arterial bleed/tourniquet logger.
+- **Pan-India Registry & Cloud Pre-Alert (`Supabase ap-south-1`):** `332` seed hospitals mapped across `307` Indian cities (`287` districts, `36` States/UTs) synced to `IndexedDB`, OTP-gated in-app Hospital Add/Verify Hub (`HospitalHubModals.tsx`), `/er-desk` bay-acknowledgment console (`ErDeskView.tsx`), and server-side **Gemini `gemini-3.5-flash-lite`** classification (`triage-assist`) under a hard `2200ms` server / `2500ms` client fallback cap.
 
 ---
 
 ## How it works
 
-### Triage & Escalation Flow
+### Emergency Decision & Routing Architecture
 
 ```mermaid
 flowchart TD
-    A["App Shell + Sticky 108 Header (EN / HI / MR)"] --> B["5-Step BE-FAST Wizard: Balance -> Eyes -> Face -> Arm -> Speech"]
-    B --> C{"All 5 steps collected: evaluateBefast()"}
-    C -->|"Any 'Yes' (781/1024)"| D["EMERGENCY_ESCALATE (POSITIVE_SIGN_DETECTED)"]
-    C -->|"No 'Yes' & >=1 'Not Sure' (211/1024)"| D2["EMERGENCY_ESCALATE (UNSURE_SIGN_CONSERVATIVE_ESCALATION)"]
-    C -->|"All 'No' or Unanswered (32/1024)"| E["LOW_SUSPICION_MONITOR (Call 108 if any sign appears)"]
-    D --> F["Pune Hospital Ranker (4s GPS or Area Fallback) + QR Stroke Passport"]
-    D2 --> F
+    A["PranaHome: HOLD 3s EMERGENCY / 2x2 Bento / Symptom Box"] --> B["CMP-SFL Offline Lattice + Optional Gemini triage-assist (<=2.5s)"]
+    B --> C["PranaTriageWizard: Alone Check + Category Signs (neuro / cardiac / airway / trauma)"]
+    C --> D{"evaluatePCDM(): Offline Deterministic Matrix"}
+    D -->|"Unresponsive / Arrest / Silent Choking / Massive Bleed"| E["LiveCoachView: 110 BPM CPR / Choking / Tourniquet + 108"]
+    D -->|"Positive or Unsure Red Flag (Conservative I1/I2)"| F["EmergencyEscalationView: STOP Warnings + 108 Script + Beacon + ABDM QR"]
+    D -->|"No Critical Flags Reported"| G["Monitor View + Call 108 Anytime"]
+    F --> H["GH-CWR Ranker over IndexedDB prana108_db (307 Cities / 332+ Hospitals)"]
+    F -->|"OTP-Verified Caller"| I["/er-desk Live Pre-Alert + HV-Trust Anti-Swatting"]
 ```
 
-### Offline-First Architecture
+### Offline-First + Optional Cloud Architecture
 
 ```mermaid
 flowchart LR
-    SW["Workbox Service Worker (dist/sw.js)"] -->|"Precaches 10 assets (406.13 KiB)"| UI["React 19 + Tailwind v4 UI"]
-    UI --> TE["Pure TS Triage Engine (1,024-state matrix)"]
-    UI --> HR["Offline Haversine Ranker + hospitals.json"]
-    UI --> PS["Passport Formatter + localStorage (befast.passport.v2)"]
-    UI --> TTS["Web Speech API + Optional Haptics"]
-    PS -->|"Explicit user tap only"| EXT["OS Dialer (tel:108) / SMS / WhatsApp / Google Maps"]
+    SW["Workbox Service Worker (dist/sw.js)"] -->|"Precaches 41 entries (1284.74 KiB)"| UI["React 19 + Tailwind v4 UI"]
+    UI --> ENG["Pure TS Engines: PCDM, GH-CWR, CMP-SFL, HV-Trust"]
+    UI --> IDB["Browser IndexedDB (prana108_db) + localStorage (DPDP controls)"]
+    UI -->|"Online <=2.5s only"| SB["Supabase ap-south-1: hospitals-sync, pre-alert, triage-assist (Gemini 3.5 Flash-Lite)"]
+    UI -->|"Explicit user tap"| EXT["tel:108 / 112 / 1033 / WhatsApp / SMS / Google Maps"]
 ```
+
+> Detailed algorithm flowcharts and sequence diagrams for **PCDM**, **GH-CWR**, **CMP-SFL**, **HV-Trust**, and **`/er-desk` Pre-Alert** are in [docs/architecture.md](docs/architecture.md#system--algorithm-architectures).
+
+---
+
+## Screen Walkthrough (`360×800` Mobile PWA)
+
+|                              Home & `HOLD 3s`                               |                                     Neuro Triage (`EN`)                                      |                                    `110 BPM` CPR Coach                                    |                                       Emergency Escalation                                        |
+| :-------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/home-en.png" alt="Prana 108 Home" width="180" /> | <img src="docs/screenshots/wizard-en.png" alt="Prana 108 Neuro Triage Wizard" width="180" /> | <img src="docs/screenshots/coach-en.png" alt="Prana 108 110 BPM CPR Coach" width="180" /> | <img src="docs/screenshots/escalation-en.png" alt="Prana 108 Emergency Escalation" width="180" /> |
+
+|                                   `307`-City Hospital Hub                                   |                                           Flip-to-Doctor ABDM QR                                           |                                 `/er-desk` Live Console                                  |                             Hindi (`hi`) & Marathi (`mr`)                             |
+| :-----------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/hospitals-en.png" alt="Prana 108 Hospital Finder" width="180" /> | <img src="docs/screenshots/passport-en.png" alt="Prana 108 Flip-to-Doctor ABDM QR Passport" width="180" /> | <img src="docs/screenshots/erdesk-en.png" alt="Prana 108 ER Desk Console" width="180" /> | <img src="docs/screenshots/wizard-hi.png" alt="Prana 108 Hindi Triage" width="180" /> |
 
 ---
 
 ## Tech stack
 
-- **UI & Build:** React 19, TypeScript 6 (`strict: true`), Vite 8, Tailwind CSS v4
-- **Offline PWA:** `vite-plugin-pwa` v2 (Workbox `generateSW`), self-hosted `Inter` variable font (`public/fonts/inter-var-latin.woff2`)
-- **Icons & QR:** `lucide-react` v1, `qrcode.react` (`QRCodeSVG`)
-- **Testing & QA:** Vitest 5, React Testing Library, `vitest-axe`, Playwright Chromium, Lighthouse
+- **UI & Build:** React 19 (`19.3.1`), TypeScript 6 (`strict: true`), Vite `8.4.2`, Tailwind CSS `4.3.5`, Vercel SPA/PWA config (`vercel.json`)
+- **Offline PWA & Fonts:** `vite-plugin-pwa` `2.0.0` (Workbox `generateSW`), self-hosted `Plus Jakarta Sans`, `JetBrains Mono`, `Inter`, and `Noto Sans Devanagari` (`public/fonts/*.woff2`)
+- **Client Storage & Telemetry:** Browser `IndexedDB` (`prana108_db`), Web Audio API metronome, `window.speechSynthesis`, `lucide-react`, `qrcode.react` (`QRCodeSVG`)
+- **Backend & AI (`Supabase ap-south-1`):** PostgreSQL + RLS + Phone Auth OTP, Deno Edge Functions (`hospitals-sync`, `hospital-submit`, `hospital-verify`, `pre-alert`, `triage-assist`), Google Gemini `gemini-3.5-flash-lite` (server-side secret only)
+- **Testing & QA:** Vitest `5.1.2`, React Testing Library, `vitest-axe`, Playwright Chromium `1.66.0`
 
 ---
 
@@ -99,9 +91,11 @@ flowchart LR
 ```bash
 npm ci
 npm run dev       # Local dev server
-npm run build     # Runs prebuild hospital validator + Vite PWA build
+npm run build     # Runs validate-hospitals.mjs + Vite PWA build -> dist/
 npm run preview   # Serve dist/ on http://localhost:4173
 ```
+
+See [docs/deployment.md](docs/deployment.md) for Vercel deployment (`vercel.json` + public `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` setup).
 
 ---
 
@@ -114,122 +108,57 @@ npm run verify
 Runs sequentially:
 
 1. `npm run typecheck` (`tsc --noEmit && tsc -p tsconfig.test.json --noEmit`)
-2. `npm run lint` (`eslint .` — flat config with `typescript-eslint`, `react-hooks`, `jsx-a11y`, and XSS/eval bans)
+2. `npm run lint` (`eslint .` — flat config with `typescript-eslint`, `react-hooks`, `jsx-a11y`, and XSS/`eval` bans)
 3. `npm run format:check` (`prettier --check .`)
-4. `npm run test:coverage` (`vitest run --coverage` — **126 tests across 23 files**, enforcing `95/87/95/95` thresholds)
-5. `npm run build` (`scripts/validate-hospitals.mjs` + Vite + Workbox SW)
-6. `npm run test:e2e` (Playwright Chromium across `360×800` and `360×640` — **28 cases = 14 specs × 2 viewports**)
-7. `npm run check:docs` (`scripts/check-docs.mjs` — verifies links, layer counts, Lighthouse parity, and placeholders)
+4. `npm run test:coverage` (`vitest run --coverage` — **`192` passing tests across `34` files**, enforcing `82/75/78/82` thresholds)
+5. `npm run build` (`scripts/validate-hospitals.mjs` + Vite + Workbox SW -> `41` precache entries, `1284.74 KiB`)
+6. `npm run test:e2e` (Playwright Chromium across `360×800` and `360×640` — **`14` cases = `7` specs × `2` viewports**)
+7. `npm run check:docs` (`scripts/check-docs.mjs` — verifies links, layer counts, baseline Lighthouse parity, and placeholders)
 
 Additional check: `npm run audit:prod` (`npm audit --omit=dev --audit-level=high` — `0` vulnerabilities).
 
 ---
 
-## Safety design
+## Accessibility, Privacy & Safety
 
-- **Typography & Targets:** All visible text `>= 20px`; primary CTAs `22px` bold; all touch targets `>= 48px × 48px` with `>= 12px` spacing; `<= 2` CTAs per hospital card.
-- **Always-Visible `108`:** `<a href="tel:108">` stays sticky at `top >= 0` on every screen without gating behind permissions, modals, or animations.
-- **Conservative Routing:** Any `Not Sure` sign routes to `EMERGENCY_ESCALATE` (`211/1,024` states).
-- **Offline-First & Zero External Calls:** `connect-src 'self'`, zero analytics, zero backend, and zero external CDNs.
+- **Clinical & UI Ergonomics:** High-contrast Daylight Clinical & Matte Graphite themes (`src/utils/themeTokens.test.ts`), `>= 18px` body/question text, `>= 48px × 48px` touch targets, `@media (prefers-reduced-motion: reduce)`, single `aria-live="polite"` step announcements, and `vitest-axe` **0 violations** (`src/App.accessibility.test.tsx`).
+- **Privacy & Security (DPDP Act 2023):** Strict CSP (`connect-src 'self' https://*.supabase.co wss://*.supabase.co`), salted HMAC `phone_hash` audit records (`30`-day purge), 1-tap JSON local export + double-tap device wipe in `PrivacyNoticeModal.tsx`, Good Samaritan protections in `RightsModal.tsx`, and zero client-bundled AI/service keys. Details: [PRIVACY.md](PRIVACY.md) | [SECURITY.md](SECURITY.md) | [docs/threat-model.md](docs/threat-model.md).
 
 ---
 
-## Accessibility
+## Testing & Performance Snapshot
 
-- Single `<h1>` per screen with `tabIndex={-1}` and `focus({ preventScroll: true })` on transitions.
-- One mounted-once `aria-live="polite"` region announcing step changes, outcomes, and clipboard copy confirmation without stealing focus on load or language switch.
-- Semantic light & dark contrast verified programmatically in `src/utils/themeTokens.test.ts` (`>= 4.83:1` text, `>= 4.76:1` UI borders) plus `@media (prefers-contrast: more)` and `@media (prefers-reduced-motion: reduce)`.
-- `vitest-axe` passes with **0 violations** on Wizard and Escalation (`color-contrast` disabled in `jsdom`).
-- See [docs/accessibility.md](docs/accessibility.md) for real-device TalkBack and device checks pending.
-
----
-
-## Languages
-
-- **English (`en`)**, **हिन्दी (`hi`)**, and **मराठी (`mr`)** driven from [src/data/i18n.json](src/data/i18n.json) + [src/data/i18n.ts](src/data/i18n.ts) (`satisfies` check) and [src/data/hospitals.json](src/data/hospitals.json).
-- Pending native-speaker review tracked in [docs/translation-review.md](docs/translation-review.md) and [docs/i18n-guide.md](docs/i18n-guide.md).
-
----
-
-## Privacy and security
-
-- **Strict CSP** (`script-src 'self'`, `style-src 'self'`, `object-src 'none'`, `base-uri 'none'`, `form-action 'none'`) in [index.html](index.html) and HTTP headers in [public/_headers](public/_headers).
-- **Zero production audit vulnerabilities** (`npm run audit:prod`).
-- Details: [PRIVACY.md](PRIVACY.md) | [SECURITY.md](SECURITY.md) | [docs/threat-model.md](docs/threat-model.md) | [docs/licenses.md](docs/licenses.md) | [docs/sbom.json](docs/sbom.json).
-
----
-
-## Testing
-
-| Layer                                                | Coverage                                                                                                                                                                                                                                                                                                        | Result           |
-| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| TypeScript (`tsc --noEmit`)                          | Strict type checking (`noImplicitOverride`, `exactOptionalPropertyTypes`, isolated `@types/node` test scope)                                                                                                                                                                                                    | **PASS**         |
-| ESLint + Prettier (`lint`, `format:check`)           | `typescript-eslint`, `react-hooks`, `jsx-a11y`, zero `any`/suppression/console rules                                                                                                                                                                                                                            | **PASS**         |
-| Dataset validator (`scripts/validate-hospitals.mjs`) | 10 Pune hospitals, bounds, `+91` phones, `BUG-012` duplicate-phone warning                                                                                                                                                                                                                                      | **PASS**         |
-| **Vitest (`23` files)**                              | 1,024-combo engine, Haversine ranker, passport `v2`, security, tokens, haptics, clipboard, LKW timer, hooks (`motionHooks`), `ErrorBoundary`, `HospitalFinder`, `EmergencyHeader`, `App` states, TTS, `vitest-axe`                                                                                              | **126/126 PASS** |
-| **Playwright Chromium (`360×800` & `360×640`)**      | `14` e2e specs × `2` viewports (5-step flow, Monitor, sticky `tel:108`, `en`/`hi`/`mr` matrix, WCAG invariants, Passport staleness, SW offline reload, GPS refine-window timeout, city search/no-coverage, manual override while locating, IntroSplash/reduced-motion/ViewTransition, 0 console/network errors) | **28/28 PASS**   |
-
----
-
-## Code quality
-
-- **Strict TypeScript (`tsconfig.json`, `tsconfig.test.json`):** `strict`, `noUncheckedIndexedAccess`, `noImplicitAny`, `noImplicitOverride`, `exactOptionalPropertyTypes`, `noUnusedLocals`, `noUnusedParameters`, `noFallthroughCasesInSwitch`. Zero `@ts-ignore`/`@ts-expect-error`, zero `any`, zero non-null assertions in `src/`.
-- **Linting & Formatting:** `eslint.config.mjs` (`typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-jsx-a11y`, plus `no-eval` / `no-restricted-syntax` banning `dangerouslySetInnerHTML` and `new Function`), `.prettierrc`, `.editorconfig`.
-- **Coverage (`npm run test:coverage`):** **97.02% Statements**, **87.23% Branches**, **100% Functions**, **97.02% Lines** across `src/`, enforced by `vitest.config.ts` thresholds (`95/87/95/95`).
-- **Commands:** `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm run test:coverage`.
-
----
-
-## Performance
-
-Measured on `npm run build` (`vite build`) and headless Lighthouse against `http://localhost:4173` ([report](docs/reports/lighthouse.report.html)):
-
-| Metric / Asset                                        | Measured Value                                                                          |
-| ----------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Entry JS (`dist/assets/index-*.js`)                   | `316.03 kB` (**`92.71 kB` gzipped**)                                                    |
-| Lazy Passport (`dist/assets/StrokePassportCard-*.js`) | `34.05 kB` (**`10.69 kB` gzipped**, precached offline)                                  |
-| CSS Bundle (`dist/assets/index-*.css`)                | `22.88 kB` (**`5.62 kB` gzipped**)                                                      |
-| Precache (`dist/sw.js`)                               | `11` entries (`413.13 KiB`), including `inter-var-latin.woff2` (`47.1 KB`) & lazy chunk |
-| Lighthouse Performance                                | **99** (`FCP 0.9 s`, `LCP 2.0 s`, `TBT 0 ms`, `CLS 0.015`)                              |
-| Lighthouse Accessibility                              | **100**                                                                                 |
-| Lighthouse Best Practices                             | **100**                                                                                 |
-| Lighthouse SEO                                        | **82** (missing `<meta name="description">` and `robots.txt`)                           |
-
----
-
-## Limitations and responsible use
-
-- **Not a medical device:** Triage-awareness aid only ([MEDICAL_DISCLAIMER.md](MEDICAL_DISCLAIMER.md)).
-- **Hospital data verification:** All `10` Pune hospital ER phones and coordinates (including `BUG-012`: shared `+912067215000` on `sahyadri-hadapsar` and `sahyadri-deccan`) require human verification in [docs/data-verification.md](docs/data-verification.md).
-- **Real-device checks pending:** Android TalkBack pass, Marathi (`mr-IN` / `hi-IN`) TTS, `navigator.vibrate` haptics, Android Chrome install prompt, and sunlight dark/QR contrast check.
-- **Known minor advisories:** Missing `<meta name="description">`, no `robots.txt`, and compact header `label-content-name-mismatch` (`A11Y-001`).
-
----
-
-## Roadmap
-
-- Native-speaker review of `hi`/`mr` copy ([docs/translation-review.md](docs/translation-review.md)) and ER phone/pin verification ([docs/data-verification.md](docs/data-verification.md)).
-- Physical Android TalkBack, Samsung Internet, Marathi TTS, haptics, and install prompt verification.
-- Add `<meta name="description">`, `robots.txt`, and PNG maskable icons (`192×192`, `512×512`) alongside `icon.svg`.
-- Resolve `A11Y-001` (`label-content-name-mismatch` on compact `< 360px` header buttons).
+| Layer / Metric                                       | Coverage / Measured Result                                                                                                            | Status           |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| TypeScript + ESLint + Prettier                       | Strict TS + React Hooks + JSX A11y + Security rules                                                                                   | **PASS**         |
+| Dataset validator (`scripts/validate-hospitals.mjs`) | Pune `10` hospitals (`BUG-012` warning) + Pan-India `332` facilities across `307` cities / `36` States & UTs                          | **PASS**         |
+| **Vitest (`34` files)**                              | PCDM (`1,024` states), GH-CWR, CMP-SFL, HV-Trust, `pranaDb`, backend offline contracts, M1–M4 UI flows, `vitest-axe`                  | **192/192 PASS** |
+| **Playwright Chromium (`360×800` & `360×640`)**      | `7` specs × `2` viewports covering LaunchSplash, Neuro/All-No, Passport Flip, 307-city Hub, Coach + `/er-desk`, Offline               | **14/14 PASS**   |
+| Production PWA Build (`npm run build`)               | Entry JS `931.13 kB` (`204.60 kB` gzip), Lazy Passport `17.52 kB`, CSS `48.79 kB`; Precache `41` entries (`1284.74 KiB`)              | **PASS**         |
+| Baseline Lighthouse (`v0.8.0` capture)               | Performance **`99`**, Accessibility **`100`**, Best Practices **`100`**, SEO **`82`** ([report](docs/reports/lighthouse.report.html)) | Baseline logged  |
 
 ---
 
 ## Project structure
 
 ```text
-befast-pwa/
-├── docs/                  # Architecture, ADRs, clinical basis, testing, traceability, release notes, screenshots, Lighthouse
+befast-pwa-submit/
+├── docs/                  # Architecture, ADRs, testing, traceability, bug log, release notes
 ├── e2e/                   # Playwright e2e tests (360x800, 360x640)
-├── public/                # icon.svg, fonts/inter-var-latin.woff2, _headers
-├── scripts/               # validate-hospitals.mjs, check-docs.mjs, capture-screenshots.mjs
+├── public/                # Icons, self-hosted fonts/*.woff2, _headers
+├── scripts/               # validate-hospitals.mjs, ingest-india-hospitals.mjs, check-docs.mjs
+├── supabase/              # SQL RLS migration + 5 Edge Functions (incl. Gemini triage-assist)
+├── vercel.json            # Vite SPA /er-desk rewrite, CSP, and SW no-cache headers
 └── src/
-    ├── components/        # EmergencyHeader, BefastWizard, HospitalFinder, StrokePassportCard
-    ├── data/              # hospitals.json, i18n.json, typed wrappers
-    ├── engine/            # Pure TS triageEngine & hospitalRanker + 1,024-combo tests
-    ├── hooks/             # useGeolocation (progressive coarse→refine fix), usePwaLifecycle, useWakeLock
-    ├── types/             # stroke.ts
-    └── utils/             # tts.ts, passport.ts, haptics.ts, unit & security tests
+    ├── components/        # brand/, home/, shell/, triage/, coaches/, symptom/, hospital/, erdesk/, passport/
+    ├── data/              # indiaHospitals.json (332), hospitals.json (10), locations.json (307 cities), i18n/copy
+    ├── db/                # pranaDb.ts (IndexedDB prana108_db)
+    ├── engine/            # gh-cwr.ts, cmp-sfl.ts, hv-trust.ts, triageEngine.ts, hospitalRanker.ts
+    ├── hooks/             # useGeolocation, usePwaLifecycle, useReducedMotionPref, useTheme, useWakeLock
+    ├── lib/               # pcdm.ts
+    ├── services/          # supabaseClient.ts, syncEngine.ts, triageAssistClient.ts
+    ├── types/             # emergency.ts, hospital.ts, location.ts, passport.ts, prealert.ts, stroke.ts
+    └── utils/             # tts.ts, metronome.ts, passport.ts, medicalProfile.ts, haptics.ts, security tests
 ```
 
 ---
@@ -240,7 +169,7 @@ befast-pwa/
 - **Clinical & Data:** [docs/clinical-basis.md](docs/clinical-basis.md) | [docs/data-sources.md](docs/data-sources.md) | [docs/data-verification.md](docs/data-verification.md)
 - **Accessibility & i18n:** [docs/accessibility.md](docs/accessibility.md) | [docs/i18n-guide.md](docs/i18n-guide.md) | [docs/translation-review.md](docs/translation-review.md)
 - **Security & Operations:** [docs/threat-model.md](docs/threat-model.md) | [docs/deployment.md](docs/deployment.md) | [docs/testing.md](docs/testing.md) | [docs/known-issues.md](docs/known-issues.md)
-- **Records & Judging:** [docs/traceability.md](docs/traceability.md) | [docs/bug-log.md](docs/bug-log.md) | [CHANGELOG.md](CHANGELOG.md) | [docs/releases/v0.6.0.md](docs/releases/v0.6.0.md) | [docs/JUDGES.md](docs/JUDGES.md) | [docs/SUBMISSION.md](docs/SUBMISSION.md)
+- **Records & Judging:** [docs/traceability.md](docs/traceability.md) | [docs/bug-log.md](docs/bug-log.md) | [CHANGELOG.md](CHANGELOG.md) | [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md) | [docs/JUDGES.md](docs/JUDGES.md) | [docs/SUBMISSION.md](docs/SUBMISSION.md)
 - **Governance:** [LICENSE](LICENSE) | [SECURITY.md](SECURITY.md) | [PRIVACY.md](PRIVACY.md) | [MEDICAL_DISCLAIMER.md](MEDICAL_DISCLAIMER.md) | [CONTRIBUTING.md](CONTRIBUTING.md) | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) | [CODEOWNERS](CODEOWNERS) | [SUPPORT.md](SUPPORT.md) | [CITATION.cff](CITATION.cff)
 
 ---
@@ -248,11 +177,3 @@ befast-pwa/
 ## License
 
 Licensed under the [MIT License](LICENSE).
-
----
-
-## Acknowledgements
-
-- Clinical BE-FAST sensitivity evidence: Aroor, Singh, & Goldstein (_Stroke_ 2017, PMID `28082668`); Saver (_Stroke_ 2006, PMID `16339467`).
-- Font: `Inter` (`@fontsource-variable/inter`, SIL Open Font License 1.1).
-- Built with React, Vite, Tailwind CSS, `vite-plugin-pwa`, `lucide-react`, and `qrcode.react`.

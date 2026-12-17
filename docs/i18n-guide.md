@@ -19,8 +19,8 @@ Hospital and Pune locality display names live alongside each record in [src/data
 
 ## 4. Adding a New Language
 
-1. Add the new ISO 639-1 code to `Language` in [src/types/stroke.ts](../src/types/stroke.ts).
-2. Add the matching language key and complete `TranslationSchema` object to [src/data/i18n.json](../src/data/i18n.json).
-3. Update `LANGUAGES` in [src/components/EmergencyHeader.tsx](../src/components/EmergencyHeader.tsx) and fallback handling in [src/utils/tts.ts](../src/utils/tts.ts) / [src/data/hospitals.ts](../src/data/hospitals.ts).
+1. Add the new ISO 639-1 code to `Language` in [src/types/stroke.ts](../src/types/stroke.ts) and `SupportedLanguage` in [src/types/emergency.ts](../src/types/emergency.ts).
+2. Add the matching language key and complete schema entries to [src/data/i18n.json](../src/data/i18n.json), [src/data/pranaCopy.ts](../src/data/pranaCopy.ts), [src/data/m4Copy.ts](../src/data/m4Copy.ts), and [src/data/triageContent.ts](../src/data/triageContent.ts) (`Bhashini`-ready typed dictionaries).
+3. Update language switcher buttons in [src/components/shell/SettingsSheet.tsx](../src/components/shell/SettingsSheet.tsx) / [src/components/shell/TopChrome.tsx](../src/components/shell/TopChrome.tsx) and fallback handling in [src/utils/tts.ts](../src/utils/tts.ts) / [src/data/hospitals.ts](../src/data/hospitals.ts).
 4. Update document title & `lang` handling tests (`src/App.accessibility.test.tsx`), language matrix overflow checks (`e2e/befast.spec.ts`), and run `npm run verify`.
-5. Remember to verify the 360px sticky header fits without wrapping or horizontal overflow (`scrollWidth <= innerWidth`).
+5. Remember to verify the 360px top chrome and bottom dock fit without wrapping or horizontal overflow (`scrollWidth <= innerWidth`).

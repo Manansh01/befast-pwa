@@ -1,6 +1,8 @@
-# Pune Stroke Hospital Data Verification Log
+# Pune Baseline Hospital Data Verification Log
 
-All coordinates (`lat`, `lng`) and emergency desk phone numbers below match the baseline dataset. Nothing in this table is marked verified here; each entry should be confirmed by calling the emergency desk and checking the GPS pin before production launch.
+> **Scope Note:** This table tracks the **10-hospital Pune baseline** (`src/data/hospitals.json`). The Pan-India `332`-hospital / `307`-city registry (`src/data/indiaHospitals.json`) uses split-authority `HV-Trust` verification (`er_verified` / `community_confirmed`); see [data-sources.md](data-sources.md).
+
+All coordinates (`lat`, `lng`) and emergency desk phone numbers below match the Pune baseline dataset. Nothing in this table is marked verified here; each entry should be confirmed by calling the emergency desk and checking the GPS pin before production launch.
 
 | Hospital ID                    | English Name                                              | Emergency Phone | Latitude    | Longitude   | Stroke Tier     | JSON `verified` Flag | Verified By | Date |
 | ------------------------------ | --------------------------------------------------------- | --------------- | ----------- | ----------- | --------------- | -------------------- | ----------- | ---- |

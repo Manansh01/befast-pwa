@@ -1,18 +1,21 @@
 cff-version: 1.2.0
-title: 'BE-FAST Stroke Check PWA'
+title: 'Prana 108 — Golden Hour Emergency Care PWA'
 message: 'If you use this software, please cite it using the metadata below.'
 type: software
 authors:
   - given-names: 'Manansh'
     family-names: 'Chourey'
     email: 'mananshchourey.mts@gmail.com'
-version: '0.6.0'
+version: '1.0.0'
 license: MIT
 repository-code: 'https://github.com/Manansh01/befast-pwa'
-abstract: 'Offline-first, zero-backend React and TypeScript Progressive Web App for BE-FAST stroke warning-sign awareness, 108 ambulance escalation, Pune hospital distance ranking, and QR Stroke Passport sharing in English, Hindi, and Marathi.'
+abstract: 'Offline-first React, TypeScript, IndexedDB, and Supabase Progressive Web App for Golden Hour emergency triage (neuro, cardiac, airway, trauma), 108 escalation, 307-city India hospital routing, 110 BPM CPR/choking coaches, /er-desk pre-alerts, Gemini triage assistance, and ABDM QR Passport sharing in English, Hindi, and Marathi.'
 keywords:
+  - emergency-triage
+  - golden-hour
   - stroke-awareness
   - be-fast
   - pwa
   - offline-first
   - accessibility
+  - abdm

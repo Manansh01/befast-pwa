@@ -1,8 +1,9 @@
 # Medical Disclaimer
 
-**BE-FAST Stroke Check is a triage-awareness aid, NOT a medical diagnosis, clinical decision support system, or regulated medical device.**
+**Prana 108 — Golden Hour Emergency Care is a triage-awareness and bystander preparedness aid, NOT a medical diagnosis, clinical decision support software, or regulated medical device.**
 
-- This tool helps bystanders and family members walk through the public BE-FAST warning signs (**B**alance, **E**yes, **F**ace, **A**rm, **S**peech, **T**ime) and quickly contact emergency services (`108` in India).
-- **A "No" result does NOT rule out a stroke or other medical emergency.** If any symptom appears or you are worried, call **108** or go to the nearest emergency department immediately.
-- Hospital listings, stroke-tier labels (`Comprehensive` / `Primary`), and phone numbers are provided as an offline reference for Pune and require independent human verification (`docs/data-verification.md`). Always call `108` first in an emergency.
-- Do not delay emergency care to fill out the optional Stroke Passport or wait for GPS.
+- This tool guides bystanders through public warning signs and first-aid actions for **Neuro / Stroke (`BE-FAST`)**, **Cardiac / Arrest**, **Airway / Choking**, and **Trauma / Bleeding / Burns / Snakebite**, and keeps Indian emergency numbers (**`108`**, **`112`**, **`1033`**) unobstructed across every screen.
+- **Never wait or delay care:** A `"No"` or low-suspicion result does **NOT** rule out stroke, myocardial infarction, airway compromise, or internal injury. Call **`108`** or go to the nearest emergency hospital immediately if anyone looks unwell or you are unsure.
+- **No oral medication or food/drink dosing:** Never administer aspirin, water, sugar, or home remedies to a drowsy, choking, or suspected stroke patient unless directly instructed by a qualified doctor or `108` responder.
+- **Hospital capabilities & directories:** Hospital listings across `307` Indian cities (`src/data/indiaHospitals.json`, `src/data/hospitals.json`) and community/ER verification badges are informational references subject to independent human/desk verification (`docs/data-verification.md`). Always confirm critical readiness by phone when transporting directly.
+- Do not delay calling `108` to enter Medical ID details, complete Phone OTP, or wait for GPS lock.

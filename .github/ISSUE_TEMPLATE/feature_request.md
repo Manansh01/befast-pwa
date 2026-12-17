@@ -11,4 +11,4 @@ What user or clinical-ergonomic problem does this address?
 
 ## Proposed solution
 
-Describe the change and confirm it preserves offline-first zero-backend operation, `>= 20px` text, `>= 48px` touch targets, and unobstructed `tel:108`.
+Describe the change and confirm it preserves offline-first deterministic fallback (`<= 2.5s` cloud timeout), `>= 18px` body/CTA text (`>= 48px` touch targets), and unobstructed `tel:108`.

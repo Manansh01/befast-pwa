@@ -1,19 +1,35 @@
 # Changelog
 
-All notable changes to the **BE-FAST Stroke Triage & Pune Hospital Finder PWA** (`projects/befast-pwa`) are documented in this file.
+All notable changes to **Prana 108 — Golden Hour Emergency Care** (upgraded from BE-FAST Stroke Check PWA) are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-> **Tagging Scheme Note:** Earlier repository tags (`demo-ready`, `v1.0-mvp`, `v1.0.1-mvp`, `v1.0.2-mvp`) belong to earlier hackathon kit milestones and are preserved unchanged. `0.x` (`v0.2.0`–`v0.6.0`) is the active semantic versioning scheme for `projects/befast-pwa`.
+> **Tagging Scheme Note:** Earlier repository tags (`demo-ready`, `v1.0-mvp`, `v1.0.1-mvp`, `v1.0.2-mvp`) belong to earlier hackathon kit milestones, `v0.2.0`–`v0.8.0` track the single-condition Pune-only BE-FAST stroke releases, and **`v1.0.0`** jumps directly from `0.8.0` to mark the full 4-domain **Prana 108** clinical, Pan-India (`307` cities), and Supabase + Gemini PWA release (`milestone-m1`–`milestone-m4`).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-17
+
+### Added
+
+- **Brand Identity & 7.5s Launch Choreography (`milestone-m1`, `d655067`):** `PranaLogo.tsx` pure inline SVG Heart-ECG emblem, `LaunchSplash.tsx` GPU-composited `7.5s` every-launch sequence (instant fade under `prefers-reduced-motion` + skip control), Daylight Clinical & Matte Graphite themes, and self-hosted `Plus Jakarta Sans` + `JetBrains Mono` typography (`useTheme.ts`).
+- **New Clinical Home & Navigation Shell (`milestone-m1`, `d655067`):** `TopChrome.tsx`, floating `BottomDock.tsx` (`tel:108` unobstructed at all times), `PranaHome.tsx` (`HOLD 3s EMERGENCY` transducer via `HoldEmergencyButton.tsx`, 2x2 Bento Category Grid, Quick Symptom box, Printable Wallet ID card `WalletIdModal.tsx`), `SettingsSheet.tsx`, `PrivacyNoticeModal.tsx` (DPDP Act 2023 + 1-tap local export/double-tap wipe), `RightsModal.tsx` (Good Samaritan Law), `OtpVerifySheet.tsx`, and `medicalProfile.ts`.
+- **4 Flagship Deterministic Offline Engines (`milestone-m2`, `2780264`):**
+  - `src/lib/pcdm.ts` (**PCDM**): Multi-domain (`neuro`, `cardiac`, `airway`, `trauma`) decision engine preserving all `1,024` BE-FAST safety invariants (`781` positive / `211` unsure / `32` conservative) with AHA/ASA 2026 acute windows, LVO cues, cardiac arrest override, and `STOP — DO NOT` warnings.
+  - `src/engine/gh-cwr.ts` (**GH-CWR**): Golden-Hour Capability-Window Router preventing transfer-trap routing and supporting `PM-JAY` / public ER tie-breaks and 2x rural capability reach-out.
+  - `src/engine/cmp-sfl.ts` (**CMP-SFL**): Conservative trilingual (`en`/`hi`/`mr`) symptom fusion lattice merging local lexicon/Hinglish matching with optional server AI priors under strict monotonic safety guards (`enforceMonotonicSafetyFloor`).
+  - `src/engine/hv-trust.ts` (**HV-Trust**): Split-authority hospital trust consensus (`er_verified`, `community_confirmed`, `flagged_stale`) and anti-swatting anomaly/cooldown defense.
+- **4-Domain Wizards, Live Coaches & Hybrid AI Assistant (`milestone-m2`, `f820f0f`):** `PranaTriageWizard.tsx` (Alone-caller alert step, infant/adult branches, symptom pre-fill), `LiveCoachView.tsx` (synthesized Web Audio 110 BPM CPR metronome with zero MP3s, infant/adult Choking coaching, Tourniquet timer/check), `EmergencyEscalationView.tsx`, and `SymptomAssistantSheet.tsx`.
+- **Pan-India 307-City Database, IndexedDB & Supabase Backend (`milestone-m3`, `ce91f77`):** `src/data/indiaHospitals.json` (`332` hospitals mapped across `307` cities / `287` districts / `36` States & UTs), `src/db/pranaDb.ts` (`prana108_db` district sync & offline outbox), `src/services/syncEngine.ts`, `supabase/migrations/202612170001_prana108_schema.sql` (strict RLS + `phone_hash` HMAC audit retention), and Edge Functions (`hospitals-sync`, `hospital-submit`, `hospital-verify`, `pre-alert`, `triage-assist`).
+- **Hospital Hub, Dispatcher Script, ABDM Flip-to-Doctor & `/er-desk` (`milestone-m4`, `3eea7db`):** In-app OTP-gated Add/Verify Hospital Hub (`HospitalHubModals.tsx`), `108` Dispatcher Call Script (`+ 112/1033`), 1-Tap Family WhatsApp Beacon, high-contrast Flip-to-Doctor ABDM QR Passport mode, `/er-desk` live bay-acknowledgment console (`ErDeskView.tsx`), and release notes at `docs/releases/v1.0.0.md`.
+- **Vercel Production Configuration (`1025750`):** `vercel.json` with `/er-desk` SPA rewrite, `https://*.supabase.co` CSP headers, immutable `/assets`/`/fonts` caching, and `no-cache` headers on `sw.js`, `manifest.json`, `index.html`, and `workbox-*.js`.
+
 ### Changed
 
-- Upgraded toolchain and runtime dependencies to latest compatible versions: Vite (`8.4.2`), `@vitejs/plugin-react` (`6.3.1`), `vite-plugin-pwa` (`2.0.0`), Vitest (`5.1.2`), `@vitest/coverage-v8` (`5.1.2`), TypeScript (`6.0.3`), `typescript-eslint` (`8.75.0`), Tailwind CSS (`4.3.5`), `lucide-react` (`1.91.0`), `react`/`react-dom` (`19.3.1`), `@playwright/test` (`1.66.0`), and `jsdom` (`31.3.0`), eliminating critical/high dev-dependency advisories.
-- Added `src/vite-env.d.ts` (`vite/client` types for TypeScript 6 side-effect CSS imports), updated `tsconfig.json` target/lib to `ES2023`, and excluded `**/*.d.ts` from `vitest.config.ts` coverage.
-- Hardened `src/engine/hospitalRanker.ts` to reuse `buildSafeMapsUrl`, `buildSafeTelUri`, `buildSafeWhatsAppUrl`, and `buildSafeSmsUrl`, and guarded `navigator.serviceWorker?.ready` in `src/hooks/usePwaLifecycle.ts`.
-- Added `id`, `scope`, and `dir` metadata to the PWA manifest in `vite.config.ts`, expanded Vitest suite to `131` tests (`>95%` coverage), and synced `docs/sbom.json`, `docs/licenses.md`, and docs.
+- **Toolchain & Core Security Upgrades (`37b9046`):** Vite `8.4.2`, React `19.3.1`, Vitest `5.1.2`, TypeScript `6.0.3`, `vite-plugin-pwa` `2.0.0`, Tailwind CSS `4.3.5`, Playwright `1.66.0`, `jsdom` `31.3.0`; added `src/vite-env.d.ts`, `ES2023` target, and refactored shared URI builders.
+- **Gemini AI Integration (`bb9fba7`, `fb953ce`, `72a4b14`):** Resolved `503 BOOT_ERROR` in `supabase/functions/triage-assist/index.ts`, migrated from deprecated `gemini-2.5-flash` (`404`) to **`gemini-3.5-flash-lite`** (with `gemini-3.8-flash` fallback on `404`), calibrated `[0.0–1.0]` independent category scores, tuned Devanagari output lengths for the `2200ms` server abort cap, and added non-sensitive `fallbackReason` telemetry.
+- **Legacy UI Consolidation (`3eea7db`):** Replaced superseded v0.8 shell/wizard components (`EmergencyHeader`, `BefastWizard`, `HomeScreen`, `PreferencesSheet`, `IntroSplash`, `BrandLogo`, etc.) with Prana 108 equivalents (`TopChrome`, `BottomDock`, `PranaHome`, `PranaTriageWizard`, `SettingsSheet`, `LaunchSplash`, `PranaLogo`).
+- **Verification & Documentation Sync:** Expanded Vitest suite to **`34` files (`192` passing tests)**, updated Playwright E2E to **`14` cases (`7` specs × `2` viewports: `360×800`, `360×640`)**, fixed Vitest 5 JSON report parsing in `scripts/check-docs.mjs`, and synced all documentation (`README.md`, `PRIVACY.md`, `SECURITY.md`, `MEDICAL_DISCLAIMER.md`, `docs/*`).
 
 ## [0.8.0] - 2026-12-08
 

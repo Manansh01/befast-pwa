@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a bug in BE-FAST Stroke Check
+about: Report a bug in Prana 108 — Golden Hour Emergency Care
 title: '[BUG] '
 labels: bug
 ---

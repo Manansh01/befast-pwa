@@ -52,6 +52,10 @@ const requiredFiles = [
   'docs/reports/lighthouse.report.json',
   'docs/reports/lighthouse.report.html',
   'docs/releases/v0.6.0.md',
+  'docs/releases/v0.7.0.md',
+  'docs/releases/v0.8.0.md',
+  'docs/releases/v1.0.0.md',
+  'vercel.json',
   'docs/adr/0001-pwa-offline-first.md',
   'docs/adr/0002-client-only-no-backend.md',
   'docs/adr/0003-localstorage-data-classification.md',
@@ -168,8 +172,10 @@ const viewportProjectsCount = (pwConfig.match(/name:\s*['"]chromium-/g) ?? [])
   .length;
 const expectedE2eCases = e2eSpecCount * viewportProjectsCount;
 
-// Run vitest with JSON output in memory/tmp to cross-check real Vitest test count
+// Run vitest with JSON output and cross-check real Vitest test count (Vitest 5 writes .vitest/json/output.json)
 let realVitestTests = null;
+const vitestDir = path.join(root, '.vitest');
+const vitestReportPath = path.join(vitestDir, 'json', 'output.json');
 try {
   const vitestOut = execFileSync(
     process.execPath,
@@ -177,16 +183,24 @@ try {
       path.join(root, 'node_modules/vitest/vitest.mjs'),
       'run',
       '--reporter=json',
+      '--maxWorkers=2',
     ],
     { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
   );
-  const parsed = JSON.parse(vitestOut);
+  const jsonText = fs.existsSync(vitestReportPath)
+    ? fs.readFileSync(vitestReportPath, 'utf8')
+    : vitestOut;
+  const parsed = JSON.parse(jsonText);
   realVitestTests = parsed.numTotalTests;
   if (parsed.numFailedTests > 0) {
     errors.push(`Vitest reported ${parsed.numFailedTests} failed tests`);
   }
 } catch (err) {
   errors.push(`Unable to run Vitest JSON check: ${err.message}`);
+} finally {
+  if (fs.existsSync(vitestDir)) {
+    fs.rmSync(vitestDir, { recursive: true, force: true });
+  }
 }
 
 const countCheckedDocs = [

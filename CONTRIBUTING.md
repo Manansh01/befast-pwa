@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping improve **BE-FAST Stroke Check**.
+Thank you for helping improve **Prana 108**.
 
 ## Process for Fixes & Changes
 

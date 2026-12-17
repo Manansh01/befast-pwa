@@ -3,6 +3,11 @@ import { PhoneCall, ShieldCheck, X } from 'lucide-react';
 import { AMBULANCE_TEL_URI } from '../../constants/app';
 import { I18N } from '../../data/i18n';
 import { PRANA_COPY } from '../../data/pranaCopy';
+import {
+  isSupabaseConfigured,
+  requestSupabasePhoneOtp,
+  verifySupabasePhoneOtp,
+} from '../../services/supabaseClient';
 import type { CallerSessionState } from '../../types/prealert';
 import type { Language } from '../../types/stroke';
 import { maskIndianPhone, saveCallerSession } from '../../utils/medicalProfile';
@@ -31,6 +36,7 @@ export function OtpVerifySheet({
   const [step, setStep] = useState<'phone' | 'code'>('phone');
   const [otpCode, setOtpCode] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -44,22 +50,42 @@ export function OtpVerifySheet({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [onClose, step]);
 
-  const handleSendOtp = () => {
+  const handleSendOtp = async () => {
     const clean = phoneDigits.replace(/\D/g, '');
     if (!/^[6-9]\d{9}$/.test(clean)) {
       setErrorMsg(copy.otp.invalidPhoneError);
       return;
     }
+    if (isSupabaseConfigured()) {
+      setSubmitting(true);
+      const res = await requestSupabasePhoneOtp(`+91${clean}`);
+      setSubmitting(false);
+      if (!res.ok) {
+        setErrorMsg(res.error ?? copy.otp.invalidPhoneError);
+        return;
+      }
+    }
     setErrorMsg(null);
     setStep('code');
   };
 
-  const handleVerifyCode = () => {
+  const handleVerifyCode = async () => {
+    const cleanPhone = phoneDigits.replace(/\D/g, '');
     const cleanCode = otpCode.replace(/\D/g, '');
-    if (cleanCode !== PREVIEW_OTP_CODE) {
+
+    if (isSupabaseConfigured()) {
+      setSubmitting(true);
+      const res = await verifySupabasePhoneOtp(`+91${cleanPhone}`, cleanCode);
+      setSubmitting(false);
+      if (!res.ok) {
+        setErrorMsg(copy.otp.invalidCodeError);
+        return;
+      }
+    } else if (cleanCode !== PREVIEW_OTP_CODE) {
       setErrorMsg(copy.otp.invalidCodeError);
       return;
     }
+
     const nextSession: CallerSessionState = {
       isOtpVerified: true,
       maskedPhone: maskIndianPhone(phoneDigits),
@@ -162,8 +188,9 @@ export function OtpVerifySheet({
 
             <button
               type="button"
-              onClick={handleSendOtp}
-              className="w-full min-h-[52px] inline-flex items-center justify-center rounded-2xl bg-[var(--text-primary)] px-5 py-3 text-[18px] font-bold text-[var(--bg-surface)] cursor-pointer"
+              disabled={submitting}
+              onClick={() => void handleSendOtp()}
+              className="w-full min-h-[52px] inline-flex items-center justify-center rounded-2xl bg-[var(--text-primary)] px-5 py-3 text-[18px] font-bold text-[var(--bg-surface)] cursor-pointer disabled:opacity-50"
             >
               {copy.otp.sendOtpCta}
             </button>
@@ -218,8 +245,9 @@ export function OtpVerifySheet({
 
             <button
               type="button"
-              onClick={handleVerifyCode}
-              className="w-full min-h-[52px] inline-flex items-center justify-center rounded-2xl bg-[var(--accent-crimson)] px-5 py-3 text-[18px] font-bold text-white cursor-pointer"
+              disabled={submitting}
+              onClick={() => void handleVerifyCode()}
+              className="w-full min-h-[52px] inline-flex items-center justify-center rounded-2xl bg-[var(--accent-crimson)] px-5 py-3 text-[18px] font-bold text-white cursor-pointer disabled:opacity-50"
             >
               {copy.otp.verifyCta}
             </button>

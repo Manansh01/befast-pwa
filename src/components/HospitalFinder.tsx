@@ -19,6 +19,7 @@ import { useGeolocation } from '../hooks/useGeolocation';
 import type { ClinicalTriageVector } from '../types/emergency';
 import type {
   CapableHospitalResult,
+  EmergencyHospital,
   GhcwrLocationInput,
 } from '../types/hospital';
 import type { Language } from '../types/stroke';
@@ -28,6 +29,8 @@ import { CitySearch } from './location/CitySearch';
 interface HospitalFinderProps {
   language: Language;
   triageVector?: ClinicalTriageVector | undefined;
+  hospitalsData?: readonly EmergencyHospital[] | undefined;
+  onCityDistrictActive?: ((districtCode: string) => void) | undefined;
   onTopHospitalChange?:
     | ((hospital: RankedHospital | CapableHospitalResult | undefined) => void)
     | undefined;
@@ -40,6 +43,8 @@ interface HospitalFinderProps {
 export function HospitalFinder({
   language,
   triageVector,
+  hospitalsData,
+  onCityDistrictActive,
   onTopHospitalChange,
 }: HospitalFinderProps) {
   const copy = I18N[language];
@@ -72,10 +77,23 @@ export function HospitalFinder({
     }, TIMINGS_MS.callPressedFeedback);
   }, []);
 
+  const isPanIndiaMode = Boolean(hospitalsData && hospitalsData.length > 0);
+  const sourceHospitals: readonly EmergencyHospital[] = isPanIndiaMode
+    ? (hospitalsData as readonly EmergencyHospital[])
+    : PUNE_HOSPITALS;
+
+  useEffect(() => {
+    if (selectedCity?.districtCode) {
+      onCityDistrictActive?.(selectedCity.districtCode);
+    }
+  }, [onCityDistrictActive, selectedCity?.districtCode]);
+
   const hasGpsFix =
     (status === 'coarse' || status === 'refined') && coords !== null;
   const hasCoveredCity =
-    status === 'manual' && selectedCity?.hasHospitalData === true;
+    status === 'manual' &&
+    selectedCity !== null &&
+    (isPanIndiaMode || selectedCity.hasHospitalData === true);
 
   const locationInput = useMemo<LocationInput>(() => {
     if (hasGpsFix && coords) {
@@ -111,18 +129,18 @@ export function HospitalFinder({
   // One order key per location intent. Coarse and refined GPS share a key so a
   // background accuracy update can never reorder cards under the user's thumb.
   const orderKey = hasGpsFix
-    ? `gps:${triageVector?.acuityTier ?? 'legacy'}:${preferPublicOrPmjay ? 'pmjay' : 'std'}`
+    ? `gps:${sourceHospitals.length}:${triageVector?.acuityTier ?? 'legacy'}:${preferPublicOrPmjay ? 'pmjay' : 'std'}`
     : hasCoveredCity && selectedCity
-      ? `city:${selectedCity.id}:${triageVector?.acuityTier ?? 'legacy'}:${preferPublicOrPmjay ? 'pmjay' : 'std'}`
-      : `none:${triageVector?.acuityTier ?? 'legacy'}:${preferPublicOrPmjay ? 'pmjay' : 'std'}`;
+      ? `city:${selectedCity.id}:${sourceHospitals.length}:${triageVector?.acuityTier ?? 'legacy'}:${preferPublicOrPmjay ? 'pmjay' : 'std'}`
+      : `none:${sourceHospitals.length}:${triageVector?.acuityTier ?? 'legacy'}:${preferPublicOrPmjay ? 'pmjay' : 'std'}`;
 
   const frozenOrder = useMemo(() => {
     if (triageVector) {
-      return evaluateGHCWR(PUNE_HOSPITALS, ghcwrLocation, triageVector, {
+      return evaluateGHCWR(sourceHospitals, ghcwrLocation, triageVector, {
         preferPublicOrPmjay,
       }).map((hospital) => hospital.id);
     }
-    return rankHospitals(PUNE_HOSPITALS, locationInput).map(
+    return rankHospitals(sourceHospitals, locationInput).map(
       (hospital) => hospital.id,
     );
     // Intentionally keyed by location intent, not by every coordinate update.
@@ -133,12 +151,12 @@ export function HospitalFinder({
     Array<RankedHospital | CapableHospitalResult>
   >(() => {
     if (triageVector) {
-      return evaluateGHCWR(PUNE_HOSPITALS, ghcwrLocation, triageVector, {
+      return evaluateGHCWR(sourceHospitals, ghcwrLocation, triageVector, {
         preferPublicOrPmjay,
         stableOrder: frozenOrder,
       });
     }
-    return rankHospitals(PUNE_HOSPITALS, locationInput, {
+    return rankHospitals(sourceHospitals, locationInput, {
       stableOrder: frozenOrder,
     });
   }, [
@@ -146,10 +164,12 @@ export function HospitalFinder({
     ghcwrLocation,
     locationInput,
     preferPublicOrPmjay,
+    sourceHospitals,
     triageVector,
   ]);
 
   const selectedCityWithoutData =
+    !isPanIndiaMode &&
     status === 'manual' &&
     selectedCity !== null &&
     !selectedCity.hasHospitalData;

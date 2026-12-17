@@ -1,0 +1,33 @@
+# Prana 108 — Supabase Project Configuration (Primary Region: ap-south-1 Mumbai)
+project_id = "prana108-india"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+max_rows = 1000
+
+[auth]
+enabled = true
+site_url = "https://prana108.in"
+jwt_expiry = 3600
+enable_signup = true
+
+[auth.sms]
+enable_signup = true
+enable_confirmations = true
+
+[functions.hospitals-sync]
+verify_jwt = false
+
+[functions.triage-assist]
+verify_jwt = false
+
+[functions.hospital-submit]
+verify_jwt = true
+
+[functions.hospital-verify]
+verify_jwt = true
+
+[functions.pre-alert]
+verify_jwt = true

@@ -20,7 +20,10 @@ import type {
   ClinicalTriageVector,
   CoachMode,
 } from '../../types/emergency';
-import type { CapableHospitalResult } from '../../types/hospital';
+import type {
+  CapableHospitalResult,
+  EmergencyHospital,
+} from '../../types/hospital';
 import type { Language } from '../../types/stroke';
 import { HospitalFinder } from '../HospitalFinder';
 
@@ -38,6 +41,8 @@ export interface EmergencyEscalationViewProps {
   headingRef: RefObject<HTMLHeadingElement | null>;
   triageEpisodeId: number;
   topHospital: RankedHospital | CapableHospitalResult | undefined;
+  hospitalsData?: readonly EmergencyHospital[] | undefined;
+  onCityDistrictActive?: ((districtCode: string) => void) | undefined;
   onTopHospitalChange: (
     hospital: RankedHospital | CapableHospitalResult | undefined,
   ) => void;
@@ -65,6 +70,8 @@ export function EmergencyEscalationView({
   headingRef,
   triageEpisodeId,
   topHospital,
+  hospitalsData,
+  onCityDistrictActive,
   onTopHospitalChange,
   onLaunchCoach,
   onAnnounce,
@@ -288,6 +295,8 @@ export function EmergencyEscalationView({
       <HospitalFinder
         language={language}
         triageVector={vector}
+        hospitalsData={hospitalsData}
+        onCityDistrictActive={onCityDistrictActive}
         onTopHospitalChange={onTopHospitalChange}
       />
 

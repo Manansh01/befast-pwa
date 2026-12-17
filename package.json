@@ -26,6 +26,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "ingest:india": "node scripts/ingest-india-hospitals.mjs",
     "validate:hospitals": "node scripts/validate-hospitals.mjs",
     "prebuild": "node scripts/validate-hospitals.mjs",
     "build": "vite build",

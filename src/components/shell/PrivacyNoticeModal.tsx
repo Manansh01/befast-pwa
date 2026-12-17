@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download, PhoneCall, ShieldAlert, Trash2, X } from 'lucide-react';
+import { clearPranaIndexedDb } from '../../db/pranaDb';
 import { AMBULANCE_TEL_URI } from '../../constants/app';
 import { I18N } from '../../data/i18n';
 import { PRANA_COPY } from '../../data/pranaCopy';
@@ -74,6 +75,7 @@ export function PrivacyNoticeModal({
       return;
     }
     wipeAllLocalUserData();
+    void clearPranaIndexedDb();
     setWiped(true);
     setConfirmWipe(false);
     onWipeComplete();

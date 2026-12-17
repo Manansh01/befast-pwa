@@ -31,12 +31,14 @@ const LazyStrokePassportCard = lazy(() =>
 
 import { STORAGE_KEYS } from './constants/app';
 import { I18N } from './data/i18n';
+import { INDIA_HOSPITALS } from './data/indiaHospitals';
 import {
   getCityById,
   getLastCityId,
   getLocalizedCityName,
 } from './data/locations';
 import { PRANA_COPY } from './data/pranaCopy';
+import { queryHospitalsFromDb, saveProfileToDb } from './db/pranaDb';
 import type { RankedHospital } from './engine/hospitalRanker';
 import { BEFAST_DOMAINS, type TriageOutcome } from './engine/triageEngine';
 import { usePwaLifecycle } from './hooks/usePwaLifecycle';
@@ -45,6 +47,13 @@ import { useTheme } from './hooks/useTheme';
 import { useViewTransition } from './hooks/viewTransition';
 import { useWakeLock } from './hooks/useWakeLock';
 import { evaluatePCDM } from './lib/pcdm';
+import {
+  dispatchPreAlertOfflineFirst,
+  flushOutboxQueue,
+  initializeOfflineHospitals,
+  retractPreAlertOfflineFirst,
+  syncDistrictDelta,
+} from './services/syncEngine';
 import type {
   AgeGroup,
   ClinicalTriageVector,
@@ -54,9 +63,12 @@ import type {
   SymptomFusionDecision,
   TriState,
 } from './types/emergency';
-import type { CapableHospitalResult } from './types/hospital';
+import type {
+  CapableHospitalResult,
+  EmergencyHospital,
+} from './types/hospital';
 import type { MedicalProfile } from './types/passport';
-import type { CallerSessionState } from './types/prealert';
+import type { CallerSessionState, PreAlertPayload } from './types/prealert';
 import type { BefastDomain, Language } from './types/stroke';
 import {
   isHapticsSupported,
@@ -197,9 +209,12 @@ export default function App() {
 
   // Hold-3s emergency pre-alert & 10s retract safety window
   const [preAlertActive, setPreAlertActive] = useState<boolean>(false);
+  const [activePreAlertId, setActivePreAlertId] = useState<string | null>(null);
   const [retractSecondsLeft, setRetractSecondsLeft] = useState<number | null>(
     null,
   );
+  const [dbHospitals, setDbHospitals] =
+    useState<readonly EmergencyHospital[]>(INDIA_HOSPITALS);
 
   // 4-category triage, Live Coach, and GH-CWR hospital state
   const [activeCategory, setActiveCategory] =
@@ -250,6 +265,52 @@ export default function App() {
       'serviceWorker' in navigator &&
       navigator.serviceWorker.controller !== null) ||
     (activeCity?.hasHospitalData ?? true);
+
+  const activeDistrictCode = activeCity?.districtCode ?? 'MH-PUN';
+
+  useEffect(() => {
+    let cancelled = false;
+    void initializeOfflineHospitals()
+      .then((rows) => {
+        if (!cancelled && rows.length > 0) {
+          setDbHospitals(rows);
+        }
+        return syncDistrictDelta(activeDistrictCode);
+      })
+      .then(async (syncResult) => {
+        if (!cancelled && syncResult.syncedCount > 0) {
+          const updated = await queryHospitalsFromDb();
+          if (!cancelled && updated.length > 0) {
+            setDbHospitals(updated);
+          }
+        }
+      })
+      .catch(() => {
+        // Silent deterministic offline fallback preserves INDIA_HOSPITALS.
+      });
+
+    const handleOnline = () => {
+      void flushOutboxQueue().catch(() => {});
+    };
+    window.addEventListener('online', handleOnline);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('online', handleOnline);
+    };
+  }, [activeDistrictCode]);
+
+  const handleDistrictSync = useCallback(async (districtCode: string) => {
+    const res = await syncDistrictDelta(districtCode).catch(() => ({
+      syncedCount: 0,
+      source: 'offline_idb' as const,
+    }));
+    if (res.syncedCount > 0) {
+      const updated = await queryHospitalsFromDb();
+      if (updated.length > 0) {
+        setDbHospitals(updated);
+      }
+    }
+  }, []);
 
   useEffect(() => {
     try {
@@ -317,18 +378,57 @@ export default function App() {
     const saved = saveMedicalProfile(next);
     setMedicalProfile(saved);
     setOnBloodThinners(saved.onBloodThinners);
+    void saveProfileToDb(saved);
   }, []);
 
   const handleHoldTriggered = useCallback(() => {
+    const alertId =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `alert-${Date.now()}`;
     setPreAlertActive(true);
+    setActivePreAlertId(alertId);
     setRetractSecondsLeft(10);
     setLiveAnnouncement(pranaCopy.home.dispatchedBanner);
-  }, [pranaCopy.home.dispatchedBanner]);
+
+    const payload: PreAlertPayload = {
+      alertId,
+      targetHospitalId: topHospital?.id ?? '',
+      targetHospitalName: topHospital?.name ?? 'Nearest 108 Receiving ER',
+      cityId: activeCityId,
+      emergencyType: pcdmVector?.category ?? activeCategory,
+      acuityTier: pcdmVector?.acuityTier ?? 'RESUSCITATION_IMMEDIATE',
+      clinicalFlags: pcdmVector?.clinicalFlags ?? ['HOLD_3S_PANIC_PREALERT'],
+      erBriefingSummary:
+        pcdmVector?.erBriefingSummary ??
+        'Prana 108 3-second Hold Panic Pre-Alert dispatched from bystander.',
+      timelineEvents: [],
+      isTrainingDemo: trainingDemoMode,
+      createdAtIso: new Date().toISOString(),
+    };
+    void dispatchPreAlertOfflineFirst(
+      payload,
+      callerSession.isOtpVerified,
+    ).catch(() => {});
+  }, [
+    activeCategory,
+    activeCityId,
+    callerSession.isOtpVerified,
+    pcdmVector,
+    pranaCopy.home.dispatchedBanner,
+    topHospital,
+    trainingDemoMode,
+  ]);
 
   const handleRetractPreAlert = useCallback(() => {
+    const retractId = activePreAlertId;
     setPreAlertActive(false);
+    setActivePreAlertId(null);
     setRetractSecondsLeft(null);
-  }, []);
+    if (retractId) {
+      void retractPreAlertOfflineFirst(retractId).catch(() => {});
+    }
+  }, [activePreAlertId]);
 
   const handleSelectCategory = useCallback(
     (
@@ -629,8 +729,10 @@ export default function App() {
                   legacyOutcome={outcome}
                   headingRef={escalateHeadingRef}
                   triageEpisodeId={triageEpisodeId}
+                  hospitalsData={dbHospitals}
                   topHospital={topHospital}
                   onTopHospitalChange={setTopHospital}
+                  onCityDistrictActive={(code) => void handleDistrictSync(code)}
                   onLaunchCoach={(coach) => handleOpenCoach(coach, pcdmVector)}
                   onAnnounce={setLiveAnnouncement}
                   onStartOver={handleStartOver}
@@ -641,7 +743,9 @@ export default function App() {
                 <HospitalFinder
                   language={language}
                   triageVector={pcdmVector ?? undefined}
+                  hospitalsData={dbHospitals}
                   onTopHospitalChange={setTopHospital}
+                  onCityDistrictActive={(code) => void handleDistrictSync(code)}
                 />
               )}
 

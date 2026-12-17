@@ -5,12 +5,18 @@ import type {
   SupportedLanguage,
   SymptomAssistPrior,
 } from '../types/emergency';
+import { getSupabaseUrl, isSupabaseConfigured } from './supabaseClient';
 
 const metaEnv = (
   import.meta as ImportMeta & { env?: Record<string, string | undefined> }
 ).env;
-const SUPABASE_ASSIST_URL: string =
+const EXPLICIT_ASSIST_URL: string =
   metaEnv?.VITE_TRIAGE_ASSIST_URL?.trim() ?? '';
+const SUPABASE_ASSIST_URL: string =
+  EXPLICIT_ASSIST_URL ||
+  (isSupabaseConfigured()
+    ? `${getSupabaseUrl()}/functions/v1/triage-assist`
+    : '');
 
 function isUnitRange(n: unknown): n is number {
   return typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 1;

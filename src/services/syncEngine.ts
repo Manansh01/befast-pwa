@@ -1,0 +1,209 @@
+import { INDIA_HOSPITALS } from '../data/indiaHospitals';
+import {
+  enqueueOutboxItem,
+  getDistrictSyncMeta,
+  listPendingOutbox,
+  markOutboxStatus,
+  queryHospitalsFromDb,
+  seedDatabaseIfEmpty,
+  upsertHospitalsDelta,
+} from '../db/pranaDb';
+import type {
+  EmergencyHospital,
+  HospitalSubmissionPayload,
+  HospitalVerificationReport,
+} from '../types/hospital';
+import type { PreAlertPayload, PreAlertRecord } from '../types/prealert';
+import {
+  getSupabaseAccessToken,
+  invokeSupabaseFunction,
+  isSupabaseConfigured,
+} from './supabaseClient';
+
+interface HospitalsSyncResponse {
+  districtCode: string;
+  cursorIso: string;
+  hospitals: EmergencyHospital[];
+}
+
+export async function initializeOfflineHospitals(): Promise<
+  EmergencyHospital[]
+> {
+  await seedDatabaseIfEmpty(INDIA_HOSPITALS);
+  return queryHospitalsFromDb();
+}
+
+export async function syncDistrictDelta(
+  districtCode: string,
+): Promise<{ syncedCount: number; source: 'network_delta' | 'offline_idb' }> {
+  if (!districtCode || !isSupabaseConfigured()) {
+    return { syncedCount: 0, source: 'offline_idb' };
+  }
+
+  const meta = await getDistrictSyncMeta(districtCode);
+  const query: Record<string, string> = { district_code: districtCode };
+  if (meta?.lastSyncedAtIso) {
+    query.since = meta.lastSyncedAtIso;
+  }
+
+  const res = await invokeSupabaseFunction<HospitalsSyncResponse>(
+    'hospitals-sync',
+    { method: 'GET', query },
+  );
+
+  if (res.data && Array.isArray(res.data.hospitals)) {
+    await upsertHospitalsDelta(
+      districtCode,
+      res.data.hospitals,
+      res.data.cursorIso || new Date().toISOString(),
+    );
+    return {
+      syncedCount: res.data.hospitals.length,
+      source: 'network_delta',
+    };
+  }
+
+  return { syncedCount: 0, source: 'offline_idb' };
+}
+
+export async function dispatchPreAlertOfflineFirst(
+  payload: PreAlertPayload,
+  isOtpVerified: boolean,
+): Promise<PreAlertRecord> {
+  const ref = `PRANA-${payload.alertId.slice(0, 6).toUpperCase()}`;
+
+  if (payload.isTrainingDemo) {
+    return {
+      ...payload,
+      referenceCode: ref,
+      status: 'demo_simulated',
+    };
+  }
+
+  if (isSupabaseConfigured() && isOtpVerified && getSupabaseAccessToken()) {
+    const res = await invokeSupabaseFunction<{
+      referenceCode: string;
+      status: PreAlertRecord['status'];
+      anomalyHoldVerify?: boolean;
+    }>('pre-alert', {
+      method: 'POST',
+      body: payload as unknown as Record<string, unknown>,
+    });
+
+    if (res.data) {
+      return {
+        ...payload,
+        referenceCode: res.data.referenceCode || ref,
+        status: res.data.status,
+        ...(res.data.anomalyHoldVerify ? { anomalyHoldVerify: true } : {}),
+      };
+    }
+  }
+
+  // Offline / unconfigured / slow fallback -> queue reliably in IndexedDB outbox
+  await enqueueOutboxItem(
+    'pre_alert',
+    payload as unknown as Record<string, unknown>,
+    payload.createdAtIso,
+  );
+  return {
+    ...payload,
+    referenceCode: ref,
+    status: 'queued_offline',
+  };
+}
+
+export async function retractPreAlertOfflineFirst(
+  alertId: string,
+): Promise<boolean> {
+  if (isSupabaseConfigured() && getSupabaseAccessToken()) {
+    const res = await invokeSupabaseFunction('pre-alert', {
+      method: 'PATCH',
+      body: { alertId, action: 'retract' },
+    });
+    return res.error === null;
+  }
+  return true;
+}
+
+export async function submitHospitalOfflineFirst(
+  payload: HospitalSubmissionPayload & {
+    districtCode?: string;
+    stateCode?: string;
+  },
+): Promise<{ status: 'submitted' | 'queued_offline'; hospitalId?: string }> {
+  if (isSupabaseConfigured() && getSupabaseAccessToken()) {
+    const res = await invokeSupabaseFunction<{ hospital: { id: string } }>(
+      'hospital-submit',
+      {
+        method: 'POST',
+        body: payload as unknown as Record<string, unknown>,
+      },
+    );
+    if (res.data?.hospital?.id) {
+      return { status: 'submitted', hospitalId: res.data.hospital.id };
+    }
+  }
+
+  await enqueueOutboxItem(
+    'hospital_submit',
+    payload as unknown as Record<string, unknown>,
+  );
+  return { status: 'queued_offline' };
+}
+
+export async function verifyHospitalOfflineFirst(
+  report: HospitalVerificationReport & {
+    reporterLat?: number;
+    reporterLng?: number;
+  },
+): Promise<{ status: 'submitted' | 'queued_offline' }> {
+  if (isSupabaseConfigured() && getSupabaseAccessToken()) {
+    const res = await invokeSupabaseFunction('hospital-verify', {
+      method: 'POST',
+      body: report as unknown as Record<string, unknown>,
+    });
+    if (res.error === null) {
+      return { status: 'submitted' };
+    }
+  }
+
+  await enqueueOutboxItem(
+    'hospital_verify',
+    report as unknown as Record<string, unknown>,
+  );
+  return { status: 'queued_offline' };
+}
+
+/** Replays pending offline outbox items once online + OTP session exists. */
+export async function flushOutboxQueue(): Promise<number> {
+  if (!isSupabaseConfigured() || !getSupabaseAccessToken()) {
+    return 0;
+  }
+  const pending = await listPendingOutbox();
+  let flushed = 0;
+
+  for (const item of pending) {
+    const fnName =
+      item.type === 'pre_alert'
+        ? 'pre-alert'
+        : item.type === 'hospital_submit'
+          ? 'hospital-submit'
+          : item.type === 'hospital_verify'
+            ? 'hospital-verify'
+            : null;
+    if (!fnName) continue;
+
+    const res = await invokeSupabaseFunction(fnName, {
+      method: 'POST',
+      body: item.payload,
+    });
+    if (res.error === null) {
+      await markOutboxStatus(item.id, 'synced');
+      flushed += 1;
+    } else if (res.status >= 400 && res.status < 500) {
+      await markOutboxStatus(item.id, 'failed', res.error);
+    }
+  }
+  return flushed;
+}

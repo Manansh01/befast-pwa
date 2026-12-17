@@ -55,9 +55,11 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: 'Method not allowed' }, 405);
   }
 
-  const geminiKey = Deno.env.get('GEMINI_API_KEY') ?? '';
+  const geminiKey = (Deno.env.get('GEMINI_API_KEY') ?? '')
+    .trim()
+    .replace(/^['"]|['"]$/g, '');
   if (!geminiKey) {
-    return jsonResponse({ fallback: true }, 200);
+    return jsonResponse({ fallback: true, fallbackReason: 'missing_key' }, 200);
   }
 
   const body = await readBoundedJson(req);
@@ -93,7 +95,7 @@ Deno.serve(async (req: Request) => {
         generationConfig: {
           responseMimeType: 'application/json',
           temperature: 0.1,
-          maxOutputTokens: 280,
+          maxOutputTokens: 512,
           thinkingConfig: { thinkingBudget: 0 },
           responseSchema: {
             type: 'OBJECT',
@@ -129,7 +131,10 @@ Deno.serve(async (req: Request) => {
     });
 
     if (!res.ok) {
-      return jsonResponse({ fallback: true }, 200);
+      return jsonResponse(
+        { fallback: true, fallbackReason: `gemini_http_${res.status}` },
+        200,
+      );
     }
 
     const geminiJson = (await res.json()) as {
@@ -139,12 +144,22 @@ Deno.serve(async (req: Request) => {
     };
     const rawText = geminiJson.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!rawText) {
-      return jsonResponse({ fallback: true }, 200);
+      return jsonResponse(
+        { fallback: true, fallbackReason: 'empty_candidate' },
+        200,
+      );
     }
 
-    const parsed = JSON.parse(rawText) as Record<string, unknown>;
+    const cleanedJsonText = rawText
+      .replace(/^```json\s*/i, '')
+      .replace(/```$/i, '')
+      .trim();
+    const parsed = JSON.parse(cleanedJsonText) as Record<string, unknown>;
     if (parsed.fallback === true) {
-      return jsonResponse({ fallback: true }, 200);
+      return jsonResponse(
+        { fallback: true, fallbackReason: 'model_requested_fallback' },
+        200,
+      );
     }
     const rawScores = (parsed.scores ?? {}) as Record<string, unknown>;
     const flags = Array.isArray(parsed.detectedFlags)
@@ -169,8 +184,15 @@ Deno.serve(async (req: Request) => {
       ...(clinicalSummary ? { clinicalSummary } : {}),
       ...(keyActionNote ? { keyActionNote } : {}),
     });
-  } catch {
-    return jsonResponse({ fallback: true }, 200);
+  } catch (err) {
+    const isAbort = err instanceof Error && err.name === 'AbortError';
+    return jsonResponse(
+      {
+        fallback: true,
+        fallbackReason: isAbort ? 'timeout_2200ms' : 'parse_or_fetch_error',
+      },
+      200,
+    );
   } finally {
     clearTimeout(timeout);
   }

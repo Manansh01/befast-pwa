@@ -1,3 +1,5 @@
+import { evaluateBefastCompat } from '../lib/pcdm';
+import type { ClinicalTriageVector } from '../types/emergency';
 import type {
   BefastAnswer,
   BefastDomain,
@@ -53,10 +55,16 @@ export function evaluateBefast(responses: BefastResponses): TriageOutcome {
     }
   }
 
-  if (positiveSigns.length > 0) {
+  const vector: ClinicalTriageVector = evaluateBefastCompat(responses, null);
+  const escalateImmediately = vector.severity === 'EMERGENCY_ESCALATE';
+
+  if (
+    positiveSigns.length > 0 ||
+    vector.clinicalFlags.includes('BEFAST_POSITIVE')
+  ) {
     return {
-      severity: 'EMERGENCY_ESCALATE',
-      escalateImmediately: true,
+      severity: vector.severity,
+      escalateImmediately,
       positiveSigns,
       unsureSigns,
       showAmbulance108: true,
@@ -65,10 +73,13 @@ export function evaluateBefast(responses: BefastResponses): TriageOutcome {
     };
   }
 
-  if (unsureSigns.length > 0) {
+  if (
+    unsureSigns.length > 0 ||
+    vector.clinicalFlags.includes('BEFAST_UNSURE_ESCALATION')
+  ) {
     return {
-      severity: 'EMERGENCY_ESCALATE',
-      escalateImmediately: true,
+      severity: vector.severity,
+      escalateImmediately,
       positiveSigns,
       unsureSigns,
       showAmbulance108: true,
@@ -78,8 +89,8 @@ export function evaluateBefast(responses: BefastResponses): TriageOutcome {
   }
 
   return {
-    severity: 'LOW_SUSPICION_MONITOR',
-    escalateImmediately: false,
+    severity: vector.severity,
+    escalateImmediately,
     positiveSigns,
     unsureSigns,
     showAmbulance108: true,

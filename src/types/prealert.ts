@@ -44,3 +44,42 @@ export interface CallerSessionState {
   falseAlertStrikes: number;
   cooldownUntilIso: string | null;
 }
+
+export type PreAlertSecurityDecision =
+  | 'ALLOW_FAST_DISPATCH'
+  | 'ANOMALY_HOLD_VERIFY'
+  | 'REQUIRE_OTP'
+  | 'BLOCK_COOLDOWN'
+  | 'DEMO_SIMULATED';
+
+export type ErFalseAlertFeedback =
+  | 'CONFIRMED_EMERGENCY'
+  | 'GENUINE_MISTAKE_NON_URGENT'
+  | 'MALICIOUS_FALSE_ALARM';
+
+export interface PreAlertSecurityInput {
+  caller: CallerSessionState;
+  targetHospitalId: string;
+  hospitalLat: number;
+  hospitalLng: number;
+  callerLat?: number;
+  callerLng?: number;
+  recentCallerAlerts15Min: number;
+  distinctAccountsTargetingHospital2Min: number;
+  totalAlertsTargetingHospital2Min: number;
+  isTrainingDemo: boolean;
+  nowIso: string;
+  /** Optional ER feedback when evaluating post-alert false-alarm strike escalation */
+  erFeedbackOutcome?: ErFalseAlertFeedback;
+}
+
+export interface PreAlertSecurityResult {
+  decision: PreAlertSecurityDecision;
+  anomalyHoldVerify: boolean;
+  updatedStrikeCount: number;
+  cooldownApplied: boolean;
+  cooldownUntilIso?: string | null;
+  updatedTrustTier?: TrustTier;
+  bypassTel108Gate: true;
+  reasons: string[];
+}

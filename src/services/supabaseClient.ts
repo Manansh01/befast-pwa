@@ -61,6 +61,8 @@ export async function invokeSupabaseFunction<T>(
     query?: Record<string, string>;
     body?: Record<string, unknown>;
     turnstileToken?: string | undefined;
+    timeoutMs?: number;
+    headers?: Record<string, string>;
   } = {},
 ): Promise<{ data: T | null; status: number; error: string | null }> {
   if (!isSupabaseConfigured()) {
@@ -84,15 +86,22 @@ export async function invokeSupabaseFunction<T>(
   if (options.turnstileToken) {
     headers['x-turnstile-token'] = options.turnstileToken;
   }
+  if (options.headers) {
+    Object.assign(headers, options.headers);
+  }
 
   const method = options.method ?? 'POST';
-  const res = await fetchWithTimeout(url, {
-    method,
-    headers,
-    ...(options.body && method !== 'GET'
-      ? { body: JSON.stringify(options.body) }
-      : {}),
-  });
+  const res = await fetchWithTimeout(
+    url,
+    {
+      method,
+      headers,
+      ...(options.body && method !== 'GET'
+        ? { body: JSON.stringify(options.body) }
+        : {}),
+    },
+    options.timeoutMs ?? TIMINGS_MS.networkTimeoutMs,
+  );
 
   if (!res) {
     return { data: null, status: 0, error: 'OFFLINE_OR_TIMEOUT' };

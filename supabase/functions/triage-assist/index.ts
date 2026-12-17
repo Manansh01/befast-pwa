@@ -73,7 +73,7 @@ Deno.serve(async (req: Request) => {
   const callerText = sanitizeNote(body.text, 600);
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 2200);
+  const timeout = setTimeout(() => controller.abort(), 3800);
 
   try {
     const prompt = [
@@ -86,24 +86,25 @@ Deno.serve(async (req: Request) => {
       `Caller text: "${callerText}"`,
     ].join('\n');
 
-    const primaryModel =
-      (Deno.env.get('GEMINI_MODEL') ?? '').trim().replace(/^['"]|['"]$/g, '') ||
-      'gemini-3.5-flash-lite';
-    const candidateModels =
-      primaryModel === 'gemini-3.8-flash'
-        ? ['gemini-3.8-flash']
-        : [primaryModel, 'gemini-3.8-flash'];
+    const envModel = (Deno.env.get('GEMINI_MODEL') ?? '')
+      .trim()
+      .replace(/^['"]|['"]$/g, '');
+    const defaultFallbacks = [
+      'gemini-3.1-flash-lite',
+      'gemini-2.5-flash-lite',
+      'gemini-2.5-flash',
+    ];
+    const candidateModels = Array.from(
+      new Set([...defaultFallbacks, ...(envModel ? [envModel] : [])]),
+    );
 
-    const requestBody = (model: string) =>
+    const requestBody = () =>
       JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
           responseMimeType: 'application/json',
           temperature: 0,
           maxOutputTokens: 320,
-          ...(model === 'gemini-3.8-flash'
-            ? { thinkingConfig: { thinkingLevel: 'low' } }
-            : {}),
           responseSchema: {
             type: 'OBJECT',
             required: [
@@ -138,19 +139,38 @@ Deno.serve(async (req: Request) => {
 
     let res: Response | null = null;
     let lastModel = candidateModels[0];
-    for (const model of candidateModels) {
+    const retryableStatuses = new Set([404, 429, 500, 502, 503, 504]);
+    for (let i = 0; i < candidateModels.length; i += 1) {
       if (controller.signal.aborted) break;
+      const model = candidateModels[i]!;
       lastModel = model;
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiKey)}`;
-      const attempt = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal,
-        body: requestBody(model),
+      const attemptController = new AbortController();
+      const onParentAbort = () => attemptController.abort();
+      controller.signal.addEventListener('abort', onParentAbort, {
+        once: true,
       });
-      res = attempt;
-      if (attempt.ok || attempt.status !== 404) {
-        break;
+      const perAttemptMs = i === 0 ? 3200 : 1800;
+      const attemptTimer = setTimeout(
+        () => attemptController.abort(),
+        perAttemptMs,
+      );
+      try {
+        const attempt = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: attemptController.signal,
+          body: requestBody(),
+        });
+        res = attempt;
+        if (attempt.ok || !retryableStatuses.has(attempt.status)) {
+          break;
+        }
+      } catch {
+        // Try next candidate model if overall budget allows
+      } finally {
+        clearTimeout(attemptTimer);
+        controller.signal.removeEventListener('abort', onParentAbort);
       }
     }
 

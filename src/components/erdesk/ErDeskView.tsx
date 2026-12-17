@@ -3,6 +3,8 @@ import {
   AlertTriangle,
   CheckCircle2,
   Hospital,
+  KeyRound,
+  LogOut,
   PlusCircle,
   RefreshCw,
   ShieldAlert,
@@ -11,8 +13,12 @@ import { M4_COPY } from '../../data/m4Copy';
 import {
   acknowledgeErDeskAlert,
   flagErDeskAlertFalse,
+  getErInstituteSession,
   loadErDeskAlerts,
+  loginErInstitute,
+  logoutErInstitute,
   type ErDeskAlertItem,
+  type ErInstituteSession,
 } from '../../services/syncEngine';
 import type { Language } from '../../types/stroke';
 
@@ -30,6 +36,12 @@ export function ErDeskView({ language, onExit }: ErDeskViewProps) {
   const [selectedBayById, setSelectedBayById] = useState<
     Record<string, string>
   >({});
+  const [instituteSession, setInstituteSession] =
+    useState<ErInstituteSession | null>(() => getErInstituteSession());
+  const [instituteIdInput, setInstituteIdInput] = useState<string>('');
+  const [passcodeInput, setPasscodeInput] = useState<string>('');
+  const [authLoading, setAuthLoading] = useState<boolean>(false);
+  const [authError, setAuthError] = useState<string | null>(null);
 
   const refreshQueue = useCallback(async () => {
     setLoading(true);
@@ -95,7 +107,33 @@ export function ErDeskView({ language, onExit }: ErDeskViewProps) {
     setAlerts((prev) => [sample, ...prev]);
   };
 
-  const hasLiveRemote = alerts.some((a) => a.source === 'supabase_live');
+  const handleInstituteLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthLoading(true);
+    setAuthError(null);
+    try {
+      const res = await loginErInstitute(instituteIdInput, passcodeInput);
+      if (!res.ok || !res.session) {
+        setAuthError(res.error ?? 'Invalid Institute ID or passcode');
+        return;
+      }
+      setInstituteSession(res.session);
+      setPasscodeInput('');
+      await refreshQueue();
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleInstituteLogout = () => {
+    logoutErInstitute();
+    setInstituteSession(null);
+    void refreshQueue();
+  };
+
+  const hasLiveRemote =
+    Boolean(instituteSession) ||
+    alerts.some((a) => a.source === 'supabase_live');
 
   return (
     <section
@@ -123,9 +161,81 @@ export function ErDeskView({ language, onExit }: ErDeskViewProps) {
           </div>
 
           <span className="rounded-full bg-[var(--tint-teal-bg)] px-3 py-1 text-[12px] font-bold text-[var(--tint-teal-fg)]">
-            {hasLiveRemote ? copy.adminBadge : copy.demoPreviewBadge}
+            {instituteSession
+              ? `${instituteSession.instituteName} (${instituteSession.instituteId})`
+              : hasLiveRemote
+                ? copy.adminBadge
+                : copy.demoPreviewBadge}
           </span>
         </div>
+
+        {instituteSession ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2">
+            <span className="text-[13px] font-bold text-[var(--tint-teal-fg)]">
+              Live ER DB Connected · {instituteSession.instituteName} (
+              {instituteSession.cityId})
+            </span>
+            <button
+              type="button"
+              onClick={handleInstituteLogout}
+              className="min-h-[40px] inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-[13px] font-bold text-[var(--text-primary)] cursor-pointer"
+            >
+              <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Sign Out</span>
+            </button>
+          </div>
+        ) : (
+          <form
+            onSubmit={(e) => void handleInstituteLogin(e)}
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 flex flex-col gap-2.5"
+          >
+            <div className="flex items-center gap-2 text-[14px] font-extrabold text-[var(--text-primary)]">
+              <KeyRound
+                className="h-4 w-4 text-[var(--tint-teal-fg)] shrink-0"
+                aria-hidden="true"
+              />
+              <span>Institute ER Desk Login</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input
+                type="text"
+                value={instituteIdInput}
+                onChange={(e) => setInstituteIdInput(e.target.value)}
+                placeholder="Institute ID (e.g. RUBY-PUN-01)"
+                aria-label="Institute Login ID"
+                className="min-h-[48px] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-[15px] font-semibold text-[var(--text-primary)]"
+              />
+              <input
+                type="password"
+                value={passcodeInput}
+                onChange={(e) => setPasscodeInput(e.target.value)}
+                placeholder="Institute Passcode"
+                aria-label="Institute Passcode"
+                className="min-h-[48px] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-[15px] font-semibold text-[var(--text-primary)]"
+              />
+            </div>
+            {authError && (
+              <p
+                role="alert"
+                className="m-0 text-[13px] font-bold text-[var(--accent-crimson)]"
+              >
+                {authError}
+              </p>
+            )}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[12px] text-[var(--text-secondary)]">
+                Demo IDs: <code>RUBY-PUN-01</code> / <code>PRANA-ER-DEMO</code>
+              </span>
+              <button
+                type="submit"
+                disabled={authLoading}
+                className="min-h-[48px] rounded-xl bg-[var(--tint-teal-fg)] px-4 py-2 text-[14px] font-extrabold text-white cursor-pointer"
+              >
+                {authLoading ? 'Signing in…' : 'Sign In to Live ER DB'}
+              </button>
+            </div>
+          </form>
+        )}
 
         <div className="flex flex-wrap items-center gap-2">
           <button

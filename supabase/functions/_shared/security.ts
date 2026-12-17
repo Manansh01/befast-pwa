@@ -8,7 +8,7 @@ export const MAX_BODY_BYTES = 16 * 1024; // 16 KB DoS body cap
 export const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers':
-    'authorization, x-client-info, apikey, content-type, x-turnstile-token, x-device-id',
+    'authorization, x-client-info, apikey, content-type, x-turnstile-token, x-device-id, x-er-token',
   'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
 };
 

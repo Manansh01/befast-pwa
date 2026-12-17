@@ -47,21 +47,6 @@ const LANGUAGE_NAMES: Record<string, string> = {
   mr: 'Marathi (Devanagari script)',
 };
 
-function sanitizeNote(v: unknown, maxLen: number): string {
-  if (typeof v !== 'string') return '';
-  return v
-    .replace(/[\r\n\t]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, maxLen);
-}
-
-const LANGUAGE_NAMES: Record<string, string> = {
-  en: 'English',
-  hi: 'Hindi (Devanagari script)',
-  mr: 'Marathi (Devanagari script)',
-};
-
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: CORS_HEADERS });

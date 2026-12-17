@@ -210,6 +210,69 @@ export async function flushOutboxQueue(): Promise<number> {
   return flushed;
 }
 
+export interface ErInstituteSession {
+  instituteId: string;
+  hospitalId: string | null;
+  instituteName: string;
+  cityId: string;
+  token: string;
+}
+
+let inMemoryErSession: ErInstituteSession | null = null;
+
+export function getErInstituteSession(): ErInstituteSession | null {
+  return inMemoryErSession;
+}
+
+export function logoutErInstitute(): void {
+  inMemoryErSession = null;
+}
+
+export async function loginErInstitute(
+  instituteId: string,
+  passcode: string,
+): Promise<{
+  ok: boolean;
+  session: ErInstituteSession | null;
+  error: string | null;
+}> {
+  const id = instituteId.trim();
+  if (!id || !passcode) {
+    return {
+      ok: false,
+      session: null,
+      error: 'Institute Login ID and passcode are required',
+    };
+  }
+  const res = await invokeSupabaseFunction<{
+    token?: string;
+    institute?: {
+      instituteId: string;
+      hospitalId: string | null;
+      instituteName: string;
+      cityId: string;
+    };
+  }>('er-desk', {
+    method: 'POST',
+    body: { instituteId: id, passcode },
+    timeoutMs: 5000,
+  });
+
+  if (res.error || !res.data?.token || !res.data?.institute) {
+    return {
+      ok: false,
+      session: null,
+      error: res.error ?? 'Invalid Institute ID or passcode',
+    };
+  }
+
+  inMemoryErSession = {
+    ...res.data.institute,
+    token: res.data.token,
+  };
+  return { ok: true, session: inMemoryErSession, error: null };
+}
+
 export interface ErDeskAlertItem {
   alertId: string;
   referenceCode: string;
@@ -247,6 +310,19 @@ function mapSupabaseRowToErDesk(row: SupabasePreAlertRow): ErDeskAlertItem {
 }
 
 export async function loadErDeskAlerts(): Promise<ErDeskAlertItem[]> {
+  if (inMemoryErSession) {
+    const res = await invokeSupabaseFunction<{
+      alerts?: SupabasePreAlertRow[];
+    }>('er-desk', {
+      method: 'GET',
+      headers: { 'x-er-token': inMemoryErSession.token },
+      timeoutMs: 5000,
+    });
+    if (res.data?.alerts) {
+      return res.data.alerts.map(mapSupabaseRowToErDesk);
+    }
+  }
+
   const remote = await fetchSupabasePreAlerts();
   if (remote && remote.length > 0) {
     return remote.map(mapSupabaseRowToErDesk);
@@ -285,6 +361,15 @@ export async function acknowledgeErDeskAlert(
   alertId: string,
   bay: string,
 ): Promise<boolean> {
+  if (inMemoryErSession) {
+    const res = await invokeSupabaseFunction('er-desk', {
+      method: 'PATCH',
+      headers: { 'x-er-token': inMemoryErSession.token },
+      body: { alertId, action: 'acknowledge', bay },
+      timeoutMs: 5000,
+    });
+    return res.error === null;
+  }
   if (isSupabaseConfigured() && getSupabaseAccessToken()) {
     const res = await invokeSupabaseFunction('pre-alert', {
       method: 'PATCH',
@@ -296,6 +381,15 @@ export async function acknowledgeErDeskAlert(
 }
 
 export async function flagErDeskAlertFalse(alertId: string): Promise<boolean> {
+  if (inMemoryErSession) {
+    const res = await invokeSupabaseFunction('er-desk', {
+      method: 'PATCH',
+      headers: { 'x-er-token': inMemoryErSession.token },
+      body: { alertId, action: 'flag_false' },
+      timeoutMs: 5000,
+    });
+    return res.error === null;
+  }
   if (isSupabaseConfigured() && getSupabaseAccessToken()) {
     const res = await invokeSupabaseFunction('pre-alert', {
       method: 'PATCH',

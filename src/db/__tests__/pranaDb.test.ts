@@ -176,4 +176,149 @@ describe('pranaDb offline store & delta sync operations', () => {
       (await queryHospitalsFromDb({ cityId: 'pune' })).length,
     ).toBeGreaterThanOrEqual(10);
   });
+
+  it('exercises IndexedDB upgrade, transactions, indexes, delta upserts, outbox & clear paths when window.indexedDB exists', async () => {
+    const stores = new Map<string, Map<string, unknown>>();
+    const makeStoreWrapper = (storeName: string) => {
+      if (!stores.has(storeName)) stores.set(storeName, new Map());
+      const map = stores.get(storeName)!;
+      const makeReq = <T>(result: T): IDBRequest<T> => {
+        const req = { result } as unknown as IDBRequest<T>;
+        queueMicrotask(() => {
+          (req.onsuccess as ((ev: Event) => void) | null)?.(
+            new Event('success'),
+          );
+        });
+        return req;
+      };
+      return {
+        put: (val: Record<string, unknown>) => {
+          const key = String(val.id ?? val.districtCode ?? 'primary');
+          map.set(key, val);
+        },
+        get: (key: string) => makeReq(map.get(key)),
+        getAll: () => makeReq(Array.from(map.values())),
+        count: () => makeReq(map.size),
+        clear: () => {
+          map.clear();
+        },
+        createIndex: () => ({}),
+        index: (idxName: string) => ({
+          getAll: (filterVal: string) => {
+            const field =
+              idxName === 'by_district'
+                ? 'districtCode'
+                : idxName === 'by_city'
+                  ? 'cityId'
+                  : 'stateCode';
+            const filtered = Array.from(map.values()).filter(
+              (r) => (r as Record<string, unknown>)[field] === filterVal,
+            );
+            return makeReq(filtered);
+          },
+        }),
+      };
+    };
+
+    const fakeDb = {
+      objectStoreNames: {
+        contains: (name: string) => stores.has(name),
+      },
+      createObjectStore: (name: string) => makeStoreWrapper(name),
+      transaction: (_names: string | string[]) => {
+        const tx = {} as IDBTransaction;
+        Object.defineProperty(tx, 'objectStore', {
+          value: (name: string) => makeStoreWrapper(name),
+        });
+        setTimeout(() => {
+          (tx.oncomplete as ((ev: Event) => void) | null)?.(
+            new Event('complete'),
+          );
+        }, 0);
+        return tx;
+      },
+      close: () => {},
+    };
+
+    Object.defineProperty(window, 'indexedDB', {
+      configurable: true,
+      value: {
+        open: () => {
+          const req = { result: fakeDb } as unknown as IDBOpenDBRequest;
+          queueMicrotask(() => {
+            (req.onupgradeneeded as ((ev: Event) => void) | null)?.(
+              new Event('upgradeneeded'),
+            );
+            (req.onsuccess as ((ev: Event) => void) | null)?.(
+              new Event('success'),
+            );
+          });
+          return req;
+        },
+      },
+    });
+
+    try {
+      const count = await seedDatabaseIfEmpty(INDIA_HOSPITALS);
+      expect(count).toBeGreaterThanOrEqual(332);
+      // Second seed short-circuits on existing count
+      expect(await seedDatabaseIfEmpty(INDIA_HOSPITALS)).toBe(count);
+
+      expect(
+        (await queryHospitalsFromDb({ districtCode: 'MH-PUN' })).length,
+      ).toBeGreaterThanOrEqual(10);
+      expect(
+        (await queryHospitalsFromDb({ cityId: 'pune' })).length,
+      ).toBeGreaterThanOrEqual(10);
+      expect(
+        (await queryHospitalsFromDb({ stateCode: 'MH' })).length,
+      ).toBeGreaterThan(10);
+
+      await upsertHospitalsDelta(
+        'MH-PUN',
+        [
+          {
+            id: 'idb-test-1',
+            name: 'IDB Hospital',
+            area: 'Shivajinagar',
+            cityId: 'pune',
+            districtCode: 'MH-PUN',
+            stateCode: 'MH',
+            lat: 18.53,
+            lng: 73.84,
+            emergencyPhone: '108',
+            strokeTier: 'primary',
+            capabilities: 'CT',
+            verified: false,
+          },
+        ],
+        '2026-12-17T12:00:00.000Z',
+      );
+      expect((await getDistrictSyncMeta('MH-PUN'))?.lastSyncedAtIso).toBe(
+        '2026-12-17T12:00:00.000Z',
+      );
+
+      await saveProfileToDb({
+        ...DEFAULT_MEDICAL_PROFILE,
+        fullName: 'IDB Test User',
+      });
+      expect((await loadProfileFromDb())?.fullName).toBe('IDB Test User');
+
+      const item = await enqueueOutboxItem('hospital_verify', {
+        hospitalId: 'idb-test-1',
+      });
+      expect((await listPendingOutbox()).some((o) => o.id === item.id)).toBe(
+        true,
+      );
+      await markOutboxStatus(item.id, 'failed', 'ERR');
+      expect(await listPendingOutbox()).toHaveLength(0);
+
+      await clearPranaIndexedDb();
+    } finally {
+      Object.defineProperty(window, 'indexedDB', {
+        configurable: true,
+        value: undefined,
+      });
+    }
+  });
 });

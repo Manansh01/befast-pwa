@@ -4,10 +4,11 @@ import {
   cleanup,
   fireEvent,
   render,
+  renderHook,
   screen,
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import App from '../App';
+import { usePwaLifecycle } from '../hooks/usePwaLifecycle';
 import { StrokePassportCard } from './StrokePassportCard';
 import type { TriageOutcome } from '../engine/triageEngine';
 
@@ -152,10 +153,10 @@ describe('UX touches: LKW timer, clipboard fallback, install banner', () => {
   });
 
   it('never shows install banner on step 1, shows on step 2, and remembers dismissal', async () => {
-    render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Skip intro' }));
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Start 60-second check' }),
+    const { result, rerender } = renderHook(
+      ({ pastFirst }: { pastFirst: boolean }) =>
+        usePwaLifecycle(pastFirst, true),
+      { initialProps: { pastFirst: false } },
     );
 
     const promptEvent = new Event('beforeinstallprompt', { cancelable: true });
@@ -168,25 +169,26 @@ describe('UX touches: LKW timer, clipboard fallback, install banner', () => {
       window.dispatchEvent(promptEvent);
     });
 
-    // Must not auto-show on step 1
-    expect(screen.queryByRole('button', { name: 'Install app' })).toBeNull();
+    // Must not expose install banner on home/step 1
+    expect(result.current.canShowInstallBanner).toBe(false);
 
-    // Advance to step 2
-    fireEvent.click(screen.getByRole('button', { name: 'No' }));
-    expect(screen.getByRole('button', { name: 'Install app' })).toBeTruthy();
+    // Advance past first step
+    rerender({ pastFirst: true });
+    expect(result.current.canShowInstallBanner).toBe(true);
 
     // Dismiss and verify persistence
-    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
-    expect(screen.queryByRole('button', { name: 'Install app' })).toBeNull();
+    act(() => {
+      result.current.dismissInstall();
+    });
+    expect(result.current.canShowInstallBanner).toBe(false);
     expect(window.localStorage.getItem('befast_install_dismissed')).toBe(
       'true',
     );
 
-    // Also verify Install app triggers prompt() and hides banner
-    cleanup();
+    // Also verify triggerInstall calls prompt() and clears banner
     window.localStorage.clear();
-    render(<App />);
     const promptFn = vi.fn().mockResolvedValue(undefined);
+    const secondHook = renderHook(() => usePwaLifecycle(true, true));
     const secondPrompt = new Event('beforeinstallprompt', { cancelable: true });
     Object.assign(secondPrompt, {
       prompt: promptFn,
@@ -195,15 +197,10 @@ describe('UX touches: LKW timer, clipboard fallback, install banner', () => {
     act(() => {
       window.dispatchEvent(secondPrompt);
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Skip intro' }));
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Start 60-second check' }),
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'No' }));
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Install app' }));
+      await secondHook.result.current.triggerInstall();
     });
     expect(promptFn).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole('button', { name: 'Install app' })).toBeNull();
+    expect(secondHook.result.current.canShowInstallBanner).toBe(false);
   });
 });

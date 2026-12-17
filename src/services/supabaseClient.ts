@@ -171,6 +171,47 @@ export async function verifySupabasePhoneOtp(
   }
 }
 
+export interface SupabasePreAlertRow {
+  alert_id: string;
+  reference_code: string;
+  target_hospital_id: string | null;
+  target_hospital_name: string | null;
+  city_id: string;
+  emergency_type: 'neuro' | 'cardiac' | 'airway' | 'trauma';
+  acuity_tier: string;
+  clinical_flags: string[];
+  er_briefing_summary: string;
+  status: string;
+  anomaly_hold_verify: boolean;
+  anomaly_reasons: string[];
+  acknowledged_bay: string | null;
+  created_at: string;
+}
+
+/** Queries live incoming ER pre-alerts (restricted by Supabase RLS to ER Admins or caller). */
+export async function fetchSupabasePreAlerts(): Promise<
+  SupabasePreAlertRow[] | null
+> {
+  if (!isSupabaseConfigured() || !inMemoryAccessToken) return null;
+  const res = await fetchWithTimeout(
+    `${SUPABASE_URL}/rest/v1/pre_alerts?order=created_at.desc&limit=25`,
+    {
+      method: 'GET',
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${inMemoryAccessToken}`,
+      },
+    },
+  );
+  if (!res || !res.ok) return null;
+  try {
+    const rows = (await res.json()) as SupabasePreAlertRow[];
+    return Array.isArray(rows) ? rows : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Inserts zero-PII opt-in Golden Hour metrics when connectivity permits. */
 export async function submitGoldenHourMetric(metric: {
   city_id: string;

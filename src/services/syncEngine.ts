@@ -15,9 +15,11 @@ import type {
 } from '../types/hospital';
 import type { PreAlertPayload, PreAlertRecord } from '../types/prealert';
 import {
+  fetchSupabasePreAlerts,
   getSupabaseAccessToken,
   invokeSupabaseFunction,
   isSupabaseConfigured,
+  type SupabasePreAlertRow,
 } from './supabaseClient';
 
 interface HospitalsSyncResponse {
@@ -206,4 +208,104 @@ export async function flushOutboxQueue(): Promise<number> {
     }
   }
   return flushed;
+}
+
+export interface ErDeskAlertItem {
+  alertId: string;
+  referenceCode: string;
+  emergencyType: 'neuro' | 'cardiac' | 'airway' | 'trauma';
+  acuityTier: string;
+  cityId: string;
+  targetHospitalName: string;
+  clinicalFlags: string[];
+  erBriefingSummary: string;
+  status: string;
+  anomalyHoldVerify: boolean;
+  anomalyReasons: string[];
+  acknowledgedBay?: string;
+  createdAtIso: string;
+  source: 'supabase_live' | 'local_outbox';
+}
+
+function mapSupabaseRowToErDesk(row: SupabasePreAlertRow): ErDeskAlertItem {
+  return {
+    alertId: row.alert_id,
+    referenceCode: row.reference_code,
+    emergencyType: row.emergency_type,
+    acuityTier: row.acuity_tier,
+    cityId: row.city_id,
+    targetHospitalName: row.target_hospital_name ?? '108 Dispatch ER',
+    clinicalFlags: row.clinical_flags ?? [],
+    erBriefingSummary: row.er_briefing_summary,
+    status: row.status,
+    anomalyHoldVerify: row.anomaly_hold_verify,
+    anomalyReasons: row.anomaly_reasons ?? [],
+    ...(row.acknowledged_bay ? { acknowledgedBay: row.acknowledged_bay } : {}),
+    createdAtIso: row.created_at,
+    source: 'supabase_live',
+  };
+}
+
+export async function loadErDeskAlerts(): Promise<ErDeskAlertItem[]> {
+  const remote = await fetchSupabasePreAlerts();
+  if (remote && remote.length > 0) {
+    return remote.map(mapSupabaseRowToErDesk);
+  }
+
+  const outbox = await listPendingOutbox();
+  return outbox
+    .filter((item) => item.type === 'pre_alert')
+    .map((item) => {
+      const p = item.payload;
+      const alertId = String(p.alertId ?? item.id);
+      return {
+        alertId,
+        referenceCode: `PRANA-${alertId.slice(0, 6).toUpperCase()}`,
+        emergencyType:
+          (p.emergencyType as ErDeskAlertItem['emergencyType']) ?? 'neuro',
+        acuityTier: String(p.acuityTier ?? 'HYPERACUTE_SPECIALTY'),
+        cityId: String(p.cityId ?? 'pune'),
+        targetHospitalName: String(
+          p.targetHospitalName ?? 'Nearest Receiving ER',
+        ),
+        clinicalFlags: Array.isArray(p.clinicalFlags)
+          ? p.clinicalFlags.map(String)
+          : [],
+        erBriefingSummary: String(p.erBriefingSummary ?? ''),
+        status: 'queued_offline',
+        anomalyHoldVerify: false,
+        anomalyReasons: [],
+        createdAtIso: item.createdAtIso,
+        source: 'local_outbox',
+      };
+    });
+}
+
+export async function acknowledgeErDeskAlert(
+  alertId: string,
+  bay: string,
+): Promise<boolean> {
+  if (isSupabaseConfigured() && getSupabaseAccessToken()) {
+    const res = await invokeSupabaseFunction('pre-alert', {
+      method: 'PATCH',
+      body: { alertId, action: 'acknowledge', bay },
+    });
+    return res.error === null;
+  }
+  return true;
+}
+
+export async function flagErDeskAlertFalse(alertId: string): Promise<boolean> {
+  if (isSupabaseConfigured() && getSupabaseAccessToken()) {
+    const res = await invokeSupabaseFunction('pre-alert', {
+      method: 'PATCH',
+      body: {
+        alertId,
+        action: 'flag_false',
+        erFeedbackOutcome: 'MALICIOUS_FALSE_ALARM',
+      },
+    });
+    return res.error === null;
+  }
+  return true;
 }

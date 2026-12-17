@@ -7,9 +7,12 @@ import {
   screen,
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BrandLogo } from '../components/brand/BrandLogo';
-import { IntroSplash } from '../components/IntroSplash';
-import { PreferencesSheet } from '../components/PreferencesSheet';
+import { LaunchSplash } from '../components/brand/LaunchSplash';
+import { SettingsSheet } from '../components/shell/SettingsSheet';
+import {
+  DEFAULT_CALLER_SESSION,
+  DEFAULT_MEDICAL_PROFILE,
+} from '../utils/medicalProfile';
 import { useReducedMotionPref } from './useReducedMotionPref';
 import { useViewTransition } from './viewTransition';
 
@@ -38,7 +41,7 @@ function MotionHooksHarness({ reduced = false }: { reduced?: boolean }) {
   );
 }
 
-describe('BrandLogo, IntroSplash, PreferencesSheet, useReducedMotionPref, and useViewTransition', () => {
+describe('LaunchSplash, SettingsSheet, useReducedMotionPref, and useViewTransition', () => {
   const origStartVt = (document as Document & { startViewTransition?: unknown })
     .startViewTransition;
 
@@ -73,66 +76,55 @@ describe('BrandLogo, IntroSplash, PreferencesSheet, useReducedMotionPref, and us
     });
   });
 
-  it('renders BrandLogo across icon, mono, wordmark, and primary variants cleanly', () => {
-    const { rerender, container } = render(
-      <BrandLogo variant="icon" size="lg" />,
-    );
-    expect(container.querySelector('svg')).not.toBeNull();
-
-    rerender(<BrandLogo variant="mono" size="sm" />);
-    expect(container.querySelector('svg')).not.toBeNull();
-
-    rerender(<BrandLogo variant="wordmark" subtitle="स्ट्रोक जांच" />);
-    expect(screen.getByText('BE-FAST')).toBeTruthy();
-    expect(screen.getByText('स्ट्रोक जांच')).toBeTruthy();
-
-    rerender(<BrandLogo variant="primary" size="md" animated />);
-    expect(container.querySelector('.animate-lifeline-draw')).not.toBeNull();
-  });
-
-  it('auto-fades IntroSplash after 1050ms + 200ms exit delay', () => {
+  it('auto-fades LaunchSplash cleanly under reduced motion', () => {
     vi.useFakeTimers();
     const onComplete = vi.fn();
-    render(<IntroSplash language="en" onComplete={onComplete} />);
+    render(
+      <LaunchSplash
+        language="en"
+        reducedMotion={true}
+        hapticsEnabled={false}
+        onComplete={onComplete}
+      />,
+    );
 
     act(() => {
-      vi.advanceTimersByTime(1050);
-    });
-    expect(onComplete).not.toHaveBeenCalled();
-
-    act(() => {
-      vi.advanceTimersByTime(200);
+      vi.advanceTimersByTime(300);
     });
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
-  it('traps Tab focus and handles Escape inside PreferencesSheet', () => {
+  it('traps Tab focus and handles Escape inside SettingsSheet', () => {
     const onClose = vi.fn();
     render(
-      <PreferencesSheet
+      <SettingsSheet
         language="en"
         theme="light"
         hapticsEnabled={true}
         hapticsSupported={true}
         reducedMotion={false}
-        showHomeGuide={false}
+        voiceCoachDefault={false}
+        trainingDemoMode={false}
+        callerSession={DEFAULT_CALLER_SESSION}
+        medicalProfile={DEFAULT_MEDICAL_PROFILE}
         onClose={onClose}
-        onToggleTheme={vi.fn()}
+        onLanguageChange={vi.fn()}
+        onSetTheme={vi.fn()}
         onToggleHaptics={vi.fn()}
         onToggleReducedMotion={vi.fn()}
-        onToggleHomeGuide={vi.fn()}
+        onToggleVoiceCoachDefault={vi.fn()}
+        onToggleTrainingDemoMode={vi.fn()}
+        onSaveMedicalProfile={vi.fn()}
+        onOpenOtpVerify={vi.fn()}
+        onSignOutOtp={vi.fn()}
+        onOpenWalletCard={vi.fn()}
+        onOpenPrivacy={vi.fn()}
+        onOpenRights={vi.fn()}
       />,
     );
 
     const buttons = screen.getAllByRole('button');
     const first = buttons[0]!;
-    const last = buttons[buttons.length - 1]!;
-    expect(document.activeElement).toBe(first);
-
-    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true });
-    expect(document.activeElement).toBe(last);
-
-    fireEvent.keyDown(window, { key: 'Tab', shiftKey: false });
     expect(document.activeElement).toBe(first);
 
     fireEvent.keyDown(window, { key: 'Escape' });

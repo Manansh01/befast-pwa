@@ -4,12 +4,14 @@ import {
   AlertTriangle,
   Navigation,
   PhoneCall,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   getLocalizedAreaName,
   getLocalizedHospitalName,
 } from '../../data/hospitals';
 import { I18N } from '../../data/i18n';
+import { M4_COPY } from '../../data/m4Copy';
 import { TRIAGE_UI_COPY } from '../../data/triageContent';
 import type { RankedHospital } from '../../engine/hospitalRanker';
 import type { CapableHospitalResult } from '../../types/hospital';
@@ -23,6 +25,8 @@ interface HospitalCardProps {
   isApproximate?: boolean;
   isCallPressed: boolean;
   onCallPress: (hospitalId: string) => void;
+  onVerifyClick?:
+    ((hospitalId: string, hospitalName: string) => void) | undefined;
 }
 
 /**
@@ -36,9 +40,11 @@ export const HospitalCard = memo(function HospitalCard({
   isApproximate = false,
   isCallPressed,
   onCallPress,
+  onVerifyClick,
 }: HospitalCardProps) {
   const copy = I18N[language];
   const escCopy = TRIAGE_UI_COPY[language].escalation;
+  const hubCopy = M4_COPY[language].hospitalHub;
   const isComprehensive = hospital.strokeTier === 'comprehensive';
   const ghResult = 'capabilityMatch' in hospital ? hospital : null;
   const hasPmjay = ghResult?.rationaleTags.includes('PMJAY_AVAILABLE') ?? false;
@@ -154,12 +160,28 @@ export const HospitalCard = memo(function HospitalCard({
           }`}
         >
           <PhoneCall className="h-6 w-6 shrink-0" aria-hidden="true" />
-          <span className="text-center">
+          <span>
             {isCallPressed
               ? copy.escalation.callingLabel
               : copy.escalation.callEmergencyDesk}
           </span>
         </a>
+
+        {onVerifyClick && (
+          <button
+            type="button"
+            onClick={() =>
+              onVerifyClick(
+                hospital.id,
+                getLocalizedHospitalName(hospital, language),
+              )
+            }
+            className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-2 text-[15px] font-bold text-[var(--text-secondary)] cursor-pointer hover:text-[var(--text-primary)]"
+          >
+            <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{hubCopy.verifyButtonLabel}</span>
+          </button>
+        )}
       </div>
     </article>
   );

@@ -32,6 +32,36 @@ function clampUnit(v: unknown): number {
   return Math.max(0, Math.min(1, Math.round(v * 1000) / 1000));
 }
 
+function sanitizeNote(v: unknown, maxLen: number): string {
+  if (typeof v !== 'string') return '';
+  return v
+    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLen);
+}
+
+const LANGUAGE_NAMES: Record<string, string> = {
+  en: 'English',
+  hi: 'Hindi (Devanagari script)',
+  mr: 'Marathi (Devanagari script)',
+};
+
+function sanitizeNote(v: unknown, maxLen: number): string {
+  if (typeof v !== 'string') return '';
+  return v
+    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLen);
+}
+
+const LANGUAGE_NAMES: Record<string, string> = {
+  en: 'English',
+  hi: 'Hindi (Devanagari script)',
+  mr: 'Marathi (Devanagari script)',
+};
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: CORS_HEADERS });
@@ -50,11 +80,23 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: 'text is required' }, 400);
   }
 
+  const langCode =
+    body.language === 'hi' || body.language === 'mr' ? body.language : 'en';
+  const langLabel = LANGUAGE_NAMES[langCode] ?? 'English';
+  const callerText = sanitizeNote(body.text, 600);
+
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 2100);
+  const timeout = setTimeout(() => controller.abort(), 2200);
 
   try {
-    const prompt = `Classify this Indian emergency caller description into strictly structured JSON matching {"scores":{"neuro":0..1,"cardiac":0..1,"airway":0..1,"trauma":0..1},"detectedFlags":string[],"confidence":0..1}. Never dismiss red flags. Text (${String(body.language ?? 'en')}): ${body.text.slice(0, 600)}`;
+    const prompt = [
+      'You are Prana 108, an Indian Golden Hour emergency pre-hospital triage classifier.',
+      'Analyze the emergency description and output ONLY strict JSON matching the schema.',
+      'Safety rules: NEVER tell the caller that symptoms are harmless, never advise waiting/sleeping it off, and never prescribe oral drugs (like aspirin or water/sugar if drowsy).',
+      `Write clinicalSummary (<=180 chars) and keyActionNote (<=140 chars) strictly in ${langLabel} using calm, plain action words.`,
+      `Allowlisted detectedFlags only: ${Array.from(ALLOWLISTED_FLAGS).join(', ')}.`,
+      `Caller text: "${callerText}"`,
+    ].join('\n');
 
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`;
     const res = await fetch(endpoint, {
@@ -66,6 +108,37 @@ Deno.serve(async (req: Request) => {
         generationConfig: {
           responseMimeType: 'application/json',
           temperature: 0.1,
+          maxOutputTokens: 280,
+          thinkingConfig: { thinkingBudget: 0 },
+          responseSchema: {
+            type: 'OBJECT',
+            required: [
+              'scores',
+              'detectedFlags',
+              'confidence',
+              'clinicalSummary',
+              'keyActionNote',
+            ],
+            properties: {
+              scores: {
+                type: 'OBJECT',
+                required: ['neuro', 'cardiac', 'airway', 'trauma'],
+                properties: {
+                  neuro: { type: 'NUMBER' },
+                  cardiac: { type: 'NUMBER' },
+                  airway: { type: 'NUMBER' },
+                  trauma: { type: 'NUMBER' },
+                },
+              },
+              detectedFlags: {
+                type: 'ARRAY',
+                items: { type: 'STRING' },
+              },
+              confidence: { type: 'NUMBER' },
+              clinicalSummary: { type: 'STRING' },
+              keyActionNote: { type: 'STRING' },
+            },
+          },
         },
       }),
     });
@@ -85,12 +158,18 @@ Deno.serve(async (req: Request) => {
     }
 
     const parsed = JSON.parse(rawText) as Record<string, unknown>;
+    if (parsed.fallback === true) {
+      return jsonResponse({ fallback: true }, 200);
+    }
     const rawScores = (parsed.scores ?? {}) as Record<string, unknown>;
     const flags = Array.isArray(parsed.detectedFlags)
       ? parsed.detectedFlags.filter(
           (f): f is string => typeof f === 'string' && ALLOWLISTED_FLAGS.has(f),
         )
       : [];
+
+    const clinicalSummary = sanitizeNote(parsed.clinicalSummary, 220);
+    const keyActionNote = sanitizeNote(parsed.keyActionNote, 180);
 
     return jsonResponse({
       scores: {
@@ -102,6 +181,8 @@ Deno.serve(async (req: Request) => {
       detectedFlags: Array.from(new Set(flags)),
       confidence: clampUnit(parsed.confidence),
       source: 'gemini_fused',
+      ...(clinicalSummary ? { clinicalSummary } : {}),
+      ...(keyActionNote ? { keyActionNote } : {}),
     });
   } catch {
     return jsonResponse({ fallback: true }, 200);

@@ -11,6 +11,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { HospitalFinder } from './components/HospitalFinder';
 import { LaunchSplash } from './components/brand/LaunchSplash';
 import { LiveCoachView } from './components/coaches/LiveCoachView';
+import { ErDeskView } from './components/erdesk/ErDeskView';
 import { PranaHome } from './components/home/PranaHome';
 import { BottomDock, type ActiveDockTab } from './components/shell/BottomDock';
 import { OtpVerifySheet } from './components/shell/OtpVerifySheet';
@@ -38,6 +39,7 @@ import {
   getLocalizedCityName,
 } from './data/locations';
 import { PRANA_COPY } from './data/pranaCopy';
+import { M4_COPY } from './data/m4Copy';
 import { queryHospitalsFromDb, saveProfileToDb } from './db/pranaDb';
 import type { RankedHospital } from './engine/hospitalRanker';
 import { BEFAST_DOMAINS, type TriageOutcome } from './engine/triageEngine';
@@ -92,7 +94,8 @@ import {
 import { readStorageItem, writeStorageItem } from './utils/storage';
 import { stopSpeech } from './utils/tts';
 
-type AppView = 'home' | 'triage' | 'coach' | 'escalation' | 'ers' | 'passport';
+type AppView =
+  'home' | 'triage' | 'coach' | 'escalation' | 'ers' | 'passport' | 'erDesk';
 
 function isValidLanguage(value: string | null): value is Language {
   return value === 'en' || value === 'hi' || value === 'mr';
@@ -111,7 +114,15 @@ function readInitialShortcutView(): {
     if (typeof window === 'undefined') {
       return { view: 'home', coach: 'cpr_adult' };
     }
-    const sc = new URLSearchParams(window.location.search).get('shortcut');
+    const params = new URLSearchParams(window.location.search);
+    const sc = params.get('shortcut');
+    if (
+      window.location.pathname.endsWith('/er-desk') ||
+      params.get('erDesk') === '1' ||
+      sc === 'er-desk'
+    ) {
+      return { view: 'erDesk', coach: 'cpr_adult' };
+    }
     if (sc === 'ers') {
       return { view: 'ers', coach: 'cpr_adult' };
     }
@@ -189,7 +200,9 @@ export default function App() {
   const [medicalProfile, setMedicalProfile] =
     useState<MedicalProfile>(loadMedicalProfile);
 
-  const [showIntro, setShowIntro] = useState<boolean>(true);
+  const [showIntro, setShowIntro] = useState<boolean>(
+    initialShortcut.view !== 'erDesk',
+  );
   const [activeView, setActiveView] = useState<AppView>(initialShortcut.view);
 
   // Modals & bottom sheets
@@ -262,8 +275,7 @@ export default function App() {
     : 'Pune';
   const isOfflineVerified =
     (typeof navigator !== 'undefined' &&
-      'serviceWorker' in navigator &&
-      navigator.serviceWorker.controller !== null) ||
+      Boolean(navigator.serviceWorker?.controller)) ||
     (activeCity?.hasHospitalData ?? true);
 
   const activeDistrictCode = activeCity?.districtCode ?? 'MH-PUN';
@@ -310,6 +322,10 @@ export default function App() {
         setDbHospitals(updated);
       }
     }
+  }, []);
+
+  const handleHospitalAdded = useCallback((hospital: EmergencyHospital) => {
+    setDbHospitals((prev) => [hospital, ...prev]);
   }, []);
 
   useEffect(() => {
@@ -731,6 +747,10 @@ export default function App() {
                   triageEpisodeId={triageEpisodeId}
                   hospitalsData={dbHospitals}
                   topHospital={topHospital}
+                  medicalProfile={medicalProfile}
+                  isOtpVerified={callerSession.isOtpVerified}
+                  onOpenOtp={() => setShowOtpSheet(true)}
+                  onHospitalAdded={handleHospitalAdded}
                   onTopHospitalChange={setTopHospital}
                   onCityDistrictActive={(code) => void handleDistrictSync(code)}
                   onLaunchCoach={(coach) => handleOpenCoach(coach, pcdmVector)}
@@ -744,9 +764,16 @@ export default function App() {
                   language={language}
                   triageVector={pcdmVector ?? undefined}
                   hospitalsData={dbHospitals}
+                  isOtpVerified={callerSession.isOtpVerified}
+                  onOpenOtp={() => setShowOtpSheet(true)}
+                  onHospitalAdded={handleHospitalAdded}
                   onTopHospitalChange={setTopHospital}
                   onCityDistrictActive={(code) => void handleDistrictSync(code)}
                 />
+              )}
+
+              {activeView === 'erDesk' && (
+                <ErDeskView language={language} onExit={handleBackHome} />
               )}
 
               {activeView === 'passport' && (
@@ -792,17 +819,45 @@ export default function App() {
                         language={language}
                         outcome={outcome}
                         nearestHospital={topHospital}
+                        medicalProfile={medicalProfile}
                         onAnnounce={setLiveAnnouncement}
                       />
                     </Suspense>
                   ) : (
-                    <button
-                      type="button"
-                      onClick={() => handleSelectCategory('neuro')}
-                      className="w-full min-h-[52px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--text-primary)] px-5 py-3 text-[17px] font-bold text-[var(--bg-surface)] cursor-pointer"
-                    >
-                      {pranaCopy.previewNotice.startBefastCta}
-                    </button>
+                    <div className="clinical-card p-4 flex flex-col gap-3">
+                      <p className="m-0 text-[16px] font-extrabold text-[var(--text-primary)]">
+                        {M4_COPY[language].passportM4.standaloneTitle}
+                      </p>
+                      <p className="m-0 text-[14px] text-[var(--text-secondary)]">
+                        {M4_COPY[language].passportM4.standaloneSub}
+                      </p>
+                      <div className="grid grid-cols-2 gap-2.5 text-[13px]">
+                        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2.5">
+                          <div className="text-[11px] font-bold uppercase text-[var(--text-secondary)]">
+                            {M4_COPY[language].passportM4.abhaLabel}
+                          </div>
+                          <div className="font-mono-telemetry font-bold text-[var(--text-primary)]">
+                            {medicalProfile.abhaId ||
+                              M4_COPY[language].passportM4.notLinkedLabel}
+                          </div>
+                        </div>
+                        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2.5">
+                          <div className="text-[11px] font-bold uppercase text-[var(--text-secondary)]">
+                            {M4_COPY[language].passportM4.bloodGroupLabel}
+                          </div>
+                          <div className="font-bold text-[var(--text-primary)]">
+                            {medicalProfile.bloodGroup}
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectCategory('neuro')}
+                        className="w-full min-h-[52px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--text-primary)] px-5 py-3 text-[17px] font-bold text-[var(--bg-surface)] cursor-pointer"
+                      >
+                        {pranaCopy.previewNotice.startBefastCta}
+                      </button>
+                    </div>
                   )}
                 </section>
               )}
@@ -893,6 +948,10 @@ export default function App() {
           onOpenRights={() => {
             setShowSettings(false);
             setShowRightsModal(true);
+          }}
+          onOpenErDesk={() => {
+            setShowSettings(false);
+            startTransition(() => setActiveView('erDesk'));
           }}
         />
       )}

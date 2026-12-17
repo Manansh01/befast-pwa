@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { LocateFixed, MapPin, ShieldAlert } from 'lucide-react';
+import { Building2, LocateFixed, MapPin, ShieldAlert } from 'lucide-react';
 import {
   AMBULANCE_TEL_URI,
   TIMINGS_MS,
@@ -7,7 +7,12 @@ import {
 } from '../constants/app';
 import { PUNE_HOSPITALS } from '../data/hospitals';
 import { I18N } from '../data/i18n';
-import { getCitySearchLabel, getLastCityId } from '../data/locations';
+import {
+  getCityById,
+  getCitySearchLabel,
+  getLastCityId,
+} from '../data/locations';
+import { M4_COPY } from '../data/m4Copy';
 import { TRIAGE_UI_COPY } from '../data/triageContent';
 import { evaluateGHCWR } from '../engine/gh-cwr';
 import {
@@ -24,12 +29,19 @@ import type {
 } from '../types/hospital';
 import type { Language } from '../types/stroke';
 import { HospitalCard } from './hospital/HospitalCard';
+import {
+  AddHospitalModal,
+  VerifyHospitalModal,
+} from './hospital/HospitalHubModals';
 import { CitySearch } from './location/CitySearch';
 
 interface HospitalFinderProps {
   language: Language;
   triageVector?: ClinicalTriageVector | undefined;
   hospitalsData?: readonly EmergencyHospital[] | undefined;
+  isOtpVerified?: boolean | undefined;
+  onOpenOtp?: (() => void) | undefined;
+  onHospitalAdded?: ((hospital: EmergencyHospital) => void) | undefined;
   onCityDistrictActive?: ((districtCode: string) => void) | undefined;
   onTopHospitalChange?:
     | ((hospital: RankedHospital | CapableHospitalResult | undefined) => void)
@@ -44,15 +56,24 @@ export function HospitalFinder({
   language,
   triageVector,
   hospitalsData,
+  isOtpVerified = false,
+  onOpenOtp,
+  onHospitalAdded,
   onCityDistrictActive,
   onTopHospitalChange,
 }: HospitalFinderProps) {
   const copy = I18N[language];
   const escCopy = TRIAGE_UI_COPY[language].escalation;
+  const hubCopy = M4_COPY[language].hospitalHub;
   const { status, coords, selectedCity, selectCity, retry, useMyLocation } =
     useGeolocation();
   const [showAll, setShowAll] = useState(false);
   const [preferPublicOrPmjay, setPreferPublicOrPmjay] = useState(false);
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [verifyTarget, setVerifyTarget] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
   const [pressedHospitalId, setPressedHospitalId] = useState<string | null>(
     null,
   );
@@ -250,19 +271,33 @@ export function HospitalFinder({
           onUseMyLocation={useMyLocation}
         />
 
-        {triageVector && (
-          <button
-            type="button"
-            aria-pressed={preferPublicOrPmjay}
-            onClick={() => setPreferPublicOrPmjay((prev) => !prev)}
-            className={`min-h-[48px] self-start inline-flex items-center gap-2 rounded-2xl border px-3.5 py-2 text-[14px] font-bold cursor-pointer ${
-              preferPublicOrPmjay
-                ? 'border-[var(--accent-emerald)] bg-[var(--tint-teal-bg)] text-[var(--tint-teal-fg)]'
-                : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)]'
-            }`}
-          >
-            <span>{escCopy.preferPmjayToggle}</span>
-          </button>
+        {(triageVector || isPanIndiaMode) && (
+          <div className="flex flex-wrap items-center gap-2">
+            {triageVector && (
+              <button
+                type="button"
+                aria-pressed={preferPublicOrPmjay}
+                onClick={() => setPreferPublicOrPmjay((prev) => !prev)}
+                className={`min-h-[48px] inline-flex items-center gap-2 rounded-2xl border px-3.5 py-2 text-[14px] font-bold cursor-pointer ${
+                  preferPublicOrPmjay
+                    ? 'border-[var(--accent-emerald)] bg-[var(--tint-teal-bg)] text-[var(--tint-teal-fg)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)]'
+                }`}
+              >
+                <span>{escCopy.preferPmjayToggle}</span>
+              </button>
+            )}
+            {isPanIndiaMode && (
+              <button
+                type="button"
+                onClick={() => setShowAddModal(true)}
+                className="min-h-[48px] inline-flex items-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2 text-[14px] font-bold text-[var(--text-primary)] cursor-pointer"
+              >
+                <Building2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{hubCopy.addHospitalCta}</span>
+              </button>
+            )}
+          </div>
         )}
 
         {showRetry && (
@@ -331,6 +366,11 @@ export function HospitalFinder({
                 isApproximate={status === 'coarse'}
                 isCallPressed={pressedHospitalId === hospital.id}
                 onCallPress={handleCallPress}
+                onVerifyClick={
+                  isPanIndiaMode
+                    ? (id, hospName) => setVerifyTarget({ id, name: hospName })
+                    : undefined
+                }
               />
             ))}
           </div>
@@ -347,6 +387,46 @@ export function HospitalFinder({
             </button>
           )}
         </>
+      )}
+
+      {showAddModal && (
+        <AddHospitalModal
+          language={language}
+          cityId={selectedCity?.id ?? recentCityId ?? 'pune'}
+          districtCode={
+            selectedCity?.districtCode ??
+            getCityById(recentCityId ?? 'pune')?.districtCode ??
+            'MH-PUN'
+          }
+          stateCode={
+            selectedCity?.stateCode ??
+            getCityById(recentCityId ?? 'pune')?.stateCode ??
+            'MH'
+          }
+          defaultLat={coords?.lat ?? selectedCity?.lat ?? 18.5204}
+          defaultLng={coords?.lng ?? selectedCity?.lng ?? 73.8567}
+          isOtpVerified={isOtpVerified}
+          onOpenOtp={() => {
+            setShowAddModal(false);
+            onOpenOtp?.();
+          }}
+          onHospitalAdded={(hosp) => onHospitalAdded?.(hosp)}
+          onClose={() => setShowAddModal(false)}
+        />
+      )}
+
+      {verifyTarget && (
+        <VerifyHospitalModal
+          language={language}
+          hospitalId={verifyTarget.id}
+          hospitalName={verifyTarget.name}
+          isOtpVerified={isOtpVerified}
+          onOpenOtp={() => {
+            setVerifyTarget(null);
+            onOpenOtp?.();
+          }}
+          onClose={() => setVerifyTarget(null)}
+        />
       )}
     </section>
   );

@@ -10,8 +10,10 @@ import {
 } from 'lucide-react';
 import { AMBULANCE_TEL_URI } from '../../constants/app';
 import { I18N } from '../../data/i18n';
+import { M4_COPY } from '../../data/m4Copy';
 import { TRIAGE_UI_COPY } from '../../data/triageContent';
 import { evaluateCMPSFL } from '../../engine/cmp-sfl';
+import { isSupabaseConfigured } from '../../services/supabaseClient';
 import { fetchOnlineSymptomPrior } from '../../services/triageAssistClient';
 import type {
   AgeGroup,
@@ -53,6 +55,7 @@ export function SymptomAssistantSheet({
 }: SymptomAssistantSheetProps) {
   const ui = TRIAGE_UI_COPY[language];
   const copy = ui.symptomAssistant;
+  const aiCopy = M4_COPY[language].symptomAi;
   const commonCopy = I18N[language];
 
   const [queryText, setQueryText] = useState(initialQuery);
@@ -63,6 +66,15 @@ export function SymptomAssistantSheet({
   const [onlinePrior, setOnlinePrior] = useState<SymptomAssistPrior | null>(
     null,
   );
+  const [resolvedAiKey, setResolvedAiKey] = useState<string>('');
+
+  const activeAiKey = `${language}:${submittedQuery.trim()}`;
+  const isAiChecking =
+    submittedQuery.trim().length > 0 &&
+    typeof navigator !== 'undefined' &&
+    navigator.onLine &&
+    isSupabaseConfigured() &&
+    resolvedAiKey !== activeAiKey;
 
   useEffect(() => {
     let cancelled = false;
@@ -73,11 +85,19 @@ export function SymptomAssistantSheet({
       };
     }
 
-    void fetchOnlineSymptomPrior(trimmed, language).then((prior) => {
-      if (!cancelled && prior) {
-        setOnlinePrior(prior);
-      }
-    });
+    const requestKey = `${language}:${trimmed}`;
+    void fetchOnlineSymptomPrior(trimmed, language)
+      .then((prior) => {
+        if (!cancelled) {
+          setOnlinePrior(prior);
+          setResolvedAiKey(requestKey);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setResolvedAiKey(requestKey);
+        }
+      });
 
     return () => {
       cancelled = true;
@@ -217,9 +237,11 @@ export function SymptomAssistantSheet({
             <span className="inline-flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wider text-[var(--tint-teal-fg)]">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               <span>
-                {decision.source === 'gemini_fused'
-                  ? copy.sourceAiFused
-                  : copy.sourceOffline}
+                {isAiChecking
+                  ? aiCopy.checkingLabel
+                  : decision.source === 'gemini_fused'
+                    ? copy.sourceAiFused
+                    : copy.sourceOffline}
               </span>
             </span>
             <span className="font-mono-telemetry text-[12px] font-bold text-[var(--text-secondary)]">
@@ -249,6 +271,25 @@ export function SymptomAssistantSheet({
               ))}
             </div>
           )}
+
+          {decision.source === 'gemini_fused' &&
+            (onlinePrior?.clinicalSummary || onlinePrior?.keyActionNote) && (
+              <div className="rounded-xl border border-[var(--accent-emerald)]/35 bg-[var(--tint-teal-bg)] p-2.5 flex flex-col gap-1">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--tint-teal-fg)]">
+                  {aiCopy.insightHeading}
+                </span>
+                {onlinePrior.clinicalSummary && (
+                  <p className="m-0 text-[13px] font-semibold text-[var(--text-primary)] leading-snug">
+                    {onlinePrior.clinicalSummary}
+                  </p>
+                )}
+                {onlinePrior.keyActionNote && (
+                  <p className="m-0 text-[12px] font-bold text-[var(--color-emergency-text)] leading-snug">
+                    {aiCopy.actionNoteLabel}: {onlinePrior.keyActionNote}
+                  </p>
+                )}
+              </div>
+            )}
         </div>
 
         {/* Instant Coach Action (CPR / Choking / Bleeding) */}

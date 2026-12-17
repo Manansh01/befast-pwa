@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { FileText } from 'lucide-react';
-import { TIMINGS_MS } from '../constants/app';
+import { FileText, RotateCw } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
+import { PASSPORT_LIMITS, TIMINGS_MS } from '../constants/app';
 import { I18N } from '../data/i18n';
+import { M4_COPY } from '../data/m4Copy';
 import type { RankedHospital } from '../engine/hospitalRanker';
 import type { TriageOutcome } from '../engine/triageEngine';
+import type { MedicalProfile } from '../types/passport';
 import type {
   BefastDomain,
   Language,
@@ -11,6 +14,7 @@ import type {
 } from '../types/stroke';
 import { copyTextToClipboard } from '../utils/clipboard';
 import { formatElapsedLastKnownWell } from '../utils/lkwTimer';
+import { loadMedicalProfile } from '../utils/medicalProfile';
 import {
   buildPassportPayload,
   buildSafeSmsUrl,
@@ -41,20 +45,26 @@ interface StrokePassportCardProps {
   language: Language;
   outcome: TriageOutcome;
   nearestHospital?: RankedHospital | undefined;
+  medicalProfile?: MedicalProfile | undefined;
   onAnnounce?: ((message: string) => void) | undefined;
 }
 
 /**
  * Displays per-episode BE-FAST summary, live Last Known Well timer,
- * reload-gated patient intake fields, offline QR code, and safe share actions.
+ * reload-gated patient intake fields, offline QR code, Flip-to-Doctor view, and safe share actions.
  */
 export function StrokePassportCard({
   language,
   outcome,
   nearestHospital,
+  medicalProfile: externalProfile,
   onAnnounce,
 }: StrokePassportCardProps) {
   const copy = I18N[language];
+  const m4Passport = M4_COPY[language].passportM4;
+  const [doctorView, setDoctorView] = useState(false);
+  const [storedProfile] = useState<MedicalProfile>(() => loadMedicalProfile());
+  const activeProfile = externalProfile ?? storedProfile;
 
   const [storageAvailable] = useState<boolean>(isStorageAvailable);
   const [lastKnownWell, setLastKnownWell] = useState<string>('');
@@ -217,86 +227,177 @@ export function StrokePassportCard({
       aria-labelledby="stroke-passport-heading"
       className="clinical-card w-full p-4 flex flex-col gap-4"
     >
-      <div className="flex items-center gap-2">
-        <FileText
-          className="h-6 w-6 text-[var(--color-emergency)] shrink-0"
-          aria-hidden="true"
-        />
-        <h2
-          id="stroke-passport-heading"
-          className="text-[22px] font-bold leading-snug text-[var(--color-text)] m-0"
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <FileText
+            className="h-6 w-6 text-[var(--color-emergency)] shrink-0"
+            aria-hidden="true"
+          />
+          <h2
+            id="stroke-passport-heading"
+            className="text-[22px] font-bold leading-snug text-[var(--color-text)] m-0"
+          >
+            {copy.passport.title}
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          aria-pressed={doctorView}
+          onClick={() => setDoctorView((prev) => !prev)}
+          className="min-h-[48px] inline-flex items-center gap-1.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2 text-[14px] font-bold text-[var(--text-primary)] cursor-pointer"
         >
-          {copy.passport.title}
-        </h2>
+          <RotateCw className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>
+            {doctorView
+              ? m4Passport.flipToPatientCta
+              : m4Passport.flipToDoctorCta}
+          </span>
+        </button>
       </div>
 
-      <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-muted)] p-3 flex flex-col gap-2 text-[20px]">
-        <p className="m-0 font-semibold text-[var(--color-emergency-text)]">
-          {copy.passport.positiveSigns}:{' '}
-          <span className="font-bold">
-            {formatSigns(outcome.positiveSigns, language)}
-          </span>
-        </p>
-        <p className="m-0 font-semibold text-[var(--color-unsure-text)]">
-          {copy.passport.unsureSigns}:{' '}
-          <span className="font-bold">
-            {formatSigns(outcome.unsureSigns, language)}
-          </span>
-        </p>
-      </div>
+      {doctorView ? (
+        <div className="rounded-[22px] border-2 border-[var(--accent-crimson)] bg-[#0F172A] text-[#F8FAFC] p-4 flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <span className="text-[12px] font-extrabold uppercase tracking-widest text-[#FDA4AF]">
+              {m4Passport.doctorBannerTitle}
+            </span>
+            <p className="m-0 text-[14px] text-[#CBD5E1]">
+              {m4Passport.doctorBannerSub}
+            </p>
+          </div>
 
-      <LastKnownWellSection
-        language={language}
-        lastKnownWell={lastKnownWell}
-        isSelectedTimestampSet={lastKnownWellSelectedAt !== null}
-        timerText={lkwTimerText}
-        onSelect={(canonicalValue, selectedAt) => {
-          setLastKnownWell(canonicalValue);
-          setLastKnownWellSelectedAt(selectedAt);
-          setNowMs(selectedAt.getTime());
-        }}
-      />
+          <div className="grid grid-cols-2 gap-2.5 text-[14px]">
+            <div className="rounded-xl bg-white/10 p-2.5">
+              <div className="text-[11px] uppercase text-[#94A3B8]">
+                {m4Passport.abhaLabel}
+              </div>
+              <div className="font-mono-telemetry font-bold">
+                {activeProfile.abhaId || m4Passport.notLinkedLabel}
+              </div>
+            </div>
+            <div className="rounded-xl bg-white/10 p-2.5">
+              <div className="text-[11px] uppercase text-[#94A3B8]">
+                {m4Passport.bloodGroupLabel}
+              </div>
+              <div className="font-bold">{activeProfile.bloodGroup}</div>
+            </div>
+            <div className="rounded-xl bg-white/10 p-2.5">
+              <div className="text-[11px] uppercase text-[#94A3B8]">
+                {m4Passport.thinnersLabel}
+              </div>
+              <div className="font-bold">
+                {fields.onBloodThinners || activeProfile.onBloodThinners}
+              </div>
+            </div>
+            <div className="rounded-xl bg-white/10 p-2.5">
+              <div className="text-[11px] uppercase text-[#94A3B8]">
+                {m4Passport.allergiesLabel}
+              </div>
+              <div className="font-bold truncate">
+                {activeProfile.allergies || 'None noted'}
+              </div>
+            </div>
+          </div>
 
-      <PassportIntakeForm
-        language={language}
-        fields={fields}
-        showSavedBanner={showSavedBanner}
-        bannerMessage={bannerMessage}
-        semiPersistentConfirmed={semiPersistentConfirmed}
-        onConfirmSaved={handleConfirmSavedDetails}
-        onClearSaved={handleClearSavedDetails}
-        onBloodThinnerChange={(status) =>
-          updateSemiPersistentFields((prev) => ({
-            ...prev,
-            onBloodThinners: status,
-          }))
-        }
-        onAgeChange={(ageDigits) =>
-          updateSemiPersistentFields((prev) => ({
-            ...prev,
-            patientAge: ageDigits,
-          }))
-        }
-        onPhoneChange={(phone) =>
-          updateSemiPersistentFields((prev) => ({
-            ...prev,
-            emergencyContactPhone: phone,
-          }))
-        }
-      />
+          <div className="rounded-xl bg-white/10 p-3 flex flex-col gap-1 text-[15px]">
+            <p className="m-0 font-bold text-[#FECDD3]">
+              {copy.passport.positiveSigns}:{' '}
+              {formatSigns(outcome.positiveSigns, language)}
+            </p>
+            <p className="m-0 font-semibold text-[#FDE68A]">
+              {copy.passport.unsureSigns}:{' '}
+              {formatSigns(outcome.unsureSigns, language)}
+            </p>
+            <p className="m-0 font-mono-telemetry text-[13px] text-[#E2E8F0]">
+              {lkwTimerText}
+            </p>
+          </div>
 
-      <PassportShareSection
-        language={language}
-        shareText={shareText}
-        whatsAppUrl={whatsAppUrl}
-        smsUrl={smsUrl}
-        storageAvailable={storageAvailable}
-        copyStatus={copyStatus}
-        onCopySummary={() => {
-          void handleCopySummary();
-        }}
-        onClearPassport={handleClearPassport}
-      />
+          <div className="self-center rounded-2xl bg-[#FFFFFF] p-3 border-2 border-white">
+            <QRCodeSVG
+              value={shareText}
+              size={PASSPORT_LIMITS.qrCodeSizePx}
+              level="M"
+              bgColor="#FFFFFF"
+              fgColor="#0F172A"
+              marginSize={PASSPORT_LIMITS.qrMarginSize}
+              title={copy.passport.qrAltLabel}
+              aria-label={copy.passport.qrAltLabel}
+            />
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-muted)] p-3 flex flex-col gap-2 text-[20px]">
+            <p className="m-0 font-semibold text-[var(--color-emergency-text)]">
+              {copy.passport.positiveSigns}:{' '}
+              <span className="font-bold">
+                {formatSigns(outcome.positiveSigns, language)}
+              </span>
+            </p>
+            <p className="m-0 font-semibold text-[var(--color-unsure-text)]">
+              {copy.passport.unsureSigns}:{' '}
+              <span className="font-bold">
+                {formatSigns(outcome.unsureSigns, language)}
+              </span>
+            </p>
+          </div>
+
+          <LastKnownWellSection
+            language={language}
+            lastKnownWell={lastKnownWell}
+            isSelectedTimestampSet={lastKnownWellSelectedAt !== null}
+            timerText={lkwTimerText}
+            onSelect={(canonicalValue, selectedAt) => {
+              setLastKnownWell(canonicalValue);
+              setLastKnownWellSelectedAt(selectedAt);
+              setNowMs(selectedAt.getTime());
+            }}
+          />
+
+          <PassportIntakeForm
+            language={language}
+            fields={fields}
+            showSavedBanner={showSavedBanner}
+            bannerMessage={bannerMessage}
+            semiPersistentConfirmed={semiPersistentConfirmed}
+            onConfirmSaved={handleConfirmSavedDetails}
+            onClearSaved={handleClearSavedDetails}
+            onBloodThinnerChange={(status) =>
+              updateSemiPersistentFields((prev) => ({
+                ...prev,
+                onBloodThinners: status,
+              }))
+            }
+            onAgeChange={(ageDigits) =>
+              updateSemiPersistentFields((prev) => ({
+                ...prev,
+                patientAge: ageDigits,
+              }))
+            }
+            onPhoneChange={(phone) =>
+              updateSemiPersistentFields((prev) => ({
+                ...prev,
+                emergencyContactPhone: phone,
+              }))
+            }
+          />
+
+          <PassportShareSection
+            language={language}
+            shareText={shareText}
+            whatsAppUrl={whatsAppUrl}
+            smsUrl={smsUrl}
+            storageAvailable={storageAvailable}
+            copyStatus={copyStatus}
+            onCopySummary={() => {
+              void handleCopySummary();
+            }}
+            onClearPassport={handleClearPassport}
+          />
+        </>
+      )}
     </section>
   );
 }

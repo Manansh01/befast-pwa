@@ -221,6 +221,7 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100dvh;
+  scroll-padding-bottom: 6.5rem;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   font-family: var(--font-sans);
@@ -273,7 +274,7 @@ select,
 }
 
 .safe-main-bottom {
-  padding-bottom: max(24px, calc(env(safe-area-inset-bottom) + 16px));
+  padding-bottom: max(108px, calc(env(safe-area-inset-bottom) + 96px));
 }
 
 .glass-surface {

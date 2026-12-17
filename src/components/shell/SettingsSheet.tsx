@@ -3,6 +3,7 @@ import {
   Activity,
   Check,
   CreditCard,
+  Hospital,
   Moon,
   Scale,
   Shield,
@@ -56,6 +57,7 @@ export interface SettingsSheetProps {
   onOpenWalletCard: () => void;
   onOpenPrivacy: () => void;
   onOpenRights: () => void;
+  onOpenErDesk?: (() => void) | undefined;
 }
 
 /**
@@ -86,6 +88,7 @@ export function SettingsSheet({
   onOpenWalletCard,
   onOpenPrivacy,
   onOpenRights,
+  onOpenErDesk,
 }: SettingsSheetProps) {
   const copy = PRANA_COPY[language];
   const i18n = I18N[language];
@@ -610,6 +613,20 @@ export function SettingsSheet({
             />
             <span>{copy.settings.rightsLink}</span>
           </button>
+
+          {onOpenErDesk && (
+            <button
+              type="button"
+              onClick={onOpenErDesk}
+              className="w-full min-h-[48px] rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2.5 flex items-center gap-2.5 text-left text-[15px] font-semibold text-[var(--text-primary)] cursor-pointer"
+            >
+              <Hospital
+                className="h-4 w-4 shrink-0 text-[var(--accent-crimson)]"
+                aria-hidden="true"
+              />
+              <span>{copy.settings.erDeskLink}</span>
+            </button>
+          )}
         </div>
       </section>
     </div>

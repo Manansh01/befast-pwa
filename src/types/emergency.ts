@@ -109,6 +109,8 @@ export interface SymptomAssistPrior {
   detectedFlags: string[];
   confidence: number;
   source: FusionSource;
+  clinicalSummary?: string;
+  keyActionNote?: string;
 }
 
 export interface SymptomClarifierQuestion {

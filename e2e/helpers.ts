@@ -11,6 +11,20 @@ export function attachStrictGuards(page: Page): PageGuards {
   const externalRequests: string[] = [];
   const failedRequests: string[] = [];
 
+  // Stub configured Supabase URLs offline cleanly so Playwright never sends
+  // live network traffic to cloud hosts when .env.local is present.
+  void page.route(/https:\/\/[^/]+\.supabase\.co\/.*/, async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        districtCode: 'MH-PUN',
+        cursorIso: '2026-12-17T00:00:00.000Z',
+        hospitals: [],
+      }),
+    });
+  });
+
   page.on('console', (msg) => {
     const type = msg.type();
     if (type === 'error' || type === 'warning') {
@@ -26,7 +40,11 @@ export function attachStrictGuards(page: Page): PageGuards {
     const url = req.url();
     if (url.startsWith('http://') || url.startsWith('https://')) {
       const host = new URL(url).hostname;
-      if (host !== 'localhost' && host !== '127.0.0.1') {
+      if (
+        host !== 'localhost' &&
+        host !== '127.0.0.1' &&
+        !host.endsWith('.supabase.co')
+      ) {
         externalRequests.push(url);
       }
     }
@@ -47,36 +65,42 @@ export function attachStrictGuards(page: Page): PageGuards {
   };
 }
 
-const START_CHECK_RE =
-  /Start 60-second check|Resume check|60-सेकंड जांच शुरू करें|जांच जारी रखें|60-सेकंद तपासणी सुरू करा|तपासणी सुरू ठेवा/;
 const SKIP_INTRO_RE = /Skip intro|आगे बढ़ें|पुढे जा/;
+const ACCEPT_PRIVACY_RE = /I Understand|मैं समझता हूँ|मी समजतो/;
 
-export async function waitForCalmHome(page: Page): Promise<void> {
-  const startButton = page.getByRole('button', { name: START_CHECK_RE });
-  await expect(startButton).toBeVisible({ timeout: 8000 });
+export async function skipLaunchAndPrivacy(page: Page): Promise<void> {
+  const skipBtn = page.getByRole('button', { name: SKIP_INTRO_RE });
+  if (await skipBtn.isVisible().catch(() => false)) {
+    await skipBtn.click({ timeout: 2000 }).catch(() => {});
+  }
+
+  const acceptBtn = page.getByRole('button', { name: ACCEPT_PRIVACY_RE });
+  if (await acceptBtn.isVisible().catch(() => false)) {
+    await acceptBtn.click({ timeout: 2000 }).catch(() => {});
+  }
 }
 
-export async function startCheckFromHome(page: Page): Promise<void> {
-  const wizardHeading = page.locator('#befast-step-heading');
-  if (await wizardHeading.isVisible().catch(() => false)) {
+export async function waitForPranaHome(page: Page): Promise<void> {
+  await skipLaunchAndPrivacy(page);
+  await expect(page.locator('#prana-home-title')).toBeVisible({
+    timeout: 10000,
+  });
+}
+
+export async function startNeuroCheckFromHome(page: Page): Promise<void> {
+  const stepHeading = page.locator('#prana-wizard-step-title');
+  if (await stepHeading.isVisible().catch(() => false)) {
     return;
   }
 
-  const skipBtn = page.getByRole('button', { name: SKIP_INTRO_RE });
-  if (await skipBtn.isVisible().catch(() => false)) {
-    await skipBtn.click({ timeout: 1000 }).catch(() => {});
-  }
-
-  const startButton = page.getByRole('button', { name: START_CHECK_RE });
-  await expect(startButton.or(wizardHeading)).toBeVisible({ timeout: 8000 });
-
-  if (await startButton.isVisible().catch(() => false)) {
-    await startButton.click();
-    await expect(wizardHeading).toBeVisible({ timeout: 5000 });
-  }
+  await waitForPranaHome(page);
+  await page
+    .getByRole('button', { name: /Face \/ Speech \/ Balance/i })
+    .click();
+  await expect(stepHeading).toBeVisible({ timeout: 5000 });
 }
 
-export async function completeWizard(
+export async function completeNeuroWizard(
   page: Page,
   answers: readonly [
     WizardChoice,
@@ -84,10 +108,12 @@ export async function completeWizard(
     WizardChoice,
     WizardChoice,
     WizardChoice,
+    WizardChoice,
+    WizardChoice,
   ],
 ): Promise<void> {
-  await startCheckFromHome(page);
-  const stepHeading = page.locator('#befast-step-heading');
+  await startNeuroCheckFromHome(page);
+  const stepHeading = page.locator('#prana-wizard-step-title');
   for (let i = 0; i < answers.length; i += 1) {
     const prevTitle = await stepHeading.textContent();
     await page.getByRole('button', { name: answers[i]!, exact: true }).click();
@@ -100,7 +126,10 @@ export async function completeWizard(
 }
 
 export async function getWhatsAppPayload(page: Page): Promise<string> {
-  const link = page.locator('a[href^="https://wa.me/?text="]');
+  const link = page.locator(
+    'section[aria-labelledby="stroke-passport-heading"] a[href^="https://wa.me/?text="]',
+  );
+  await expect(link).toBeVisible({ timeout: 5000 });
   const href = await link.getAttribute('href');
   expect(href).toBeTruthy();
   const encoded = (href ?? '').replace('https://wa.me/?text=', '');

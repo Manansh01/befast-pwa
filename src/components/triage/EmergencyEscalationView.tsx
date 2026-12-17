@@ -4,14 +4,17 @@ import {
   AlertTriangle,
   CheckCircle2,
   Clock,
+  Copy,
   FileText,
   MapPin,
   PhoneCall,
   QrCode,
   RotateCcw,
+  Share2,
 } from 'lucide-react';
-import { AMBULANCE_TEL_URI } from '../../constants/app';
+import { AMBULANCE_TEL_URI, INDIA_HELPLINES } from '../../constants/app';
 import { I18N } from '../../data/i18n';
+import { M4_COPY } from '../../data/m4Copy';
 import { TRIAGE_UI_COPY } from '../../data/triageContent';
 import type { RankedHospital } from '../../engine/hospitalRanker';
 import type { TriageOutcome } from '../../engine/triageEngine';
@@ -24,7 +27,10 @@ import type {
   CapableHospitalResult,
   EmergencyHospital,
 } from '../../types/hospital';
+import type { MedicalProfile } from '../../types/passport';
 import type { Language } from '../../types/stroke';
+import { copyTextToClipboard } from '../../utils/clipboard';
+import { buildSafeWhatsAppUrl } from '../../utils/passport';
 import { HospitalFinder } from '../HospitalFinder';
 
 const LazyStrokePassportCard = lazy(() =>
@@ -41,7 +47,11 @@ export interface EmergencyEscalationViewProps {
   headingRef: RefObject<HTMLHeadingElement | null>;
   triageEpisodeId: number;
   topHospital: RankedHospital | CapableHospitalResult | undefined;
+  medicalProfile?: MedicalProfile | undefined;
   hospitalsData?: readonly EmergencyHospital[] | undefined;
+  isOtpVerified?: boolean | undefined;
+  onOpenOtp?: (() => void) | undefined;
+  onHospitalAdded?: ((hospital: EmergencyHospital) => void) | undefined;
   onCityDistrictActive?: ((districtCode: string) => void) | undefined;
   onTopHospitalChange: (
     hospital: RankedHospital | CapableHospitalResult | undefined,
@@ -70,7 +80,11 @@ export function EmergencyEscalationView({
   headingRef,
   triageEpisodeId,
   topHospital,
+  medicalProfile,
   hospitalsData,
+  isOtpVerified,
+  onOpenOtp,
+  onHospitalAdded,
   onCityDistrictActive,
   onTopHospitalChange,
   onLaunchCoach,
@@ -80,9 +94,11 @@ export function EmergencyEscalationView({
   const ui = TRIAGE_UI_COPY[language];
   const commonCopy = I18N[language];
   const escCopy = ui.escalation;
+  const m4Esc = M4_COPY[language].escalationM4;
 
   const isEscalate = vector.severity === 'EMERGENCY_ESCALATE';
   const [crisisSeconds, setCrisisSeconds] = useState(0);
+  const [scriptCopied, setScriptCopied] = useState(false);
 
   useEffect(() => {
     if (!isEscalate) return;
@@ -273,6 +289,91 @@ export function EmergencyEscalationView({
         )}
       </div>
 
+      {/* 108 Dispatcher Script Card (+ 112 / 1033) & 1-Tap Family Beacon */}
+      <div className="clinical-card p-4 flex flex-col gap-3">
+        <div className="flex flex-col gap-1">
+          <h2 className="m-0 text-[18px] font-extrabold text-[var(--text-primary)]">
+            {m4Esc.dispatcherCardTitle}
+          </h2>
+          <p className="m-0 text-[13px] text-[var(--text-secondary)]">
+            {m4Esc.dispatcherCardSub}
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 flex flex-col gap-1.5 font-mono-telemetry text-[13px] text-[var(--text-primary)]">
+          <p className="m-0 font-bold text-[var(--accent-crimson)]">
+            {m4Esc.scriptLinePrefix}:{' '}
+            {ui.categoryHeaders[vector.category].title} (
+            {escCopy.tiers[vector.acuityTier]})
+          </p>
+          <p className="m-0">
+            {m4Esc.scriptTimeLabel}:{' '}
+            {vector.lkwElapsedMin !== null
+              ? `${vector.lkwElapsedMin} min`
+              : 'Unknown'}
+          </p>
+          <p className="m-0">
+            {m4Esc.scriptTargetLabel}:{' '}
+            {topHospital?.name ?? 'Nearest Capable Emergency ER'}
+          </p>
+          {vector.clinicalFlags.length > 0 && (
+            <p className="m-0 break-words">
+              {m4Esc.scriptFlagsLabel}: {vector.clinicalFlags.join(', ')}
+            </p>
+          )}
+        </div>
+
+        <div className="grid grid-cols-2 gap-2.5">
+          <a
+            href={INDIA_HELPLINES.erss112}
+            className="min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-[15px] font-bold text-[var(--text-primary)] no-underline"
+          >
+            <PhoneCall className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{m4Esc.call112Label}</span>
+          </a>
+          <a
+            href={INDIA_HELPLINES.highway1033}
+            className="min-h-[48px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-[15px] font-bold text-[var(--text-primary)] no-underline"
+          >
+            <PhoneCall className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{m4Esc.call1033Label}</span>
+          </a>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              const script = `${m4Esc.scriptLinePrefix}: ${ui.categoryHeaders[vector.category].title} | ${vector.erBriefingSummary} | ${m4Esc.scriptTargetLabel}: ${topHospital?.name ?? 'Nearest 108 ER'}`;
+              void copyTextToClipboard(script).then((ok) => {
+                if (ok) {
+                  setScriptCopied(true);
+                  onAnnounce(m4Esc.copiedScriptFeedback);
+                }
+              });
+            }}
+            className="min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-[15px] font-bold text-[var(--text-primary)] cursor-pointer"
+          >
+            <Copy className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>
+              {scriptCopied ? m4Esc.copiedScriptFeedback : m4Esc.copyScriptCta}
+            </span>
+          </button>
+
+          <a
+            href={buildSafeWhatsAppUrl(
+              `PRANA 108 ALERT: ${ui.categoryHeaders[vector.category].title}. ${vector.erBriefingSummary}. Heading to: ${topHospital?.name ?? 'Nearest 108 ER'}${topHospital?.mapsDirectionsUrl ? ` (${topHospital.mapsDirectionsUrl})` : ''}`,
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--tint-teal-bg)] border border-[var(--accent-emerald)]/40 px-3 py-2 text-[15px] font-bold text-[var(--tint-teal-fg)] no-underline"
+          >
+            <Share2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{m4Esc.familyBeaconCta}</span>
+          </a>
+        </div>
+      </div>
+
       {/* Jump Anchors */}
       <div className="grid grid-cols-2 gap-3">
         <a
@@ -296,6 +397,9 @@ export function EmergencyEscalationView({
         language={language}
         triageVector={vector}
         hospitalsData={hospitalsData}
+        isOtpVerified={isOtpVerified}
+        onOpenOtp={onOpenOtp}
+        onHospitalAdded={onHospitalAdded}
         onCityDistrictActive={onCityDistrictActive}
         onTopHospitalChange={onTopHospitalChange}
       />
@@ -314,6 +418,7 @@ export function EmergencyEscalationView({
           language={language}
           outcome={legacyOutcome}
           nearestHospital={topHospital}
+          medicalProfile={medicalProfile}
           onAnnounce={onAnnounce}
         />
       </Suspense>

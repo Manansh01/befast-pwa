@@ -8,6 +8,7 @@ import {
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
+import { acceptPrivacyNotice } from './utils/medicalProfile';
 
 describe('App states: wake lock, offline toast, theme & haptics toggles', () => {
   const originalWakeLock = navigator.wakeLock;
@@ -81,123 +82,106 @@ describe('App states: wake lock, offline toast, theme & haptics toggles', () => 
 
     render(<App />);
 
+    // Skip intro -> acknowledge Privacy Notice
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Prana 108' }),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Skip intro' }));
+    fireEvent.click(screen.getByRole('button', { name: 'I Understand' }));
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: /Prana\s+108/i }),
+    ).toBeTruthy();
+
+    // Open Settings & Medical ID drawer
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Settings and Medical ID' }),
+    );
+
+    // Toggle theme Light -> Dark -> Light
+    fireEvent.click(screen.getByRole('button', { name: 'Graphite' }));
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    fireEvent.click(screen.getByRole('button', { name: 'Daylight' }));
+    expect(document.documentElement.dataset.theme).toBe('light');
+
+    // Toggle haptics ON -> OFF -> ON
+    const hapticsSwitch = screen.getByRole('switch', {
+      name: /Tactile haptics/i,
+    });
+    expect(hapticsSwitch.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(hapticsSwitch);
+    expect(hapticsSwitch.getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(hapticsSwitch);
+    expect(hapticsSwitch.getAttribute('aria-checked')).toBe('true');
+
+    // Toggle Reduce motion OFF -> ON and persist
+    const motionSwitch = screen.getByRole('switch', {
+      name: /Reduce motion/i,
+    });
+    expect(motionSwitch.getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(motionSwitch);
+    expect(motionSwitch.getAttribute('aria-checked')).toBe('true');
+    expect(document.documentElement.dataset.reduceMotion).toBe('true');
+    expect(window.localStorage.getItem('befast_reduce_motion')).toBe('true');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+
+    // Enter Neuro (BE-FAST) triage wizard -> activates wakeLock + offline toast
+    fireEvent.click(
+      screen.getByRole('button', { name: /Face \/ Speech \/ Balance/i }),
+    );
+
     await act(async () => {
       await Promise.resolve();
     });
 
     expect(requestWakeLockMock).toHaveBeenCalledWith('screen');
-
-    // LaunchSplash transitions cleanly into Calm Home via Skip intro
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Prana 108' }),
-    ).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Skip intro' }));
-    await act(async () => {
-      await Promise.resolve();
-    });
-    expect(
-      screen.getByRole('heading', {
-        level: 1,
-        name: 'In 60 seconds, spot stroke signs.',
-      }),
-    ).toBeTruthy();
-
     expect(screen.getByText('Ready to use offline')).toBeTruthy();
 
-    // Dismiss offline toast
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
     expect(screen.queryByText('Ready to use offline')).toBeNull();
-
-    // Open unified Preferences sheet
-    fireEvent.click(screen.getByRole('button', { name: 'Preferences' }));
-
-    // Toggle theme Light -> Dark -> Light
-    const themeBtn = screen.getByRole('button', { name: 'Dark theme' });
-    fireEvent.click(themeBtn);
-    expect(document.documentElement.dataset.theme).toBe('dark');
-    fireEvent.click(screen.getByRole('button', { name: 'Light theme' }));
-    expect(document.documentElement.dataset.theme).toBe('light');
-
-    // Toggle haptics On -> Off -> On
-    const hapticsBtn = screen.getByRole('button', { name: 'Haptics: On' });
-    fireEvent.click(hapticsBtn);
-    expect(screen.getByRole('button', { name: 'Haptics: Off' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Haptics: Off' }));
-    expect(screen.getByRole('button', { name: 'Haptics: On' })).toBeTruthy();
-
-    // Toggle Reduce Motion Off -> On and persist to localStorage
-    const motionBtn = screen.getByRole('button', { name: 'Reduce motion' });
-    expect(motionBtn.getAttribute('aria-pressed')).toBe('false');
-    fireEvent.click(motionBtn);
-    expect(motionBtn.getAttribute('aria-pressed')).toBe('true');
-    expect(document.documentElement.dataset.reduceMotion).toBe('true');
-    expect(window.localStorage.getItem('befast_reduce_motion')).toBe('true');
-
-    // Close Preferences sheet
-    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
-
-    // Interactive B-E-F-A-S-T preview on Calm Home
-    fireEvent.click(screen.getByRole('button', { name: 'Speech' }));
-    expect(screen.getByText('S — Speech')).toBeTruthy();
-
-    // Enter wizard from Calm Home
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Start 60-second check' }),
-    );
 
     // Advance to Step 2 and step Back to confirm previous answer highlight
     fireEvent.click(screen.getByRole('button', { name: 'No' }));
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Eyes' }),
+      screen.getByRole('heading', { level: 2, name: 'Eyes (E)' }),
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(
       screen.getByRole('button', { name: 'No' }).getAttribute('aria-pressed'),
     ).toBe('true');
 
-    // Open BE-FAST Guide mid-wizard -> verify Resume Check + Paused at Step 1 -> return via Resume
-    fireEvent.click(screen.getByRole('button', { name: 'No' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Preferences' }));
-    fireEvent.click(screen.getByRole('button', { name: 'BE-FAST Guide' }));
-    expect(screen.getByText('Paused at Step 2 of 5')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Resume check' }));
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Eyes' }),
-    ).toBeTruthy();
-
-    // Complete remaining 4 steps to Monitor and test Start Over resets back to Balance
-    for (let i = 0; i < 4; i += 1) {
+    // Complete all 7 neuro steps as No -> Monitor screen -> Re-run Symptom Check back to Balance (B)
+    for (let i = 0; i < 7; i += 1) {
       fireEvent.click(screen.getByRole('button', { name: 'No' }));
     }
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: 'No Critical Red Flags Reported',
+      }),
+    ).toBeTruthy();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Re-run Symptom Check' }),
+    );
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Balance (B)' }),
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Home' }));
+    expect(
+      screen.getByRole('heading', { level: 1, name: /Prana\s+108/i }),
+    ).toBeTruthy();
     expect(releaseMock).toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Start Over' }));
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Balance' }),
-    ).toBeTruthy();
-
-    // Re-open BE-FAST Guide via Preferences, expand trust note, and return cleanly
-    fireEvent.click(screen.getByRole('button', { name: 'Preferences' }));
-    fireEvent.click(screen.getByRole('button', { name: 'BE-FAST Guide' }));
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Why trust this app?' }),
-    );
-    expect(
-      screen.getByText(/standard clinical BE-FAST stroke screening/i),
-    ).toBeTruthy();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Start 60-second check' }),
-    );
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Balance' }),
-    ).toBeTruthy();
   });
 
-  it('escalates conservatively when "Not sure" is selected across BE-FAST steps', () => {
+  it('escalates conservatively when "Not Sure" is selected across BE-FAST steps', () => {
+    acceptPrivacyNotice();
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Skip intro' }));
     fireEvent.click(
-      screen.getByRole('button', { name: 'Start 60-second check' }),
+      screen.getByRole('button', { name: /Face \/ Speech \/ Balance/i }),
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Not Sure' }));
@@ -208,7 +192,7 @@ describe('App states: wake lock, offline toast, theme & haptics toggles', () => 
         .getAttribute('aria-pressed'),
     ).toBe('true');
 
-    for (let i = 0; i < 5; i += 1) {
+    for (let i = 0; i < 7; i += 1) {
       fireEvent.click(
         screen.getByRole('button', { name: i === 0 ? 'Not Sure' : 'No' }),
       );
@@ -217,7 +201,7 @@ describe('App states: wake lock, offline toast, theme & haptics toggles', () => 
     expect(
       screen.getByRole('heading', {
         level: 1,
-        name: /Emergency Stroke Escalation/i,
+        name: /Stroke & Brain \(BE-FAST\)/i,
       }),
     ).toBeTruthy();
   });

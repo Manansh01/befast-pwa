@@ -78,25 +78,32 @@ Deno.serve(async (req: Request) => {
   try {
     const prompt = [
       'You are Prana 108, an Indian Golden Hour emergency pre-hospital triage classifier.',
-      'Analyze the emergency description and output ONLY strict JSON matching the schema.',
-      'Safety rules: NEVER tell the caller that symptoms are harmless, never advise waiting/sleeping it off, and never prescribe oral drugs (like aspirin or water/sugar if drowsy).',
-      `Write clinicalSummary (<=180 chars) and keyActionNote (<=140 chars) strictly in ${langLabel} using calm, plain action words.`,
-      `Allowlisted detectedFlags only: ${Array.from(ALLOWLISTED_FLAGS).join(', ')}.`,
+      'Output ONLY strict JSON matching the schema.',
+      'Score neuro, cardiac, airway, and trauma independently from 0.0 (not indicated) to 1.0 (primary acute emergency); keep unrelated categories near 0.0-0.2.',
+      'Safety: NEVER call symptoms harmless, never advise waiting/sleeping, never prescribe oral drugs, water, or sugar if drowsy.',
+      `Write 1 concise phrase for clinicalSummary (<=100 chars) and 1 immediate first-aid/dispatch phrase for keyActionNote (<=80 chars) strictly in ${langLabel}.`,
+      `Allowlisted detectedFlags: ${Array.from(ALLOWLISTED_FLAGS).join(', ')}.`,
       `Caller text: "${callerText}"`,
     ].join('\n');
 
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`;
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: controller.signal,
-      body: JSON.stringify({
+    const primaryModel =
+      (Deno.env.get('GEMINI_MODEL') ?? '').trim().replace(/^['"]|['"]$/g, '') ||
+      'gemini-3.5-flash-lite';
+    const candidateModels =
+      primaryModel === 'gemini-3.8-flash'
+        ? ['gemini-3.8-flash']
+        : [primaryModel, 'gemini-3.8-flash'];
+
+    const requestBody = (model: string) =>
+      JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
           responseMimeType: 'application/json',
-          temperature: 0.1,
-          maxOutputTokens: 512,
-          thinkingConfig: { thinkingBudget: 0 },
+          temperature: 0,
+          maxOutputTokens: 320,
+          ...(model === 'gemini-3.8-flash'
+            ? { thinkingConfig: { thinkingLevel: 'low' } }
+            : {}),
           responseSchema: {
             type: 'OBJECT',
             required: [
@@ -127,12 +134,34 @@ Deno.serve(async (req: Request) => {
             },
           },
         },
-      }),
-    });
+      });
 
-    if (!res.ok) {
+    let res: Response | null = null;
+    let lastModel = candidateModels[0];
+    for (const model of candidateModels) {
+      if (controller.signal.aborted) break;
+      lastModel = model;
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+      const attempt = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: requestBody(model),
+      });
+      res = attempt;
+      if (attempt.ok || attempt.status !== 404) {
+        break;
+      }
+    }
+
+    if (!res || !res.ok) {
       return jsonResponse(
-        { fallback: true, fallbackReason: `gemini_http_${res.status}` },
+        {
+          fallback: true,
+          fallbackReason: res
+            ? `gemini_${lastModel}_http_${res.status}`
+            : 'timeout_2200ms',
+        },
         200,
       );
     }
@@ -181,6 +210,7 @@ Deno.serve(async (req: Request) => {
       detectedFlags: Array.from(new Set(flags)),
       confidence: clampUnit(parsed.confidence),
       source: 'gemini_fused',
+      model: lastModel,
       ...(clinicalSummary ? { clinicalSummary } : {}),
       ...(keyActionNote ? { keyActionNote } : {}),
     });

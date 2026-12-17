@@ -8,35 +8,46 @@ import {
 import { PUNE_HOSPITALS } from '../data/hospitals';
 import { I18N } from '../data/i18n';
 import { getCitySearchLabel, getLastCityId } from '../data/locations';
+import { TRIAGE_UI_COPY } from '../data/triageContent';
+import { evaluateGHCWR } from '../engine/gh-cwr';
 import {
   rankHospitals,
   type LocationInput,
   type RankedHospital,
 } from '../engine/hospitalRanker';
 import { useGeolocation } from '../hooks/useGeolocation';
+import type { ClinicalTriageVector } from '../types/emergency';
+import type {
+  CapableHospitalResult,
+  GhcwrLocationInput,
+} from '../types/hospital';
 import type { Language } from '../types/stroke';
 import { HospitalCard } from './hospital/HospitalCard';
 import { CitySearch } from './location/CitySearch';
 
 interface HospitalFinderProps {
   language: Language;
+  triageVector?: ClinicalTriageVector | undefined;
   onTopHospitalChange?:
-    ((hospital: RankedHospital | undefined) => void) | undefined;
+    | ((hospital: RankedHospital | CapableHospitalResult | undefined) => void)
+    | undefined;
 }
 
 /**
- * Progressive hospital finder: GPS results improve in place while city search
- * remains available, and cities without verified stroke data never borrow the
- * bundled Pune list.
+ * Progressive hospital finder: uses GH-CWR capability-window routing when an active
+ * PCDM triage vector is present, and preserves legacy stroke distance ranking otherwise.
  */
 export function HospitalFinder({
   language,
+  triageVector,
   onTopHospitalChange,
 }: HospitalFinderProps) {
   const copy = I18N[language];
+  const escCopy = TRIAGE_UI_COPY[language].escalation;
   const { status, coords, selectedCity, selectCity, retry, useMyLocation } =
     useGeolocation();
   const [showAll, setShowAll] = useState(false);
+  const [preferPublicOrPmjay, setPreferPublicOrPmjay] = useState(false);
   const [pressedHospitalId, setPressedHospitalId] = useState<string | null>(
     null,
   );
@@ -82,15 +93,35 @@ export function HospitalFinder({
     return { mode: 'none' };
   }, [coords, hasCoveredCity, hasGpsFix, language, selectedCity]);
 
+  const ghcwrLocation = useMemo<GhcwrLocationInput>(() => {
+    if (hasGpsFix && coords) {
+      return { mode: 'gps', lat: coords.lat, lng: coords.lng };
+    }
+    if (hasCoveredCity && selectedCity) {
+      return {
+        mode: 'city',
+        cityId: selectedCity.id,
+        lat: selectedCity.lat,
+        lng: selectedCity.lng,
+      };
+    }
+    return { mode: 'none' };
+  }, [coords, hasCoveredCity, hasGpsFix, selectedCity]);
+
   // One order key per location intent. Coarse and refined GPS share a key so a
   // background accuracy update can never reorder cards under the user's thumb.
   const orderKey = hasGpsFix
-    ? 'gps'
+    ? `gps:${triageVector?.acuityTier ?? 'legacy'}:${preferPublicOrPmjay ? 'pmjay' : 'std'}`
     : hasCoveredCity && selectedCity
-      ? `city:${selectedCity.id}`
-      : 'none';
+      ? `city:${selectedCity.id}:${triageVector?.acuityTier ?? 'legacy'}:${preferPublicOrPmjay ? 'pmjay' : 'std'}`
+      : `none:${triageVector?.acuityTier ?? 'legacy'}:${preferPublicOrPmjay ? 'pmjay' : 'std'}`;
 
   const frozenOrder = useMemo(() => {
+    if (triageVector) {
+      return evaluateGHCWR(PUNE_HOSPITALS, ghcwrLocation, triageVector, {
+        preferPublicOrPmjay,
+      }).map((hospital) => hospital.id);
+    }
     return rankHospitals(PUNE_HOSPITALS, locationInput).map(
       (hospital) => hospital.id,
     );
@@ -98,13 +129,25 @@ export function HospitalFinder({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orderKey]);
 
-  const rankedHospitals = useMemo(
-    () =>
-      rankHospitals(PUNE_HOSPITALS, locationInput, {
+  const rankedHospitals = useMemo<
+    Array<RankedHospital | CapableHospitalResult>
+  >(() => {
+    if (triageVector) {
+      return evaluateGHCWR(PUNE_HOSPITALS, ghcwrLocation, triageVector, {
+        preferPublicOrPmjay,
         stableOrder: frozenOrder,
-      }),
-    [frozenOrder, locationInput],
-  );
+      });
+    }
+    return rankHospitals(PUNE_HOSPITALS, locationInput, {
+      stableOrder: frozenOrder,
+    });
+  }, [
+    frozenOrder,
+    ghcwrLocation,
+    locationInput,
+    preferPublicOrPmjay,
+    triageVector,
+  ]);
 
   const selectedCityWithoutData =
     status === 'manual' &&
@@ -186,6 +229,21 @@ export function HospitalFinder({
           onSelectCity={selectCity}
           onUseMyLocation={useMyLocation}
         />
+
+        {triageVector && (
+          <button
+            type="button"
+            aria-pressed={preferPublicOrPmjay}
+            onClick={() => setPreferPublicOrPmjay((prev) => !prev)}
+            className={`min-h-[48px] self-start inline-flex items-center gap-2 rounded-2xl border px-3.5 py-2 text-[14px] font-bold cursor-pointer ${
+              preferPublicOrPmjay
+                ? 'border-[var(--accent-emerald)] bg-[var(--tint-teal-bg)] text-[var(--tint-teal-fg)]'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)]'
+            }`}
+          >
+            <span>{escCopy.preferPmjayToggle}</span>
+          </button>
+        )}
 
         {showRetry && (
           <button

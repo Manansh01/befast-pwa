@@ -1,16 +1,23 @@
 import { memo } from 'react';
-import { AlertCircle, Navigation, PhoneCall } from 'lucide-react';
+import {
+  AlertCircle,
+  AlertTriangle,
+  Navigation,
+  PhoneCall,
+} from 'lucide-react';
 import {
   getLocalizedAreaName,
   getLocalizedHospitalName,
 } from '../../data/hospitals';
 import { I18N } from '../../data/i18n';
+import { TRIAGE_UI_COPY } from '../../data/triageContent';
 import type { RankedHospital } from '../../engine/hospitalRanker';
+import type { CapableHospitalResult } from '../../types/hospital';
 import type { Language } from '../../types/stroke';
 import { buildSafeMapsUrl, buildSafeTelUri } from '../../utils/passport';
 
 interface HospitalCardProps {
-  hospital: RankedHospital;
+  hospital: RankedHospital | CapableHospitalResult;
   language: Language;
   isLocating: boolean;
   isApproximate?: boolean;
@@ -31,7 +38,11 @@ export const HospitalCard = memo(function HospitalCard({
   onCallPress,
 }: HospitalCardProps) {
   const copy = I18N[language];
+  const escCopy = TRIAGE_UI_COPY[language].escalation;
   const isComprehensive = hospital.strokeTier === 'comprehensive';
+  const ghResult = 'capabilityMatch' in hospital ? hospital : null;
+  const hasPmjay = ghResult?.rationaleTags.includes('PMJAY_AVAILABLE') ?? false;
+  const hasGovtFree = ghResult?.rationaleTags.includes('GOVT_FREE_ER') ?? false;
 
   return (
     <article className="clinical-card p-4 flex flex-col gap-3">
@@ -89,6 +100,33 @@ export const HospitalCard = memo(function HospitalCard({
           <p className="inline-flex items-start gap-2 rounded-2xl border border-[var(--color-unsure)] bg-[var(--color-unsure-soft)] p-2.5 text-[20px] font-medium leading-snug text-[var(--color-unsure-text)] m-0">
             <AlertCircle className="h-5 w-5 shrink-0 mt-1" aria-hidden="true" />
             <span>{copy.escalation.unverifiedPhoneNote}</span>
+          </p>
+        )}
+
+        {(hasPmjay || hasGovtFree || ghResult?.isTransferTrapRisk) && (
+          <div className="flex flex-wrap items-center gap-2">
+            {hasPmjay && (
+              <span className="inline-flex items-center rounded-full bg-[var(--tint-teal-bg)] px-2.5 py-0.5 text-[13px] font-bold text-[var(--tint-teal-fg)]">
+                {escCopy.pmjayBadge}
+              </span>
+            )}
+            {hasGovtFree && (
+              <span className="inline-flex items-center rounded-full bg-[var(--tint-teal-bg)] px-2.5 py-0.5 text-[13px] font-bold text-[var(--tint-teal-fg)]">
+                {escCopy.govtFreeBadge}
+              </span>
+            )}
+            {ghResult?.isTransferTrapRisk && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-unsure-soft)] border border-[var(--accent-amber)]/40 px-2.5 py-0.5 text-[13px] font-bold text-[var(--color-unsure-text)]">
+                <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{escCopy.transferTrapBadge}</span>
+              </span>
+            )}
+          </div>
+        )}
+
+        {ghResult?.routeWarning && (
+          <p className="m-0 rounded-xl border border-[var(--accent-amber)]/40 bg-[var(--color-unsure-soft)] px-3 py-2 text-[14px] font-semibold text-[var(--color-unsure-text)]">
+            {ghResult.routeWarning}
           </p>
         )}
       </div>

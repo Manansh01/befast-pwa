@@ -6,20 +6,11 @@ import {
   useRef,
   useState,
 } from 'react';
-import {
-  ArrowLeft,
-  CreditCard,
-  MapPin,
-  PhoneCall,
-  QrCode,
-  RotateCcw,
-} from 'lucide-react';
-import { BefastWizard } from './components/BefastWizard';
+import { ArrowLeft, CreditCard } from 'lucide-react';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { EscalationHero } from './components/EscalationHero';
 import { HospitalFinder } from './components/HospitalFinder';
-import { MonitorView } from './components/MonitorView';
 import { LaunchSplash } from './components/brand/LaunchSplash';
+import { LiveCoachView } from './components/coaches/LiveCoachView';
 import { PranaHome } from './components/home/PranaHome';
 import { BottomDock, type ActiveDockTab } from './components/shell/BottomDock';
 import { OtpVerifySheet } from './components/shell/OtpVerifySheet';
@@ -28,13 +19,17 @@ import { RightsModal } from './components/shell/RightsModal';
 import { SettingsSheet } from './components/shell/SettingsSheet';
 import { TopChrome } from './components/shell/TopChrome';
 import { WalletIdModal } from './components/shell/WalletIdModal';
+import { SymptomAssistantSheet } from './components/symptom/SymptomAssistantSheet';
+import { EmergencyEscalationView } from './components/triage/EmergencyEscalationView';
+import { PranaTriageWizard } from './components/triage/PranaTriageWizard';
 
 const LazyStrokePassportCard = lazy(() =>
   import('./components/StrokePassportCard').then((module) => ({
     default: module.StrokePassportCard,
   })),
 );
-import { AMBULANCE_TEL_URI, STORAGE_KEYS } from './constants/app';
+
+import { STORAGE_KEYS } from './constants/app';
 import { I18N } from './data/i18n';
 import {
   getCityById,
@@ -43,20 +38,26 @@ import {
 } from './data/locations';
 import { PRANA_COPY } from './data/pranaCopy';
 import type { RankedHospital } from './engine/hospitalRanker';
-import {
-  BEFAST_DOMAINS,
-  DEFAULT_BEFAST_RESPONSES,
-  type TriageOutcome,
-} from './engine/triageEngine';
+import { BEFAST_DOMAINS, type TriageOutcome } from './engine/triageEngine';
 import { usePwaLifecycle } from './hooks/usePwaLifecycle';
 import { useReducedMotionPref } from './hooks/useReducedMotionPref';
 import { useTheme } from './hooks/useTheme';
 import { useViewTransition } from './hooks/viewTransition';
 import { useWakeLock } from './hooks/useWakeLock';
-import type { EmergencyCategory } from './types/emergency';
+import { evaluatePCDM } from './lib/pcdm';
+import type {
+  AgeGroup,
+  ClinicalTriageVector,
+  CoachMode,
+  EmergencyCategory,
+  SignAnswer,
+  SymptomFusionDecision,
+  TriState,
+} from './types/emergency';
+import type { CapableHospitalResult } from './types/hospital';
 import type { MedicalProfile } from './types/passport';
 import type { CallerSessionState } from './types/prealert';
-import type { BefastResponses, Language } from './types/stroke';
+import type { BefastDomain, Language } from './types/stroke';
 import {
   isHapticsSupported,
   readStoredHapticsEnabled,
@@ -79,8 +80,7 @@ import {
 import { readStorageItem, writeStorageItem } from './utils/storage';
 import { stopSpeech } from './utils/tts';
 
-type AppView =
-  'home' | 'triage' | 'escalation' | 'monitor' | 'ers' | 'passport' | 'preview';
+type AppView = 'home' | 'triage' | 'coach' | 'escalation' | 'ers' | 'passport';
 
 function isValidLanguage(value: string | null): value is Language {
   return value === 'en' || value === 'hi' || value === 'mr';
@@ -93,44 +93,68 @@ function readStoredLanguage(): Language {
 
 function readInitialShortcutView(): {
   view: AppView;
-  previewTag: string | null;
+  coach: Exclude<CoachMode, 'none'>;
 } {
   try {
     if (typeof window === 'undefined') {
-      return { view: 'home', previewTag: null };
+      return { view: 'home', coach: 'cpr_adult' };
     }
     const sc = new URLSearchParams(window.location.search).get('shortcut');
     if (sc === 'ers') {
-      return { view: 'ers', previewTag: null };
+      return { view: 'ers', coach: 'cpr_adult' };
     }
     if (sc === 'passport') {
-      return { view: 'passport', previewTag: null };
+      return { view: 'passport', coach: 'cpr_adult' };
     }
     if (sc === 'cpr') {
-      return { view: 'preview', previewTag: 'CPR Coach (110 BPM)' };
+      return { view: 'coach', coach: 'cpr_adult' };
     }
   } catch {
     // Ignore restricted search parsing failures.
   }
-  return { view: 'home', previewTag: null };
+  return { view: 'home', coach: 'cpr_adult' };
 }
 
-function formatStepAnnouncement(stepIndex: number, language: Language): string {
-  const copy = I18N[language];
-  const bounded = Math.min(Math.max(0, stepIndex), BEFAST_DOMAINS.length - 1);
-  const domain = BEFAST_DOMAINS[bounded] ?? 'balance';
-  const stepText = copy.wizard.stepIndicator
-    .replace('{current}', String(bounded + 1))
-    .replace('{total}', String(BEFAST_DOMAINS.length));
-  return copy.wizard.stepAnnouncement
-    .replace('{step}', stepText)
-    .replace('{title}', copy.befast[domain].title);
+function buildLegacyOutcomeFromVector(
+  vector: ClinicalTriageVector,
+  signs: Record<string, SignAnswer>,
+): TriageOutcome {
+  const positiveSigns: BefastDomain[] = [];
+  const unsureSigns: BefastDomain[] = [];
+
+  if (vector.category === 'neuro') {
+    for (const domain of BEFAST_DOMAINS) {
+      const val = signs[domain];
+      if (val === 'yes') positiveSigns.push(domain);
+      else if (val === 'unsure') unsureSigns.push(domain);
+    }
+  }
+
+  const hasYes =
+    positiveSigns.length > 0 ||
+    Object.values(signs).includes('yes') ||
+    vector.clinicalFlags.includes('POSSIBLE_ARREST');
+
+  return {
+    severity: vector.severity,
+    escalateImmediately: vector.severity === 'EMERGENCY_ESCALATE',
+    positiveSigns,
+    unsureSigns,
+    showAmbulance108: true,
+    ambulanceTelUri: 'tel:108',
+    reasonCode:
+      vector.severity === 'LOW_SUSPICION_MONITOR'
+        ? 'NO_SIGNS_REPORTED'
+        : hasYes
+          ? 'POSITIVE_SIGN_DETECTED'
+          : 'UNSURE_SIGN_CONSERVATIVE_ESCALATION',
+  };
 }
 
 /**
  * Root Prana 108 application shell pairing the 7.5s every-launch ECG-to-Heart
- * showcase with the from-scratch Daylight Clinical / Matte Graphite UI shell,
- * floating capsule dock, Privacy/Law/OTP sheets, and BE-FAST triage flows.
+ * showcase with Daylight Clinical / Matte Graphite UI, floating capsule dock,
+ * Privacy/Law/OTP sheets, 4-category PCDM triage, live coaches, and CMP-SFL Assistant.
  */
 export default function App() {
   const [initialShortcut] = useState(readInitialShortcutView);
@@ -155,9 +179,6 @@ export default function App() {
 
   const [showIntro, setShowIntro] = useState<boolean>(true);
   const [activeView, setActiveView] = useState<AppView>(initialShortcut.view);
-  const [previewLabel, setPreviewLabel] = useState<string | null>(
-    initialShortcut.previewTag,
-  );
 
   // Modals & bottom sheets
   const [showPrivacyModal, setShowPrivacyModal] = useState<boolean>(
@@ -170,6 +191,9 @@ export default function App() {
   const [showRightsModal, setShowRightsModal] = useState<boolean>(false);
   const [showOtpSheet, setShowOtpSheet] = useState<boolean>(false);
   const [showWalletCard, setShowWalletCard] = useState<boolean>(false);
+  const [showSymptomAssistant, setShowSymptomAssistant] =
+    useState<boolean>(false);
+  const [symptomInitialQuery, setSymptomInitialQuery] = useState<string>('');
 
   // Hold-3s emergency pre-alert & 10s retract safety window
   const [preAlertActive, setPreAlertActive] = useState<boolean>(false);
@@ -177,28 +201,43 @@ export default function App() {
     null,
   );
 
-  // Existing BE-FAST triage state preserved behind new shell
-  const [responses, setResponses] = useState<BefastResponses>({
-    ...DEFAULT_BEFAST_RESPONSES,
-  });
-  const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
+  // 4-category triage, Live Coach, and GH-CWR hospital state
+  const [activeCategory, setActiveCategory] =
+    useState<EmergencyCategory>('neuro');
+  const [ageGroup, setAgeGroup] = useState<AgeGroup>('adult_child');
+  const [isAloneCaller, setIsAloneCaller] = useState<boolean>(false);
+  const [lkwElapsedMin, setLkwElapsedMin] = useState<number | null>(null);
+  const [onBloodThinners, setOnBloodThinners] = useState<TriState>(
+    medicalProfile.onBloodThinners,
+  );
+  const [wizardPreFill, setWizardPreFill] = useState<
+    Partial<Record<string, SignAnswer>> | undefined
+  >(undefined);
+  const [activeCoachMode, setActiveCoachMode] = useState<
+    Exclude<CoachMode, 'none'>
+  >(initialShortcut.coach);
+  const [tourniquetAppliedIso, setTourniquetAppliedIso] = useState<
+    string | null
+  >(null);
+  const [pcdmVector, setPcdmVector] = useState<ClinicalTriageVector | null>(
+    null,
+  );
   const [outcome, setOutcome] = useState<TriageOutcome | null>(null);
   const [triageEpisodeId, setTriageEpisodeId] = useState<number>(1);
-  const [topHospital, setTopHospital] = useState<RankedHospital | undefined>(
-    undefined,
-  );
+  const [topHospital, setTopHospital] = useState<
+    RankedHospital | CapableHospitalResult | undefined
+  >(undefined);
   const [liveAnnouncement, setLiveAnnouncement] = useState<string>('');
   const [wizardFocusTrigger, setWizardFocusTrigger] = useState<number>(0);
 
   const escalateHeadingRef = useRef<HTMLHeadingElement>(null);
-  const monitorHeadingRef = useRef<HTMLHeadingElement>(null);
 
   const copy = I18N[language];
   const pranaCopy = PRANA_COPY[language];
   const { startTransition } = useViewTransition(reducedMotion);
 
   const pwa = usePwaLifecycle(!showIntro && activeView !== 'home', !showIntro);
-  // Keep screen awake during active triage, escalation, ER navigation, or passport display
+  // Keep screen awake during active triage, coaches, escalation, ERs, or passport
   useWakeLock(!showIntro && activeView !== 'home');
 
   const activeCityId = getLastCityId() ?? 'pune';
@@ -222,12 +261,15 @@ export default function App() {
   }, [language, pranaCopy.brandTitle]);
 
   useEffect(() => {
-    if (outcome?.severity === 'EMERGENCY_ESCALATE') {
-      escalateHeadingRef.current?.focus({ preventScroll: true });
-    } else if (outcome?.severity === 'LOW_SUSPICION_MONITOR') {
-      monitorHeadingRef.current?.focus({ preventScroll: true });
+    try {
+      window.scrollTo?.({ top: 0, behavior: 'auto' });
+    } catch {
+      // Ignore restricted scroll API failures in headless environments.
     }
-  }, [outcome]);
+    if (activeView === 'escalation' && pcdmVector) {
+      escalateHeadingRef.current?.focus({ preventScroll: true });
+    }
+  }, [activeView, pcdmVector]);
 
   useEffect(() => {
     if (retractSecondsLeft === null || retractSecondsLeft <= 0) {
@@ -274,6 +316,7 @@ export default function App() {
   const handleSaveMedicalProfile = useCallback((next: MedicalProfile) => {
     const saved = saveMedicalProfile(next);
     setMedicalProfile(saved);
+    setOnBloodThinners(saved.onBloodThinners);
   }, []);
 
   const handleHoldTriggered = useCallback(() => {
@@ -288,66 +331,141 @@ export default function App() {
   }, []);
 
   const handleSelectCategory = useCallback(
-    (category: EmergencyCategory) => {
+    (
+      category: EmergencyCategory,
+      preFill?: Partial<Record<string, SignAnswer>>,
+    ) => {
       startTransition(() => {
-        if (category === 'neuro') {
-          setOutcome(null);
-          setActiveView('triage');
-          setWizardFocusTrigger((prev) => prev + 1);
-          setLiveAnnouncement(
-            formatStepAnnouncement(currentStepIndex, language),
-          );
-          return;
-        }
-        setPreviewLabel(pranaCopy.home.categories[category].subtitle);
-        setActiveView('preview');
+        setActiveCategory(category);
+        setWizardPreFill(preFill);
+        setPcdmVector(null);
+        setOutcome(null);
+        setTriageEpisodeId((prev) => prev + 1);
+        setActiveView('triage');
+        setWizardFocusTrigger((prev) => prev + 1);
       });
     },
-    [currentStepIndex, language, pranaCopy.home.categories, startTransition],
+    [startTransition],
+  );
+
+  const handleOpenCoach = useCallback(
+    (
+      coach: Exclude<CoachMode, 'none'>,
+      existingVector?: ClinicalTriageVector,
+      signs: Record<string, SignAnswer> = {},
+    ) => {
+      stopSpeech();
+      startTransition(() => {
+        const vector =
+          existingVector ??
+          evaluatePCDM({
+            category: coach.startsWith('cpr')
+              ? 'cardiac'
+              : coach.startsWith('choking')
+                ? 'airway'
+                : 'trauma',
+            ageGroup,
+            isAloneCaller,
+            lkwElapsedMin,
+            onBloodThinners,
+            ...(coach.startsWith('cpr')
+              ? {
+                  cardiac: {
+                    unresponsiveNotBreathing: 'yes',
+                    chestPainPressure: 'unanswered',
+                    coldSweatNauseaFaint: 'unanswered',
+                    acuteBreathlessnessAtRest: 'unanswered',
+                    shockPaleClammy: 'unanswered',
+                  },
+                }
+              : coach.startsWith('choking')
+                ? {
+                    airway: {
+                      silentChoking: 'yes',
+                      forcefulCoughing: 'no',
+                      anaphylaxisAirwaySwelling: 'unanswered',
+                      cyanosisOrNoSentences: 'unanswered',
+                      drowningOrSmoke: 'unanswered',
+                    },
+                  }
+                : {
+                    trauma: {
+                      massiveArterialBleed: 'yes',
+                      cSpineOrHighEnergy: 'unanswered',
+                      severeHeadInjury: 'unanswered',
+                      majorBurns: 'unanswered',
+                      snakebite: 'unanswered',
+                    },
+                  }),
+          });
+        setPcdmVector(vector);
+        setOutcome(buildLegacyOutcomeFromVector(vector, signs));
+        setActiveCoachMode(coach);
+        setActiveView('coach');
+        vibrateEscalation(hapticsEnabled);
+      });
+    },
+    [
+      ageGroup,
+      hapticsEnabled,
+      isAloneCaller,
+      lkwElapsedMin,
+      onBloodThinners,
+      startTransition,
+    ],
   );
 
   const handleCprBypass = useCallback(() => {
-    startTransition(() => {
-      setPreviewLabel(pranaCopy.home.cprBypassCta);
-      setActiveView('preview');
-    });
-  }, [pranaCopy.home.cprBypassCta, startTransition]);
+    handleOpenCoach(ageGroup === 'infant_under_1' ? 'cpr_infant' : 'cpr_adult');
+  }, [ageGroup, handleOpenCoach]);
 
-  const handleSymptomSubmit = useCallback(
-    (query: string) => {
-      startTransition(() => {
-        setPreviewLabel(query || pranaCopy.previewNotice.symptomStubTitle);
-        setActiveView('preview');
-      });
+  const handleSymptomSubmit = useCallback((query: string) => {
+    setSymptomInitialQuery(query);
+    setShowSymptomAssistant(true);
+  }, []);
+
+  const handleSymptomLaunchCoach = useCallback(
+    (coach: Exclude<CoachMode, 'none'>, decision: SymptomFusionDecision) => {
+      setShowSymptomAssistant(false);
+      if (decision.detectedFlags.includes('PEDIATRIC_INFANT_CUE')) {
+        setAgeGroup('infant_under_1');
+      }
+      handleOpenCoach(coach);
     },
-    [pranaCopy.previewNotice.symptomStubTitle, startTransition],
+    [handleOpenCoach],
   );
 
-  const handleWizardStepChange = (nextStepIndex: number) => {
-    startTransition(() => {
-      setCurrentStepIndex(nextStepIndex);
-      setLiveAnnouncement(formatStepAnnouncement(nextStepIndex, language));
-    });
-  };
-
-  const handleOutcome = (nextOutcome: TriageOutcome) => {
-    startTransition(() => {
-      setOutcome(nextOutcome);
-      setActiveView(
-        nextOutcome.severity === 'EMERGENCY_ESCALATE'
-          ? 'escalation'
-          : 'monitor',
-      );
-      if (nextOutcome.severity === 'EMERGENCY_ESCALATE') {
-        vibrateEscalation(hapticsEnabled);
+  const handleSymptomStartTriage = useCallback(
+    (category: EmergencyCategory, decision: SymptomFusionDecision) => {
+      setShowSymptomAssistant(false);
+      if (decision.detectedFlags.includes('PEDIATRIC_INFANT_CUE')) {
+        setAgeGroup('infant_under_1');
       }
-    });
-    setLiveAnnouncement(
-      nextOutcome.severity === 'EMERGENCY_ESCALATE'
-        ? copy.handoff.escalateTitle
-        : copy.handoff.monitorTitle,
-    );
-  };
+      handleSelectCategory(
+        category,
+        decision.suggestedPreFillSigns as
+          Partial<Record<string, SignAnswer>> | undefined,
+      );
+    },
+    [handleSelectCategory],
+  );
+
+  const handleTriageComplete = useCallback(
+    (vector: ClinicalTriageVector, signs: Record<string, SignAnswer>) => {
+      startTransition(() => {
+        setPcdmVector(vector);
+        setOutcome(buildLegacyOutcomeFromVector(vector, signs));
+        setActiveView('escalation');
+        if (vector.severity === 'EMERGENCY_ESCALATE') {
+          vibrateEscalation(hapticsEnabled);
+          setLiveAnnouncement(vector.erBriefingSummary);
+        } else {
+          setLiveAnnouncement(copy.handoff.monitorTitle);
+        }
+      });
+    },
+    [copy.handoff.monitorTitle, hapticsEnabled, startTransition],
+  );
 
   const handleCompleteIntro = useCallback(() => {
     setShowIntro(false);
@@ -355,18 +473,8 @@ export default function App() {
 
   const handleStartOver = useCallback(() => {
     stopSpeech();
-    startTransition(() => {
-      setShowIntro(false);
-      setResponses({ ...DEFAULT_BEFAST_RESPONSES });
-      setCurrentStepIndex(0);
-      setOutcome(null);
-      setTriageEpisodeId((prev) => prev + 1);
-      setTopHospital(undefined);
-      setActiveView('triage');
-      setWizardFocusTrigger((prev) => prev + 1);
-      setLiveAnnouncement(formatStepAnnouncement(0, language));
-    });
-  }, [language, startTransition]);
+    handleSelectCategory(activeCategory);
+  }, [activeCategory, handleSelectCategory]);
 
   const handleBackHome = useCallback(() => {
     stopSpeech();
@@ -376,7 +484,9 @@ export default function App() {
   }, [startTransition]);
 
   const handleWipeComplete = useCallback(() => {
-    setMedicalProfile(loadMedicalProfile());
+    const resetProfile = loadMedicalProfile();
+    setMedicalProfile(resetProfile);
+    setOnBloodThinners(resetProfile.onBloodThinners);
     setCallerSession(DEFAULT_CALLER_SESSION);
     setTrainingDemoMode(false);
     setVoiceCoachDefault(false);
@@ -387,7 +497,7 @@ export default function App() {
       ? 'passport'
       : activeView === 'ers'
         ? 'ers'
-        : activeView === 'triage'
+        : activeView === 'triage' || activeView === 'coach'
           ? 'triage'
           : 'home';
 
@@ -460,27 +570,77 @@ export default function App() {
                   onRetractPreAlert={handleRetractPreAlert}
                   onOpenOtpVerify={() => setShowOtpSheet(true)}
                   onCprBypass={handleCprBypass}
-                  onSelectCategory={handleSelectCategory}
+                  onSelectCategory={(cat) => handleSelectCategory(cat)}
                   onSymptomSubmit={handleSymptomSubmit}
                 />
               )}
 
               {activeView === 'triage' && (
-                <BefastWizard
+                <PranaTriageWizard
+                  key={`${activeCategory}-${triageEpisodeId}`}
+                  category={activeCategory}
                   language={language}
-                  responses={responses}
-                  currentStepIndex={currentStepIndex}
+                  ageGroup={ageGroup}
+                  isAloneCaller={isAloneCaller}
+                  lkwElapsedMin={lkwElapsedMin}
+                  onBloodThinners={onBloodThinners}
+                  voiceCoachEnabled={voiceCoachDefault}
                   hapticsEnabled={hapticsEnabled}
                   focusTrigger={wizardFocusTrigger}
-                  onUpdateResponses={setResponses}
-                  onStepChange={handleWizardStepChange}
-                  onOutcome={handleOutcome}
+                  initialPreFill={wizardPreFill}
+                  onChangeAgeGroup={setAgeGroup}
+                  onChangeAlone={setIsAloneCaller}
+                  onChangeLkw={setLkwElapsedMin}
+                  onChangeThinners={setOnBloodThinners}
+                  onToggleVoice={handleToggleVoiceCoachDefault}
+                  onInstantCoach={(coach, vector, signs) =>
+                    handleOpenCoach(coach, vector, signs)
+                  }
+                  onComplete={handleTriageComplete}
+                />
+              )}
+
+              {activeView === 'coach' && (
+                <LiveCoachView
+                  key={activeCoachMode}
+                  coachMode={activeCoachMode}
+                  language={language}
+                  ageGroup={ageGroup}
+                  hapticsEnabled={hapticsEnabled}
+                  tourniquetAppliedIso={tourniquetAppliedIso}
+                  onChangeAgeGroup={setAgeGroup}
+                  onSwitchCoach={setActiveCoachMode}
+                  onRecordTourniquet={() =>
+                    setTourniquetAppliedIso(new Date().toISOString())
+                  }
+                  onOpenErs={() => startTransition(() => setActiveView('ers'))}
+                  onViewEscalation={() =>
+                    startTransition(() => setActiveView('escalation'))
+                  }
+                />
+              )}
+
+              {activeView === 'escalation' && pcdmVector && outcome && (
+                <EmergencyEscalationView
+                  key={triageEpisodeId}
+                  language={language}
+                  ageGroup={ageGroup}
+                  vector={pcdmVector}
+                  legacyOutcome={outcome}
+                  headingRef={escalateHeadingRef}
+                  triageEpisodeId={triageEpisodeId}
+                  topHospital={topHospital}
+                  onTopHospitalChange={setTopHospital}
+                  onLaunchCoach={(coach) => handleOpenCoach(coach, pcdmVector)}
+                  onAnnounce={setLiveAnnouncement}
+                  onStartOver={handleStartOver}
                 />
               )}
 
               {activeView === 'ers' && (
                 <HospitalFinder
                   language={language}
+                  triageVector={pcdmVector ?? undefined}
                   onTopHospitalChange={setTopHospital}
                 />
               )}
@@ -542,123 +702,6 @@ export default function App() {
                   )}
                 </section>
               )}
-
-              {activeView === 'preview' && (
-                <section
-                  aria-labelledby="preview-stub-heading"
-                  className="clinical-card p-5 flex flex-col gap-4"
-                >
-                  <span className="self-start rounded-full bg-[var(--tint-teal-bg)] px-3 py-1 text-[12px] font-bold uppercase tracking-wider text-[var(--tint-teal-fg)]">
-                    {pranaCopy.previewNotice.comingNextBadge}
-                  </span>
-                  <h1
-                    id="preview-stub-heading"
-                    className="m-0 text-[24px] font-extrabold text-[var(--text-primary)]"
-                  >
-                    {previewLabel ?? pranaCopy.previewNotice.symptomStubTitle}
-                  </h1>
-                  <p className="m-0 text-[16px] leading-relaxed text-[var(--text-secondary)]">
-                    {pranaCopy.previewNotice.symptomStubBody}
-                  </p>
-                  <div className="flex flex-col gap-3 pt-1">
-                    <a
-                      href={AMBULANCE_TEL_URI}
-                      className="w-full min-h-[54px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--accent-crimson)] px-5 py-3 text-[18px] font-bold text-white no-underline"
-                    >
-                      <PhoneCall className="h-5 w-5" aria-hidden="true" />
-                      <span>{copy.call108Cta}</span>
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => handleSelectCategory('neuro')}
-                      className="w-full min-h-[52px] inline-flex items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-3 text-[17px] font-bold text-[var(--text-primary)] cursor-pointer"
-                    >
-                      {pranaCopy.previewNotice.startBefastCta}
-                    </button>
-                  </div>
-                </section>
-              )}
-
-              {activeView === 'escalation' &&
-                outcome?.severity === 'EMERGENCY_ESCALATE' && (
-                  <section
-                    aria-labelledby="escalate-screen-heading"
-                    className="w-full flex flex-col gap-5"
-                  >
-                    <EscalationHero
-                      language={language}
-                      outcome={outcome}
-                      headingRef={escalateHeadingRef}
-                    />
-
-                    <div className="flex flex-wrap gap-3">
-                      <a
-                        href="#hospital-finder-heading"
-                        className="flex-1 min-h-[48px] min-w-[48px] inline-flex items-center justify-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-[17px] font-bold text-[var(--text-primary)] no-underline shadow-[var(--shadow-card)]"
-                      >
-                        <MapPin
-                          className="h-5 w-5 shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span>{copy.escalation.jumpHospitals}</span>
-                      </a>
-                      <a
-                        href="#stroke-passport-heading"
-                        className="flex-1 min-h-[48px] min-w-[48px] inline-flex items-center justify-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--tint-teal-bg)] px-3 py-2 text-[17px] font-bold text-[var(--tint-teal-fg)] no-underline shadow-[var(--shadow-card)]"
-                      >
-                        <QrCode
-                          className="h-5 w-5 shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span>{copy.escalation.jumpPassport}</span>
-                      </a>
-                    </div>
-
-                    <HospitalFinder
-                      language={language}
-                      onTopHospitalChange={setTopHospital}
-                    />
-
-                    <Suspense
-                      fallback={
-                        <div
-                          aria-hidden="true"
-                          className="min-h-[360px] w-full rounded-[22px] border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 animate-pulse motion-reduce:animate-none"
-                        />
-                      }
-                    >
-                      <LazyStrokePassportCard
-                        key={triageEpisodeId}
-                        language={language}
-                        outcome={outcome}
-                        nearestHospital={topHospital}
-                        onAnnounce={setLiveAnnouncement}
-                      />
-                    </Suspense>
-
-                    <button
-                      type="button"
-                      onClick={handleStartOver}
-                      className="w-full min-h-[54px] min-w-[48px] inline-flex items-center justify-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-3 text-[18px] font-bold text-[var(--text-primary)] shadow-[var(--shadow-card)] cursor-pointer"
-                    >
-                      <RotateCcw
-                        className="h-5 w-5 shrink-0"
-                        aria-hidden="true"
-                      />
-                      <span>{copy.handoff.startOverCta}</span>
-                    </button>
-                  </section>
-                )}
-
-              {activeView === 'monitor' &&
-                outcome?.severity === 'LOW_SUSPICION_MONITOR' && (
-                  <MonitorView
-                    language={language}
-                    outcome={outcome}
-                    headingRef={monitorHeadingRef}
-                    onStartOver={handleStartOver}
-                  />
-                )}
             </ErrorBoundary>
           </main>
         </div>
@@ -693,6 +736,17 @@ export default function App() {
           }}
           onWipeComplete={handleWipeComplete}
           onClose={() => setShowPrivacyModal(false)}
+        />
+      )}
+
+      {showSymptomAssistant && (
+        <SymptomAssistantSheet
+          language={language}
+          ageGroup={ageGroup}
+          initialQuery={symptomInitialQuery}
+          onClose={() => setShowSymptomAssistant(false)}
+          onLaunchCoach={handleSymptomLaunchCoach}
+          onStartCategoryTriage={handleSymptomStartTriage}
         />
       )}
 

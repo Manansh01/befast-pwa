@@ -2,6 +2,7 @@ import {
   CORS_HEADERS,
   consumeRateLimit,
   createServiceClient,
+  extractClientIp,
   jsonResponse,
   readBoundedJson,
   requireOtpActor,
@@ -33,7 +34,7 @@ Deno.serve(async (req: Request) => {
 
     const turnstileOk = await verifyTurnstileToken(
       req.headers.get('x-turnstile-token'),
-      req.headers.get('x-forwarded-for'),
+      extractClientIp(req),
     );
     if (!turnstileOk) {
       return jsonResponse({ error: 'Turnstile challenge failed' }, 403);

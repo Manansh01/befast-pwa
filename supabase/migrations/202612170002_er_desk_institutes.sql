@@ -41,7 +41,7 @@ AS $$
   LIMIT 1;
 $$;
 
-REVOKE ALL ON FUNCTION public.verify_er_institute_login(TEXT, TEXT) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.verify_er_institute_login(TEXT, TEXT) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.verify_er_institute_login(TEXT, TEXT) TO service_role;
 
 -- Demo ER Desk institute seed removed; provision real hospital accounts and bcrypt hashes out-of-band.

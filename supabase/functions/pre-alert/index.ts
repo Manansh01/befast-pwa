@@ -3,6 +3,8 @@ import {
   CORS_HEADERS,
   consumeRateLimit,
   createServiceClient,
+  extractClientIp,
+  getAuditHmacSecret,
   hmacSha256Hex,
   jsonResponse,
   readBoundedJson,
@@ -11,6 +13,13 @@ import {
 } from '../_shared/security.ts';
 
 const RETRACT_WINDOW_MS = 10_000;
+const VALID_CATEGORIES = new Set(['neuro', 'cardiac', 'airway', 'trauma']);
+const VALID_ACUITY_TIERS = new Set([
+  'RESUSCITATION_IMMEDIATE',
+  'HYPERACUTE_SPECIALTY',
+  'URGENT_STABILIZATION',
+  'OBSERVE_CONSERVATIVE',
+]);
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
@@ -36,43 +45,62 @@ Deno.serve(async (req: Request) => {
     }
 
     const nowIso = new Date().toISOString();
-    const hmacSecret =
-      Deno.env.get('AUDIT_HMAC_SECRET') ?? 'prana108-default-audit-salt';
-    const ipHash = await hmacSha256Hex(
-      hmacSecret,
-      req.headers.get('x-forwarded-for') ?? 'unknown',
-    );
+    const hmacSecret = await getAuditHmacSecret();
+    const clientIp = extractClientIp(req);
+    const ipHash = await hmacSha256Hex(hmacSecret, clientIp);
 
     if (req.method === 'PATCH') {
       const alertId =
         typeof body.alertId === 'string' ? body.alertId.trim() : '';
       const action = body.action;
-      const { data: alertRow } = await admin
+      if (!alertId) {
+        return jsonResponse({ error: 'alertId is required' }, 400);
+      }
+
+      const { data: alertRow, error: fetchErr } = await admin
         .from('pre_alerts')
         .select('*')
         .eq('alert_id', alertId)
         .maybeSingle();
 
+      if (fetchErr) {
+        return jsonResponse({ error: 'Failed to load pre-alert' }, 500);
+      }
       if (!alertRow) {
         return jsonResponse({ error: 'Pre-alert not found' }, 404);
       }
 
       if (action === 'retract' && alertRow.phone_hash === actor.phoneHash) {
+        if (
+          alertRow.status !== 'dispatched' &&
+          alertRow.status !== 'demo_simulated'
+        ) {
+          return jsonResponse(
+            { error: 'Alert can no longer be retracted' },
+            409,
+          );
+        }
         const ageMs = Date.now() - Date.parse(alertRow.created_at);
         if (ageMs > RETRACT_WINDOW_MS) {
           return jsonResponse({ error: '10s retract window expired' }, 409);
         }
-        await admin
+        const { error: updErr } = await admin
           .from('pre_alerts')
           .update({ status: 'retracted_by_user' })
           .eq('alert_id', alertId);
-        await admin.from('pre_alert_audit').insert({
+        if (updErr) {
+          return jsonResponse({ error: 'Failed to retract pre-alert' }, 500);
+        }
+        const { error: auditErr } = await admin.from('pre_alert_audit').insert({
           alert_id: alertId,
           phone_hash: actor.phoneHash,
           device_hash: actor.deviceHash,
           ip_hash: ipHash,
           event_type: 'retracted',
         });
+        if (auditErr) {
+          return jsonResponse({ error: 'Failed to log retract audit' }, 500);
+        }
         return jsonResponse({ status: 'retracted_by_user' });
       }
 
@@ -82,8 +110,10 @@ Deno.serve(async (req: Request) => {
 
       if (action === 'acknowledge') {
         const bay =
-          typeof body.bay === 'string' ? body.bay.slice(0, 40) : 'Resus-1';
-        await admin
+          typeof body.bay === 'string' && body.bay.trim()
+            ? body.bay.trim().slice(0, 40)
+            : 'Resus-1';
+        const { error: updErr } = await admin
           .from('pre_alerts')
           .update({
             status: 'acknowledged',
@@ -92,13 +122,25 @@ Deno.serve(async (req: Request) => {
             acknowledged_at: nowIso,
           })
           .eq('alert_id', alertId);
-        await admin.from('pre_alert_audit').insert({
+        if (updErr) {
+          return jsonResponse(
+            { error: 'Failed to acknowledge pre-alert' },
+            500,
+          );
+        }
+        const { error: auditErr } = await admin.from('pre_alert_audit').insert({
           alert_id: alertId,
           phone_hash: actor.phoneHash,
           device_hash: actor.deviceHash,
           ip_hash: ipHash,
           event_type: 'er_acknowledged',
         });
+        if (auditErr) {
+          return jsonResponse(
+            { error: 'Failed to log acknowledgement audit' },
+            500,
+          );
+        }
         return jsonResponse({ status: 'acknowledged', acknowledgedBay: bay });
       }
 
@@ -133,18 +175,29 @@ Deno.serve(async (req: Request) => {
           erFeedbackOutcome: outcome,
         });
 
-        await admin.from('caller_trust_profiles').upsert({
-          phone_hash: alertRow.phone_hash,
-          trust_tier: sec.updatedTrustTier ?? 'otp_verified',
-          false_alert_strikes: sec.updatedStrikeCount,
-          cooldown_until: sec.cooldownUntilIso ?? null,
-          updated_at: nowIso,
-        });
-        await admin
+        const { error: profileErr } = await admin
+          .from('caller_trust_profiles')
+          .upsert({
+            phone_hash: alertRow.phone_hash,
+            trust_tier: sec.updatedTrustTier ?? 'otp_verified',
+            false_alert_strikes: sec.updatedStrikeCount,
+            cooldown_until: sec.cooldownUntilIso ?? null,
+            updated_at: nowIso,
+          });
+        if (profileErr) {
+          return jsonResponse(
+            { error: 'Failed to update caller trust profile' },
+            500,
+          );
+        }
+        const { error: flagErr } = await admin
           .from('pre_alerts')
           .update({ status: 'flagged_false' })
           .eq('alert_id', alertId);
-        await admin.from('pre_alert_audit').insert({
+        if (flagErr) {
+          return jsonResponse({ error: 'Failed to flag pre-alert' }, 500);
+        }
+        const { error: auditErr } = await admin.from('pre_alert_audit').insert({
           alert_id: alertId,
           phone_hash: alertRow.phone_hash,
           device_hash: actor.deviceHash,
@@ -152,6 +205,9 @@ Deno.serve(async (req: Request) => {
           event_type: 'er_flagged_false',
           anomaly_reasons: sec.reasons,
         });
+        if (auditErr) {
+          return jsonResponse({ error: 'Failed to log false flag audit' }, 500);
+        }
         return jsonResponse({ status: 'flagged_false', security: sec });
       }
 
@@ -164,7 +220,7 @@ Deno.serve(async (req: Request) => {
 
     const turnstileOk = await verifyTurnstileToken(
       req.headers.get('x-turnstile-token'),
-      req.headers.get('x-forwarded-for'),
+      clientIp,
     );
     if (!turnstileOk) {
       return jsonResponse({ error: 'Turnstile challenge failed' }, 403);
@@ -183,24 +239,75 @@ Deno.serve(async (req: Request) => {
       );
     }
 
+    const emergencyType =
+      typeof body.emergencyType === 'string' &&
+      VALID_CATEGORIES.has(body.emergencyType)
+        ? body.emergencyType
+        : '';
+    const acuityTier =
+      typeof body.acuityTier === 'string' &&
+      VALID_ACUITY_TIERS.has(body.acuityTier)
+        ? body.acuityTier
+        : '';
+
+    if (!emergencyType || !acuityTier) {
+      return jsonResponse(
+        { error: 'Valid emergencyType and acuityTier are required' },
+        400,
+      );
+    }
+
     const isTrainingDemo = Boolean(body.isTrainingDemo);
     const targetHospitalId =
       typeof body.targetHospitalId === 'string'
         ? body.targetHospitalId.trim()
         : '';
 
-    const { data: callerRow } = await admin
+    // Load or initialize caller trust profile WITHOUT overwriting existing strikes/cooldown
+    const { data: existingCaller, error: callerLookupErr } = await admin
       .from('caller_trust_profiles')
-      .upsert(
-        {
+      .select('*')
+      .eq('phone_hash', actor.phoneHash)
+      .maybeSingle();
+
+    if (callerLookupErr) {
+      return jsonResponse(
+        { error: 'Failed to load caller trust profile' },
+        500,
+      );
+    }
+
+    let callerRow = existingCaller;
+    if (!callerRow) {
+      const { data: insertedCaller, error: insertCallerErr } = await admin
+        .from('caller_trust_profiles')
+        .insert({
           phone_hash: actor.phoneHash,
           device_hash: actor.deviceHash,
+          trust_tier: actor.isErAdmin ? 'er_admin' : 'otp_verified',
+          false_alert_strikes: 0,
           last_otp_verified_at: nowIso,
-        },
-        { onConflict: 'phone_hash', ignoreDuplicates: true },
-      )
-      .select('*')
-      .single();
+          updated_at: nowIso,
+        })
+        .select('*')
+        .single();
+      if (insertCallerErr || !insertedCaller) {
+        return jsonResponse(
+          { error: 'Failed to initialize caller trust profile' },
+          500,
+        );
+      }
+      callerRow = insertedCaller;
+    } else {
+      await admin
+        .from('caller_trust_profiles')
+        .update({
+          device_hash: actor.deviceHash,
+          last_otp_verified_at: nowIso,
+          updated_at: nowIso,
+        })
+        .eq('phone_hash', actor.phoneHash);
+    }
 
     const twoMinAgo = new Date(Date.now() - 120_000).toISOString();
     const fifteenMinAgo = new Date(Date.now() - 900_000).toISOString();
@@ -236,9 +343,9 @@ Deno.serve(async (req: Request) => {
       caller: {
         isOtpVerified: true,
         maskedPhone: null,
-        trustTier: callerRow?.trust_tier ?? 'otp_verified',
-        falseAlertStrikes: callerRow?.false_alert_strikes ?? 0,
-        cooldownUntilIso: callerRow?.cooldown_until ?? null,
+        trustTier: callerRow.trust_tier ?? 'otp_verified',
+        falseAlertStrikes: callerRow.false_alert_strikes ?? 0,
+        cooldownUntilIso: callerRow.cooldown_until ?? null,
       },
       targetHospitalId,
       hospitalLat: hospRow?.lat ?? 0,
@@ -257,12 +364,22 @@ Deno.serve(async (req: Request) => {
     });
 
     const alertId =
-      typeof body.alertId === 'string' && body.alertId
-        ? body.alertId.slice(0, 64)
+      typeof body.alertId === 'string' && body.alertId.trim()
+        ? body.alertId.trim().slice(0, 64)
         : crypto.randomUUID();
     const referenceCode = `PRANA-${alertId.slice(0, 6).toUpperCase()}`;
 
     if (security.decision === 'BLOCK_COOLDOWN') {
+      if (security.cooldownApplied && security.updatedTrustTier) {
+        await admin
+          .from('caller_trust_profiles')
+          .update({
+            trust_tier: security.updatedTrustTier,
+            cooldown_until: security.cooldownUntilIso ?? null,
+            updated_at: nowIso,
+          })
+          .eq('phone_hash', actor.phoneHash);
+      }
       await admin.from('pre_alert_audit').insert({
         alert_id: alertId,
         phone_hash: actor.phoneHash,
@@ -271,27 +388,31 @@ Deno.serve(async (req: Request) => {
         event_type: 'blocked_cooldown',
         anomaly_reasons: security.reasons,
       });
-      return jsonResponse({ status: 'blocked', security }, 429);
+      return jsonResponse(
+        { status: 'blocked', bypassTel108Gate: true, security },
+        429,
+      );
     }
 
     const dbStatus = isTrainingDemo ? 'demo_simulated' : 'dispatched';
-    await admin.from('pre_alerts').insert({
+    const validTargetHospitalId = hospRow ? targetHospitalId : null;
+    const { error: insertAlertErr } = await admin.from('pre_alerts').insert({
       alert_id: alertId,
       reference_code: referenceCode,
       phone_hash: actor.phoneHash,
-      target_hospital_id: targetHospitalId || null,
+      target_hospital_id: validTargetHospitalId,
       target_hospital_name:
         typeof body.targetHospitalName === 'string'
           ? body.targetHospitalName.slice(0, 120)
           : null,
       city_id:
         typeof body.cityId === 'string' ? body.cityId.slice(0, 64) : 'pune',
-      emergency_type: body.emergencyType,
-      acuity_tier: body.acuityTier,
+      emergency_type: emergencyType,
+      acuity_tier: acuityTier,
       approx_lat: typeof body.approxLat === 'number' ? body.approxLat : null,
       approx_lng: typeof body.approxLng === 'number' ? body.approxLng : null,
       clinical_flags: Array.isArray(body.clinicalFlags)
-        ? body.clinicalFlags.slice(0, 20)
+        ? body.clinicalFlags.slice(0, 20).map(String)
         : [],
       er_briefing_summary:
         typeof body.erBriefingSummary === 'string'
@@ -305,6 +426,14 @@ Deno.serve(async (req: Request) => {
       anomaly_reasons: security.reasons,
       is_training_demo: isTrainingDemo,
     });
+
+    if (insertAlertErr) {
+      const status = insertAlertErr.code === '23505' ? 409 : 500;
+      return jsonResponse(
+        { error: 'Failed to persist pre-alert', bypassTel108Gate: true },
+        status,
+      );
+    }
 
     await admin.from('pre_alert_audit').insert({
       alert_id: alertId,
@@ -322,9 +451,9 @@ Deno.serve(async (req: Request) => {
         schema: 'prana108.pre_alert_v1',
         alertId,
         referenceCode,
-        emergencyType: body.emergencyType,
-        acuityTier: body.acuityTier,
-        targetHospitalId,
+        emergencyType,
+        acuityTier,
+        targetHospitalId: validTargetHospitalId ?? '',
         clinicalFlags: body.clinicalFlags ?? [],
         erBriefingSummary: body.erBriefingSummary ?? '',
         timestampIso: nowIso,
@@ -344,6 +473,9 @@ Deno.serve(async (req: Request) => {
       security,
     });
   } catch {
-    return jsonResponse({ error: 'Internal server error' }, 500);
+    return jsonResponse(
+      { error: 'Internal server error', bypassTel108Gate: true },
+      500,
+    );
   }
 });

@@ -1,5 +1,6 @@
 import { INDIA_HOSPITALS } from '../data/indiaHospitals';
 import {
+  cancelOutboxPreAlert,
   enqueueOutboxItem,
   getDistrictSyncMeta,
   listPendingOutbox,
@@ -15,7 +16,6 @@ import type {
 } from '../types/hospital';
 import type { PreAlertPayload, PreAlertRecord } from '../types/prealert';
 import {
-  fetchSupabasePreAlerts,
   getSupabaseAccessToken,
   invokeSupabaseFunction,
   isSupabaseConfigured,
@@ -118,6 +118,7 @@ export async function dispatchPreAlertOfflineFirst(
 export async function retractPreAlertOfflineFirst(
   alertId: string,
 ): Promise<boolean> {
+  await cancelOutboxPreAlert(alertId);
   if (isSupabaseConfigured() && getSupabaseAccessToken()) {
     const res = await invokeSupabaseFunction('pre-alert', {
       method: 'PATCH',
@@ -203,7 +204,13 @@ export async function flushOutboxQueue(): Promise<number> {
     if (res.error === null) {
       await markOutboxStatus(item.id, 'synced');
       flushed += 1;
-    } else if (res.status >= 400 && res.status < 500) {
+    } else if (
+      res.status >= 400 &&
+      res.status < 500 &&
+      res.status !== 401 &&
+      res.status !== 408 &&
+      res.status !== 429
+    ) {
       await markOutboxStatus(item.id, 'failed', res.error);
     }
   }
@@ -310,26 +317,31 @@ function mapSupabaseRowToErDesk(row: SupabasePreAlertRow): ErDeskAlertItem {
 }
 
 export async function loadErDeskAlerts(): Promise<ErDeskAlertItem[]> {
-  if (inMemoryErSession) {
-    const res = await invokeSupabaseFunction<{
-      alerts?: SupabasePreAlertRow[];
-    }>('er-desk', {
-      method: 'GET',
-      headers: { 'x-er-token': inMemoryErSession.token },
-      timeoutMs: 5000,
-    });
-    if (res.data?.alerts) {
-      return res.data.alerts.map(mapSupabaseRowToErDesk);
-    }
+  if (!inMemoryErSession) {
+    return [];
   }
 
-  const remote = await fetchSupabasePreAlerts();
-  if (remote && remote.length > 0) {
-    return remote.map(mapSupabaseRowToErDesk);
+  const res = await invokeSupabaseFunction<{
+    alerts?: SupabasePreAlertRow[];
+  }>('er-desk', {
+    method: 'GET',
+    headers: { 'x-er-token': inMemoryErSession.token },
+    timeoutMs: 5000,
+  });
+
+  if (res.status === 401) {
+    inMemoryErSession = null;
+    return [];
   }
 
+  const remoteAlerts = Array.isArray(res.data?.alerts)
+    ? res.data.alerts.map(mapSupabaseRowToErDesk)
+    : [];
+
+  const session = inMemoryErSession;
   const outbox = await listPendingOutbox();
-  return outbox
+  const seenIds = new Set(remoteAlerts.map((a) => a.alertId));
+  const localQueued: ErDeskAlertItem[] = outbox
     .filter((item) => item.type === 'pre_alert')
     .map((item) => {
       const p = item.payload;
@@ -352,54 +364,55 @@ export async function loadErDeskAlerts(): Promise<ErDeskAlertItem[]> {
         anomalyHoldVerify: false,
         anomalyReasons: [],
         createdAtIso: item.createdAtIso,
-        source: 'local_outbox',
+        source: 'local_outbox' as const,
       };
+    })
+    .filter((item) => {
+      if (seenIds.has(item.alertId)) return false;
+      if (session.cityId && session.cityId !== 'all') {
+        return item.cityId === session.cityId;
+      }
+      return true;
     });
+
+  return [...localQueued, ...remoteAlerts];
 }
 
 export async function acknowledgeErDeskAlert(
   alertId: string,
   bay: string,
 ): Promise<boolean> {
-  if (inMemoryErSession) {
-    const res = await invokeSupabaseFunction('er-desk', {
-      method: 'PATCH',
-      headers: { 'x-er-token': inMemoryErSession.token },
-      body: { alertId, action: 'acknowledge', bay },
-      timeoutMs: 5000,
-    });
-    return res.error === null;
+  if (!inMemoryErSession) {
+    return false;
   }
-  if (isSupabaseConfigured() && getSupabaseAccessToken()) {
-    const res = await invokeSupabaseFunction('pre-alert', {
-      method: 'PATCH',
-      body: { alertId, action: 'acknowledge', bay },
-    });
-    return res.error === null;
+  const res = await invokeSupabaseFunction('er-desk', {
+    method: 'PATCH',
+    headers: { 'x-er-token': inMemoryErSession.token },
+    body: { alertId, action: 'acknowledge', bay },
+    timeoutMs: 5000,
+  });
+  if (res.status === 401) {
+    inMemoryErSession = null;
   }
-  return true;
+  return res.error === null;
 }
 
 export async function flagErDeskAlertFalse(alertId: string): Promise<boolean> {
-  if (inMemoryErSession) {
-    const res = await invokeSupabaseFunction('er-desk', {
-      method: 'PATCH',
-      headers: { 'x-er-token': inMemoryErSession.token },
-      body: { alertId, action: 'flag_false' },
-      timeoutMs: 5000,
-    });
-    return res.error === null;
+  if (!inMemoryErSession) {
+    return false;
   }
-  if (isSupabaseConfigured() && getSupabaseAccessToken()) {
-    const res = await invokeSupabaseFunction('pre-alert', {
-      method: 'PATCH',
-      body: {
-        alertId,
-        action: 'flag_false',
-        erFeedbackOutcome: 'MALICIOUS_FALSE_ALARM',
-      },
-    });
-    return res.error === null;
+  const res = await invokeSupabaseFunction('er-desk', {
+    method: 'PATCH',
+    headers: { 'x-er-token': inMemoryErSession.token },
+    body: {
+      alertId,
+      action: 'flag_false',
+      erFeedbackOutcome: 'MALICIOUS_FALSE_ALARM',
+    },
+    timeoutMs: 5000,
+  });
+  if (res.status === 401) {
+    inMemoryErSession = null;
   }
-  return true;
+  return res.error === null;
 }

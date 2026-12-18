@@ -109,4 +109,34 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('src/data/indiaHospitals.json')) {
+            return 'data-hospitals';
+          }
+          if (id.includes('src/data/locations.json')) {
+            return 'data-locations';
+          }
+          if (id.includes('node_modules/@supabase')) {
+            return 'vendor-supabase';
+          }
+          if (
+            id.includes('node_modules/lucide-react') ||
+            id.includes('node_modules/qrcode.react')
+          ) {
+            return 'vendor-ui';
+          }
+          if (
+            id.includes('node_modules/react') ||
+            id.includes('node_modules/react-dom')
+          ) {
+            return 'vendor-react';
+          }
+          return undefined;
+        },
+      },
+    },
+  },
 });

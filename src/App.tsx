@@ -268,7 +268,9 @@ export default function App() {
   // Keep screen awake during active triage, coaches, escalation, ERs, or passport
   useWakeLock(!showIntro && activeView !== 'home');
 
-  const activeCityId = getLastCityId() ?? 'pune';
+  const [activeCityId, setActiveCityId] = useState<string>(
+    () => getLastCityId() ?? 'pune',
+  );
   const activeCity = getCityById(activeCityId);
   const activeCityLabel = activeCity
     ? getLocalizedCityName(activeCity, language)
@@ -312,6 +314,7 @@ export default function App() {
   }, [activeDistrictCode]);
 
   const handleDistrictSync = useCallback(async (districtCode: string) => {
+    setActiveCityId(getLastCityId() ?? 'pune');
     const res = await syncDistrictDelta(districtCode).catch(() => ({
       syncedCount: 0,
       source: 'offline_idb' as const,
@@ -594,6 +597,7 @@ export default function App() {
 
   const handleBackHome = useCallback(() => {
     stopSpeech();
+    setActiveCityId(getLastCityId() ?? 'pune');
     startTransition(() => {
       setActiveView('home');
     });
@@ -606,6 +610,10 @@ export default function App() {
     setCallerSession(DEFAULT_CALLER_SESSION);
     setTrainingDemoMode(false);
     setVoiceCoachDefault(false);
+    setActiveCityId(getLastCityId() ?? 'pune');
+    setTopHospital(undefined);
+    setOutcome(null);
+    setPcdmVector(null);
   }, []);
 
   const activeDockTab: ActiveDockTab =
@@ -818,6 +826,7 @@ export default function App() {
                         key={triageEpisodeId}
                         language={language}
                         outcome={outcome}
+                        triageVector={pcdmVector ?? undefined}
                         nearestHospital={topHospital}
                         medicalProfile={medicalProfile}
                         onAnnounce={setLiveAnnouncement}

@@ -8,6 +8,28 @@ import {
   requireOtpActor,
 } from '../_shared/security.ts';
 
+const VALID_CAPABILITIES = new Set([
+  'stroke_center',
+  'thrombectomy_24x7',
+  'cath_lab_24x7',
+  'respiratory_icu',
+  'trauma_level_1',
+  'stabilization_basic',
+]);
+
+function isIndiaCoord(lat: unknown, lng: unknown): boolean {
+  return (
+    typeof lat === 'number' &&
+    typeof lng === 'number' &&
+    Number.isFinite(lat) &&
+    Number.isFinite(lng) &&
+    lat >= 6 &&
+    lat <= 38 &&
+    lng >= 68 &&
+    lng <= 98
+  );
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: CORS_HEADERS });
@@ -37,16 +59,24 @@ Deno.serve(async (req: Request) => {
     }
 
     const body = await readBoundedJson(req);
-    if (!body || typeof body.hospitalId !== 'string') {
+    if (
+      !body ||
+      typeof body.hospitalId !== 'string' ||
+      !body.hospitalId.trim()
+    ) {
       return jsonResponse({ error: 'Invalid verification payload' }, 400);
     }
 
     const hospitalId = body.hospitalId.trim();
-    const { data: hospitalRow } = await admin
+    const { data: hospitalRow, error: hospitalFetchErr } = await admin
       .from('hospitals')
       .select('*')
       .eq('id', hospitalId)
       .maybeSingle();
+
+    if (hospitalFetchErr) {
+      return jsonResponse({ error: 'Failed to look up hospital' }, 500);
+    }
     if (!hospitalRow) {
       return jsonResponse({ error: 'Hospital not found' }, 404);
     }
@@ -62,35 +92,75 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ error: 'Unsupported verification action' }, 400);
     }
 
+    let proposedLat: number | null = null;
+    let proposedLng: number | null = null;
+    if (body.proposedLat !== undefined || body.proposedLng !== undefined) {
+      if (!isIndiaCoord(body.proposedLat, body.proposedLng)) {
+        return jsonResponse(
+          { error: 'Proposed coordinates must fall within India bounds' },
+          400,
+        );
+      }
+      proposedLat = body.proposedLat as number;
+      proposedLng = body.proposedLng as number;
+    }
+
+    let proposedPhone: string | null = null;
+    if (typeof body.proposedPhone === 'string' && body.proposedPhone.trim()) {
+      const cleanedPhone = body.proposedPhone
+        .replace(/[^\d+]/g, '')
+        .slice(0, 20);
+      if (!/^\+?\d{7,15}$/.test(cleanedPhone)) {
+        return jsonResponse({ error: 'Invalid proposed phone number' }, 400);
+      }
+      proposedPhone = cleanedPhone;
+    }
+
+    const proposedCapabilities = Array.isArray(body.proposedCapabilities)
+      ? body.proposedCapabilities
+          .filter(
+            (c): c is string =>
+              typeof c === 'string' && VALID_CAPABILITIES.has(c),
+          )
+          .slice(0, 8)
+      : null;
+
     const actorRole = actor.isErAdmin ? 'er_admin' : 'otp_community';
     const actorTrustTier = actor.isErAdmin ? 'er_admin' : 'otp_verified';
 
-    await admin.from('hospital_verifications').insert({
-      hospital_id: hospitalId,
-      actor_hash: actor.phoneHash,
-      actor_role: actorRole,
-      actor_trust_tier: actorTrustTier,
-      action_type: actionType,
-      proposed_phone:
-        typeof body.proposedPhone === 'string'
-          ? body.proposedPhone.slice(0, 20)
+    const { error: insertErr } = await admin
+      .from('hospital_verifications')
+      .insert({
+        hospital_id: hospitalId,
+        actor_hash: actor.phoneHash,
+        actor_role: actorRole,
+        actor_trust_tier: actorTrustTier,
+        action_type: actionType,
+        proposed_phone: proposedPhone,
+        proposed_lat: proposedLat,
+        proposed_lng: proposedLng,
+        proposed_capabilities:
+          proposedCapabilities && proposedCapabilities.length > 0
+            ? proposedCapabilities
+            : null,
+        reporter_lat: isIndiaCoord(body.reporterLat, body.reporterLng)
+          ? (body.reporterLat as number)
           : null,
-      proposed_lat:
-        typeof body.proposedLat === 'number' ? body.proposedLat : null,
-      proposed_lng:
-        typeof body.proposedLng === 'number' ? body.proposedLng : null,
-      proposed_capabilities: Array.isArray(body.proposedCapabilities)
-        ? body.proposedCapabilities.slice(0, 8)
-        : null,
-      reporter_lat:
-        typeof body.reporterLat === 'number' ? body.reporterLat : null,
-      reporter_lng:
-        typeof body.reporterLng === 'number' ? body.reporterLng : null,
-      notes: typeof body.notes === 'string' ? body.notes.slice(0, 240) : null,
-    });
+        reporter_lng: isIndiaCoord(body.reporterLat, body.reporterLng)
+          ? (body.reporterLng as number)
+          : null,
+        notes: typeof body.notes === 'string' ? body.notes.slice(0, 240) : null,
+      });
+
+    if (insertErr) {
+      return jsonResponse(
+        { error: 'Failed to record verification report' },
+        500,
+      );
+    }
 
     const cutoffIso = new Date(Date.now() - 90 * 86_400_000).toISOString();
-    const { data: recentRows } = await admin
+    const { data: recentRows, error: recentErr } = await admin
       .from('hospital_verifications')
       .select('*')
       .eq('hospital_id', hospitalId)
@@ -98,6 +168,14 @@ Deno.serve(async (req: Request) => {
       .order('created_at', { ascending: false })
       .limit(100);
 
+    if (recentErr) {
+      return jsonResponse(
+        { error: 'Failed to compute verification consensus' },
+        500,
+      );
+    }
+
+    const nowIso = new Date().toISOString();
     const trustResult = evaluateHospitalTrust({
       hospital: {
         dataSource: hospitalRow.data_source,
@@ -132,14 +210,14 @@ Deno.serve(async (req: Request) => {
           ? { proposedCapabilities: r.proposed_capabilities }
           : {}),
       })),
-      nowIso: new Date().toISOString(),
+      nowIso,
     });
 
     const patch: Record<string, unknown> = {
       hv_trust_score: trustResult.hvTrustScore,
       verification_state: trustResult.verificationState,
       verified: trustResult.verificationState === 'er_verified',
-      updated_at: new Date().toISOString(),
+      updated_at: nowIso,
     };
     if (trustResult.approvedPhoneUpdate) {
       patch.emergency_phone = trustResult.approvedPhoneUpdate;
@@ -148,12 +226,22 @@ Deno.serve(async (req: Request) => {
       patch.lat = trustResult.approvedPinUpdate.lat;
       patch.lng = trustResult.approvedPinUpdate.lng;
     }
+    if (actor.isErAdmin && actionType === 'confirm_open') {
+      patch.last_verified_at = nowIso;
+    }
     if (trustResult.approvedCapabilitiesUpdate && actor.isErAdmin) {
       patch.capability_tags = trustResult.approvedCapabilitiesUpdate;
-      patch.last_verified_at = new Date().toISOString();
+      patch.last_verified_at = nowIso;
     }
 
-    await admin.from('hospitals').update(patch).eq('id', hospitalId);
+    const { error: updateErr } = await admin
+      .from('hospitals')
+      .update(patch)
+      .eq('id', hospitalId);
+
+    if (updateErr) {
+      return jsonResponse({ error: 'Failed to update hospital trust' }, 500);
+    }
 
     return jsonResponse({ trustResult });
   } catch {

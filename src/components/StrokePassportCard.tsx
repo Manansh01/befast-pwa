@@ -4,8 +4,10 @@ import { QRCodeSVG } from 'qrcode.react';
 import { PASSPORT_LIMITS, TIMINGS_MS } from '../constants/app';
 import { I18N } from '../data/i18n';
 import { M4_COPY } from '../data/m4Copy';
+import { TRIAGE_UI_COPY } from '../data/triageContent';
 import type { RankedHospital } from '../engine/hospitalRanker';
 import type { TriageOutcome } from '../engine/triageEngine';
+import type { ClinicalTriageVector } from '../types/emergency';
 import type { MedicalProfile } from '../types/passport';
 import type {
   BefastDomain,
@@ -44,24 +46,30 @@ function formatSigns(
 interface StrokePassportCardProps {
   language: Language;
   outcome: TriageOutcome;
+  triageVector?: ClinicalTriageVector | undefined;
   nearestHospital?: RankedHospital | undefined;
   medicalProfile?: MedicalProfile | undefined;
   onAnnounce?: ((message: string) => void) | undefined;
 }
 
 /**
- * Displays per-episode BE-FAST summary, live Last Known Well timer,
+ * Displays per-episode BE-FAST / emergency clinical summary, live Last Known Well timer,
  * reload-gated patient intake fields, offline QR code, Flip-to-Doctor view, and safe share actions.
  */
 export function StrokePassportCard({
   language,
   outcome,
+  triageVector,
   nearestHospital,
   medicalProfile: externalProfile,
   onAnnounce,
 }: StrokePassportCardProps) {
   const copy = I18N[language];
   const m4Passport = M4_COPY[language].passportM4;
+  const categoryLabel =
+    triageVector && triageVector.category !== 'neuro'
+      ? TRIAGE_UI_COPY[language].categoryHeaders[triageVector.category].title
+      : null;
   const [doctorView, setDoctorView] = useState(false);
   const [storedProfile] = useState<MedicalProfile>(() => loadMedicalProfile());
   const activeProfile = externalProfile ?? storedProfile;
@@ -110,6 +118,11 @@ export function StrokePassportCard({
     };
   }, []);
 
+  const resolvedThinners =
+    fields.onBloodThinners !== 'unknown'
+      ? fields.onBloodThinners
+      : activeProfile.onBloodThinners;
+
   const shareText = useMemo(
     () =>
       buildPassportPayload(
@@ -118,7 +131,7 @@ export function StrokePassportCard({
           unsureSigns: outcome.unsureSigns,
           lastKnownWell,
           lastKnownWellSelectedAt,
-          onBloodThinners: fields.onBloodThinners,
+          onBloodThinners: resolvedThinners,
           patientAge: fields.patientAge,
           emergencyContactPhone: fields.emergencyContactPhone,
           semiPersistentConfirmed,
@@ -131,12 +144,29 @@ export function StrokePassportCard({
       outcome.unsureSigns,
       lastKnownWell,
       lastKnownWellSelectedAt,
-      fields,
+      resolvedThinners,
+      fields.patientAge,
+      fields.emergencyContactPhone,
       semiPersistentConfirmed,
       nearestHospital,
       recordedAt,
     ],
   );
+
+  const doctorShareText = useMemo(() => {
+    const abdmLines = [
+      `ABHA: ${activeProfile.abhaId || 'None'}`,
+      `Blood: ${activeProfile.bloodGroup}`,
+      `Thinners: ${resolvedThinners}`,
+      `Allergies: ${activeProfile.allergies || 'None noted'}`,
+    ];
+    if (triageVector && triageVector.category !== 'neuro') {
+      abdmLines.push(
+        `${triageVector.category.toUpperCase()}: ${triageVector.erBriefingSummary}`,
+      );
+    }
+    return `${shareText}\n${abdmLines.join(' | ')}`;
+  }, [activeProfile, resolvedThinners, shareText, triageVector]);
 
   const whatsAppUrl = useMemo(
     () => buildSafeWhatsAppUrl(shareText),
@@ -237,7 +267,9 @@ export function StrokePassportCard({
             id="stroke-passport-heading"
             className="text-[22px] font-bold leading-snug text-[var(--color-text)] m-0"
           >
-            {copy.passport.title}
+            {categoryLabel
+              ? `${categoryLabel} · ${copy.passport.title}`
+              : copy.passport.title}
           </h2>
         </div>
 
@@ -286,9 +318,7 @@ export function StrokePassportCard({
               <div className="text-[11px] uppercase text-[#94A3B8]">
                 {m4Passport.thinnersLabel}
               </div>
-              <div className="font-bold">
-                {fields.onBloodThinners || activeProfile.onBloodThinners}
-              </div>
+              <div className="font-bold">{resolvedThinners}</div>
             </div>
             <div className="rounded-xl bg-white/10 p-2.5">
               <div className="text-[11px] uppercase text-[#94A3B8]">
@@ -301,14 +331,29 @@ export function StrokePassportCard({
           </div>
 
           <div className="rounded-xl bg-white/10 p-3 flex flex-col gap-1 text-[15px]">
-            <p className="m-0 font-bold text-[#FECDD3]">
-              {copy.passport.positiveSigns}:{' '}
-              {formatSigns(outcome.positiveSigns, language)}
-            </p>
-            <p className="m-0 font-semibold text-[#FDE68A]">
-              {copy.passport.unsureSigns}:{' '}
-              {formatSigns(outcome.unsureSigns, language)}
-            </p>
+            {triageVector && triageVector.category !== 'neuro' ? (
+              <>
+                <p className="m-0 font-bold text-[#FECDD3]">
+                  {triageVector.category.toUpperCase()}:{' '}
+                  {triageVector.clinicalFlags.join(', ') ||
+                    triageVector.acuityTier}
+                </p>
+                <p className="m-0 text-[13px] text-[#E2E8F0]">
+                  {triageVector.erBriefingSummary}
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="m-0 font-bold text-[#FECDD3]">
+                  {copy.passport.positiveSigns}:{' '}
+                  {formatSigns(outcome.positiveSigns, language)}
+                </p>
+                <p className="m-0 font-semibold text-[#FDE68A]">
+                  {copy.passport.unsureSigns}:{' '}
+                  {formatSigns(outcome.unsureSigns, language)}
+                </p>
+              </>
+            )}
             <p className="m-0 font-mono-telemetry text-[13px] text-[#E2E8F0]">
               {lkwTimerText}
             </p>
@@ -316,7 +361,7 @@ export function StrokePassportCard({
 
           <div className="self-center rounded-2xl bg-[#FFFFFF] p-3 border-2 border-white">
             <QRCodeSVG
-              value={shareText}
+              value={doctorShareText}
               size={PASSPORT_LIMITS.qrCodeSizePx}
               level="M"
               bgColor="#FFFFFF"
@@ -330,12 +375,27 @@ export function StrokePassportCard({
       ) : (
         <>
           <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-surface-muted)] p-3 flex flex-col gap-2 text-[20px]">
-            <p className="m-0 font-semibold text-[var(--color-emergency-text)]">
-              {copy.passport.positiveSigns}:{' '}
-              <span className="font-bold">
-                {formatSigns(outcome.positiveSigns, language)}
-              </span>
-            </p>
+            {triageVector && triageVector.category !== 'neuro' ? (
+              <>
+                <p className="m-0 font-semibold text-[var(--color-emergency-text)]">
+                  {triageVector.category.toUpperCase()}:{' '}
+                  <span className="font-bold">
+                    {triageVector.clinicalFlags.join(', ') ||
+                      triageVector.acuityTier}
+                  </span>
+                </p>
+                <p className="m-0 text-[15px] text-[var(--color-text)]">
+                  {triageVector.erBriefingSummary}
+                </p>
+              </>
+            ) : (
+              <p className="m-0 font-semibold text-[var(--color-emergency-text)]">
+                {copy.passport.positiveSigns}:{' '}
+                <span className="font-bold">
+                  {formatSigns(outcome.positiveSigns, language)}
+                </span>
+              </p>
+            )}
             <p className="m-0 font-semibold text-[var(--color-unsure-text)]">
               {copy.passport.unsureSigns}:{' '}
               <span className="font-bold">

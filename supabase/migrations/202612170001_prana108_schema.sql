@@ -176,8 +176,8 @@ CREATE POLICY pre_alerts_er_admin_select
   FOR SELECT
   TO authenticated
   USING (
-    COALESCE((auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'er_admin'
-    OR COALESCE((auth.jwt() -> 'app_metadata' ->> 'phone_hash'), '') = phone_hash
+    COALESCE(((SELECT auth.jwt()) -> 'app_metadata' ->> 'role'), '') = 'er_admin'
+    OR COALESCE(((SELECT auth.jwt()) -> 'app_metadata' ->> 'phone_hash'), '') = phone_hash
   );
 
 -- Golden Hour Metrics: Opt-in anonymous insert only; aggregate read by service_role
@@ -198,6 +198,7 @@ CREATE OR REPLACE FUNCTION public.purge_expired_prana_records()
 RETURNS INTEGER
 LANGUAGE plpgsql
 SECURITY DEFINER
+SET search_path = public, pg_temp
 AS $$
 DECLARE
   deleted_audit INTEGER := 0;
@@ -214,6 +215,9 @@ BEGIN
   RETURN deleted_audit + deleted_alerts;
 END;
 $$;
+
+REVOKE ALL ON FUNCTION public.purge_expired_prana_records() FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.purge_expired_prana_records() TO service_role;
 
 DO $$
 BEGIN

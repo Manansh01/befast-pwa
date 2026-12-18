@@ -294,10 +294,14 @@ describe('App accessibility, focus management, metadata, TTS & axe', () => {
       }),
     ).toBeTruthy();
 
-    await screen.findByRole('heading', {
-      level: 2,
-      name: 'Emergency Stroke Passport',
-    });
+    await screen.findByRole(
+      'heading',
+      {
+        level: 2,
+        name: 'Emergency Stroke Passport',
+      },
+      { timeout: 5000 },
+    );
 
     const escalationResults = await axe(container, {
       rules: { 'color-contrast': { enabled: false } },

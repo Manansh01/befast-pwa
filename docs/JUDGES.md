@@ -23,7 +23,7 @@ npm run verify
 **Expected output (`v1.0.0`):**
 
 - `npm run typecheck` (`tsc --noEmit && tsc -p tsconfig.test.json --noEmit`): exit `0`
-- `npm run test:coverage` (`vitest run --coverage`): **`34` test files, `192/192` tests passed** (`vitest.config.ts` thresholds `82/75/78/82`)
-- `npm run build`: `prebuild` validator passes, Vite + Workbox generates `dist/sw.js` (`41` precache entries, `1284.74 KiB`)
-- `npm run test:e2e` (`playwright test`): **`14/14` headless Chromium cases passed** (`7` specs × `2` viewports: `chromium-360x800` and `chromium-360x640`)
+- `npm run test:coverage` (`vitest run --coverage`): **`34` test files, `195/195` tests passed** (`vitest.config.ts` thresholds `82/75/78/82`)
+- `npm run build`: `prebuild` validator passes, Vite + Workbox generates `dist/sw.js` (`46` precache entries, `1294.77 KiB`)
+- `npm run test:e2e` (`playwright test`): **`16/16` headless Chromium cases passed** (`8` specs × `2` viewports: `chromium-360x800` and `chromium-360x640`)
 - `npm run check:docs` (`node scripts/check-docs.mjs`): documentation links, layer counts, baseline Lighthouse parity, and placeholders verified

@@ -5,8 +5,8 @@
 [![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF)](.github/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0F172A.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/Version-1.0.0-E02438.svg)](CHANGELOG.md)
-[![Vitest](https://img.shields.io/badge/Vitest-192%20tests%20%2F%2034%20files-16A34A)](docs/testing.md)
-[![Playwright](https://img.shields.io/badge/Playwright-14%20cases%20%287x2%29-16A34A)](docs/testing.md)
+[![Vitest](https://img.shields.io/badge/Vitest-195%20tests%20%2F%2034%20files-16A34A)](docs/testing.md)
+[![Playwright](https://img.shields.io/badge/Playwright-16%20cases%20%288x2%29-16A34A)](docs/testing.md)
 
 > **Emergency Triage-Awareness Aid Only:** This app is not a medical diagnosis or regulated medical device. Always prioritize calling **108** in an emergency. See [MEDICAL_DISCLAIMER.md](MEDICAL_DISCLAIMER.md).
 
@@ -110,9 +110,9 @@ Runs sequentially:
 1. `npm run typecheck` (`tsc --noEmit && tsc -p tsconfig.test.json --noEmit`)
 2. `npm run lint` (`eslint .` — flat config with `typescript-eslint`, `react-hooks`, `jsx-a11y`, and XSS/`eval` bans)
 3. `npm run format:check` (`prettier --check .`)
-4. `npm run test:coverage` (`vitest run --coverage` — **`192` passing tests across `34` files**, enforcing `82/75/78/82` thresholds)
-5. `npm run build` (`scripts/validate-hospitals.mjs` + Vite + Workbox SW -> `41` precache entries, `1284.74 KiB`)
-6. `npm run test:e2e` (Playwright Chromium across `360×800` and `360×640` — **`14` cases = `7` specs × `2` viewports**)
+4. `npm run test:coverage` (`vitest run --coverage` — **`195` passing tests across `34` files**, enforcing `82/75/78/82` thresholds)
+5. `npm run build` (`scripts/validate-hospitals.mjs` + Vite + Workbox SW -> `46` precache entries, `1294.77 KiB`)
+6. `npm run test:e2e` (Playwright Chromium across `360×800` and `360×640` — **`16` cases = `8` specs × `2` viewports**)
 7. `npm run check:docs` (`scripts/check-docs.mjs` — verifies links, layer counts, baseline Lighthouse parity, and placeholders)
 
 Additional check: `npm run audit:prod` (`npm audit --omit=dev --audit-level=high` — `0` vulnerabilities).
@@ -132,9 +132,9 @@ Additional check: `npm run audit:prod` (`npm audit --omit=dev --audit-level=high
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
 | TypeScript + ESLint + Prettier                       | Strict TS + React Hooks + JSX A11y + Security rules                                                                                   | **PASS**         |
 | Dataset validator (`scripts/validate-hospitals.mjs`) | Pune `10` hospitals (`BUG-012` warning) + Pan-India `332` facilities across `307` cities / `36` States & UTs                          | **PASS**         |
-| **Vitest (`34` files)**                              | PCDM (`1,024` states), GH-CWR, CMP-SFL, HV-Trust, `pranaDb`, backend offline contracts, M1–M4 UI flows, `vitest-axe`                  | **192/192 PASS** |
-| **Playwright Chromium (`360×800` & `360×640`)**      | `7` specs × `2` viewports covering LaunchSplash, Neuro/All-No, Passport Flip, 307-city Hub, Coach + `/er-desk`, Offline               | **14/14 PASS**   |
-| Production PWA Build (`npm run build`)               | Entry JS `931.13 kB` (`204.60 kB` gzip), Lazy Passport `17.52 kB`, CSS `48.79 kB`; Precache `41` entries (`1284.74 KiB`)              | **PASS**         |
+| **Vitest (`34` files)**                              | PCDM (`1,024` states), GH-CWR, CMP-SFL, HV-Trust, `pranaDb`, backend offline contracts, M1–M4 UI flows, `vitest-axe`                  | **195/195 PASS** |
+| **Playwright Chromium (`360×800` & `360×640`)**      | `8` specs × `2` viewports covering LaunchSplash, Neuro/All-No, Passport Flip, 307-city Hub, Coach + `/er-desk` login gate, Offline    | **16/16 PASS**   |
+| Production PWA Build (`npm run build`)               | Entry JS `372.32 kB` (`92.91 kB` gzip), Lazy Passport `18.22 kB`, CSS `48.88 kB`; Precache `46` entries (`1294.77 KiB`)               | **PASS**         |
 | Baseline Lighthouse (`v0.8.0` capture)               | Performance **`99`**, Accessibility **`100`**, Best Practices **`100`**, SEO **`82`** ([report](docs/reports/lighthouse.report.html)) | Baseline logged  |
 
 ---

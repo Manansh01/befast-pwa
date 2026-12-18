@@ -16,6 +16,8 @@ import {
 import { StrokePassportCard } from '../../StrokePassportCard';
 import { SymptomAssistantSheet } from '../../symptom/SymptomAssistantSheet';
 import { EmergencyEscalationView } from '../EmergencyEscalationView';
+import * as supabaseClient from '../../../services/supabaseClient';
+import { logoutErInstitute } from '../../../services/syncEngine';
 import type { ClinicalTriageVector } from '../../../types/emergency';
 import type { TriageOutcome } from '../../../engine/triageEngine';
 
@@ -205,14 +207,67 @@ describe('Milestone M4 — Hospital Hub, 108 Script, Family Beacon, Flip-to-Doct
     expect(screen.queryByText('ER TRIAGE — CLINICIAN VIEW')).toBeNull();
   });
 
-  it('supports simulating, bay-acknowledging, and flagging false alarms on /er-desk console', async () => {
+  it('gates ER Desk cards behind institute login, then supports simulating, bay-acknowledging, and flagging false alarms', async () => {
+    logoutErInstitute();
+    vi.spyOn(supabaseClient, 'isSupabaseConfigured').mockReturnValue(true);
+    vi.spyOn(supabaseClient, 'invokeSupabaseFunction').mockImplementation(
+      (async (fnName: string, opts?: { method?: 'GET' | 'POST' | 'PATCH' }) => {
+        if (fnName === 'er-desk' && opts?.method === 'POST') {
+          return {
+            data: {
+              token: 'er-test-token',
+              institute: {
+                instituteId: 'RUBY-PUN-01',
+                hospitalId: 'ruby-hall-sassoon',
+                instituteName: 'Ruby Hall Clinic ER',
+                cityId: 'pune',
+              },
+            },
+            status: 200,
+            error: null,
+          };
+        }
+        if (fnName === 'er-desk' && opts?.method === 'GET') {
+          return { data: { alerts: [] }, status: 200, error: null };
+        }
+        if (fnName === 'er-desk' && opts?.method === 'PATCH') {
+          return { data: { status: 'ok' }, status: 200, error: null };
+        }
+        return { data: null, status: 404, error: 'Not found' };
+      }) as typeof supabaseClient.invokeSupabaseFunction,
+    );
+
     const onExit = vi.fn();
     render(<ErDeskView language="en" onExit={onExit} />);
+
+    // Before login: no alert cards, no empty queue card, no queue controls
+    expect(
+      screen.queryByRole('button', { name: 'Simulate Incoming Alert' }),
+    ).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Refresh Queue' })).toBeNull();
+    expect(screen.queryByText(/No Active Pre-Alerts/i)).toBeNull();
+
+    fireEvent.change(screen.getByLabelText('Institute Login ID'), {
+      target: { value: 'RUBY-PUN-01' },
+    });
+    fireEvent.change(screen.getByLabelText('Institute Passcode'), {
+      target: { value: 'RubyER#108' },
+    });
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Sign In to Live ER DB' }),
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: 'Simulate Incoming Alert' }),
+      ).toBeTruthy();
+    });
+    expect(screen.getByText(/No Active Pre-Alerts/i)).toBeTruthy();
 
     fireEvent.click(
       screen.getByRole('button', { name: 'Simulate Incoming Alert' }),
     );
-    expect(screen.getByText(/Ruby Hall Clinic, Sassoon Road/i)).toBeTruthy();
+    expect(screen.getByText(/NEURO EMERGENCY \| LVO suspect/i)).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText('Assign Bay'), {
       target: { value: 'Stroke-CT' },
@@ -233,8 +288,15 @@ describe('Milestone M4 — Hospital Hub, 108 Script, Family Beacon, Flip-to-Doct
       expect(screen.getByText('Flagged False')).toBeTruthy();
     });
 
+    fireEvent.click(screen.getByRole('button', { name: 'Sign Out' }));
+    expect(
+      screen.queryByRole('button', { name: 'Simulate Incoming Alert' }),
+    ).toBeNull();
+    expect(screen.queryByText(/No Active Pre-Alerts/i)).toBeNull();
+
     fireEvent.click(screen.getByRole('button', { name: 'Exit ER Desk' }));
     expect(onExit).toHaveBeenCalledTimes(1);
+    logoutErInstitute();
   });
 
   it('displays Gemini AI clinical insight inside SymptomAssistantSheet when online prior arrives', async () => {

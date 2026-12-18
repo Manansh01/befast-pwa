@@ -309,13 +309,20 @@ export async function loadProfileFromDb(): Promise<MedicalProfile | null> {
   }
 }
 
+let outboxSeq = 0;
+
 export async function enqueueOutboxItem(
   type: OutboxItemType,
   payload: Record<string, unknown>,
   nowIso: string = new Date().toISOString(),
 ): Promise<OutboxQueueItem> {
+  outboxSeq += 1;
+  const suffix =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID().slice(0, 8)
+      : `${outboxSeq}-${Math.random().toString(36).slice(2, 6)}`;
   const item: OutboxQueueItem = {
-    id: `${type}-${Date.parse(nowIso) || 0}-${memoryFallback.outbox.size + 1}`,
+    id: `${type}-${Date.parse(nowIso) || Date.now()}-${suffix}`,
     type,
     status: 'pending',
     createdAtIso: nowIso,
@@ -402,7 +409,46 @@ export async function markOutboxStatus(
   }
 }
 
-/** Complete DPDP 1-tap wipe across all IndexedDB stores & memory fallback. */
+export async function cancelOutboxPreAlert(alertId: string): Promise<boolean> {
+  const removedIds: string[] = [];
+  for (const [id, item] of memoryFallback.outbox.entries()) {
+    if (
+      item.type === 'pre_alert' &&
+      (id === alertId || String(item.payload.alertId ?? '') === alertId)
+    ) {
+      removedIds.push(id);
+    }
+  }
+  for (const id of removedIds) {
+    memoryFallback.outbox.delete(id);
+  }
+
+  const db = await openPranaDb();
+  if (!db) return removedIds.length > 0;
+
+  let removed = removedIds.length > 0;
+  try {
+    const tx = db.transaction(STORE_OUTBOX, 'readwrite');
+    const store = tx.objectStore(STORE_OUTBOX);
+    const all = (await idbReq(store.getAll())) as OutboxQueueItem[];
+    for (const item of all) {
+      if (
+        item.type === 'pre_alert' &&
+        (item.id === alertId || String(item.payload.alertId ?? '') === alertId)
+      ) {
+        store.delete(item.id);
+        removed = true;
+      }
+    }
+    await txDone(tx);
+    db.close();
+  } catch {
+    db.close();
+  }
+  return removed;
+}
+
+/** Complete DPDP 1-tap wipe across all user/custom stores & re-seed bundled registry. */
 export async function clearPranaIndexedDb(): Promise<void> {
   memoryFallback.hospitals.clear();
   for (const h of INDIA_HOSPITALS) {
@@ -417,9 +463,14 @@ export async function clearPranaIndexedDb(): Promise<void> {
 
   try {
     const tx = db.transaction(
-      [STORE_SYNC_META, STORE_PROFILE, STORE_OUTBOX],
+      [STORE_HOSPITALS, STORE_SYNC_META, STORE_PROFILE, STORE_OUTBOX],
       'readwrite',
     );
+    const hospitalStore = tx.objectStore(STORE_HOSPITALS);
+    hospitalStore.clear();
+    for (const h of INDIA_HOSPITALS) {
+      hospitalStore.put(h);
+    }
     tx.objectStore(STORE_SYNC_META).clear();
     tx.objectStore(STORE_PROFILE).clear();
     tx.objectStore(STORE_OUTBOX).clear();

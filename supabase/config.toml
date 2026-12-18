@@ -23,6 +23,9 @@ verify_jwt = false
 [functions.triage-assist]
 verify_jwt = false
 
+[functions.er-desk]
+verify_jwt = false
+
 [functions.hospital-submit]
 verify_jwt = true
 

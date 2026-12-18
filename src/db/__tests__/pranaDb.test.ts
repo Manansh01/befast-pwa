@@ -314,6 +314,9 @@ describe('pranaDb offline store & delta sync operations', () => {
       expect(await listPendingOutbox()).toHaveLength(0);
 
       await clearPranaIndexedDb();
+      const postWipePune = await queryHospitalsFromDb({ cityId: 'pune' });
+      expect(postWipePune.some((h) => h.id === 'idb-test-1')).toBe(false);
+      expect(postWipePune.length).toBeGreaterThanOrEqual(10);
     } finally {
       Object.defineProperty(window, 'indexedDB', {
         configurable: true,

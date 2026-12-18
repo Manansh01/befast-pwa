@@ -295,6 +295,7 @@ function scoreHospital(
     }
   } else if (match === 'stabilization_only') {
     if (triageVector.acuityTier === 'RESUSCITATION_IMMEDIATE') pCap = 6.0;
+    else if (triageVector.acuityTier === 'HYPERACUTE_SPECIALTY') pCap = 14.0;
     else if (triageVector.acuityTier === 'URGENT_STABILIZATION') pCap = 10.0;
     else pCap = 0.0;
   } else if (match === 'mismatch') {

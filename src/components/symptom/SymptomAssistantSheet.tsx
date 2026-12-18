@@ -67,8 +67,9 @@ export function SymptomAssistantSheet({
     null,
   );
   const [resolvedAiKey, setResolvedAiKey] = useState<string>('');
+  const [submitVersion, setSubmitVersion] = useState<number>(0);
 
-  const activeAiKey = `${language}:${submittedQuery.trim()}`;
+  const activeAiKey = `${language}:${submitVersion}:${submittedQuery.trim()}`;
   const isAiChecking =
     submittedQuery.trim().length > 0 &&
     typeof navigator !== 'undefined' &&
@@ -85,7 +86,7 @@ export function SymptomAssistantSheet({
       };
     }
 
-    const requestKey = `${language}:${trimmed}`;
+    const requestKey = `${language}:${submitVersion}:${trimmed}`;
     void fetchOnlineSymptomPrior(trimmed, language)
       .then((prior) => {
         if (!cancelled) {
@@ -102,7 +103,7 @@ export function SymptomAssistantSheet({
     return () => {
       cancelled = true;
     };
-  }, [language, submittedQuery]);
+  }, [language, submitVersion, submittedQuery]);
 
   const decision = useMemo(
     () =>
@@ -121,6 +122,7 @@ export function SymptomAssistantSheet({
     setClarifierAnswers({});
     setOnlinePrior(null);
     setSubmittedQuery(queryText);
+    setSubmitVersion((v) => v + 1);
   };
 
   const handleExamplePick = (example: string) => {
@@ -128,6 +130,7 @@ export function SymptomAssistantSheet({
     setClarifierAnswers({});
     setOnlinePrior(null);
     setSubmittedQuery(example);
+    setSubmitVersion((v) => v + 1);
   };
 
   const handleClarifierTap = (questionId: string, answer: ClarifierAnswer) => {
@@ -142,6 +145,7 @@ export function SymptomAssistantSheet({
     setSubmittedQuery('');
     setClarifierAnswers({});
     setOnlinePrior(null);
+    setSubmitVersion((v) => v + 1);
   };
 
   const primaryTitle = ui.categoryHeaders[decision.primaryCategory].title;

@@ -82,6 +82,53 @@ export async function hmacSha256Hex(
     .join('');
 }
 
+export function timingSafeEqualHex(a: string, b: string): boolean {
+  if (a.length !== b.length || a.length === 0) {
+    return false;
+  }
+  let diff = 0;
+  for (let i = 0; i < a.length; i += 1) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+export async function getAuditHmacSecret(): Promise<string> {
+  const explicit = (Deno.env.get('AUDIT_HMAC_SECRET') ?? '').trim();
+  if (explicit) return explicit;
+  const serviceKey = (Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '').trim();
+  if (!serviceKey) {
+    throw new Error('Missing server HMAC secret configuration');
+  }
+  return hmacSha256Hex(serviceKey, 'prana108-audit-hmac-v1');
+}
+
+export async function getErDeskSigningSecret(): Promise<string> {
+  const explicit = (
+    Deno.env.get('ER_DESK_TOKEN_SECRET') ??
+    Deno.env.get('AUDIT_HMAC_SECRET') ??
+    ''
+  ).trim();
+  if (explicit) return explicit;
+  const serviceKey = (Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '').trim();
+  if (!serviceKey) {
+    throw new Error('Missing server ER Desk signing secret configuration');
+  }
+  return hmacSha256Hex(serviceKey, 'prana108-er-desk-signing-v1');
+}
+
+export function extractClientIp(req: Request): string {
+  const realIp = (req.headers.get('x-real-ip') ?? '').trim();
+  if (realIp) return realIp.slice(0, 64);
+  const forwarded = (req.headers.get('x-forwarded-for') ?? '').trim();
+  if (!forwarded) return 'unknown';
+  const parts = forwarded
+    .split(',')
+    .map((p) => p.trim())
+    .filter(Boolean);
+  return (parts[0] ?? 'unknown').slice(0, 64);
+}
+
 export async function verifyTurnstileToken(
   token: string | null,
   remoteIp: string | null,
@@ -96,7 +143,7 @@ export async function verifyTurnstileToken(
   }
   try {
     const form = new URLSearchParams({ secret, response: token });
-    if (remoteIp) form.set('remoteip', remoteIp);
+    if (remoteIp && remoteIp !== 'unknown') form.set('remoteip', remoteIp);
     const res = await fetch(
       'https://challenges.cloudflare.com/turnstile/v0/siteverify',
       {
@@ -133,8 +180,7 @@ export async function requireOtpActor(
   const phone = data.user.phone ?? '';
   if (!phone) return null;
 
-  const hmacSecret =
-    Deno.env.get('AUDIT_HMAC_SECRET') ?? 'prana108-default-audit-salt';
+  const hmacSecret = await getAuditHmacSecret();
   const deviceId = req.headers.get('x-device-id') ?? data.user.id;
   const phoneHash = await hmacSha256Hex(hmacSecret, phone);
   const deviceHash = await hmacSha256Hex(hmacSecret, deviceId);
@@ -149,48 +195,20 @@ export async function requireOtpActor(
   };
 }
 
+/** Atomic PostgreSQL token-bucket rate limit via FOR UPDATE row locking. */
 export async function consumeRateLimit(
   adminClient: SupabaseClient,
   bucketKey: string,
   maxTokens = 10,
   windowSeconds = 60,
 ): Promise<boolean> {
-  const now = new Date();
-  const { data } = await adminClient
-    .from('rate_limits')
-    .select('tokens, last_refill_at, blocked_until')
-    .eq('bucket_key', bucketKey)
-    .maybeSingle();
-
-  if (data?.blocked_until && Date.parse(data.blocked_until) > now.getTime()) {
-    return false;
-  }
-
-  let tokens = maxTokens;
-  if (data?.last_refill_at) {
-    const elapsedSec = Math.max(
-      0,
-      (now.getTime() - Date.parse(data.last_refill_at)) / 1000,
-    );
-    const replenished = Math.floor((elapsedSec / windowSeconds) * maxTokens);
-    tokens = Math.min(maxTokens, (data.tokens ?? 0) + replenished);
-  }
-
-  if (tokens <= 0) {
-    await adminClient.from('rate_limits').upsert({
-      bucket_key: bucketKey,
-      tokens: 0,
-      last_refill_at: now.toISOString(),
-      blocked_until: new Date(now.getTime() + 60_000).toISOString(),
-    });
-    return false;
-  }
-
-  await adminClient.from('rate_limits').upsert({
-    bucket_key: bucketKey,
-    tokens: tokens - 1,
-    last_refill_at: now.toISOString(),
-    blocked_until: null,
+  const { data, error } = await adminClient.rpc('consume_rate_limit', {
+    p_bucket_key: bucketKey,
+    p_max_tokens: maxTokens,
+    p_window_seconds: windowSeconds,
   });
-  return true;
+  if (error) {
+    return false;
+  }
+  return data === true;
 }

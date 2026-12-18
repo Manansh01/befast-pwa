@@ -8,6 +8,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Security
+
+- **Strict `/er-desk` Institute Login Gate (`ErDeskView.tsx`, `syncEngine.ts`, `supabase/functions/er-desk/index.ts`):** Locked all queue controls (`Refresh Queue`, `Simulate Incoming Alert`), empty-queue card, and pre-alert cards behind verified institute login (`inMemoryErSession`), cleared alerts and errors on sign-out, enforced city and `target_hospital_id` authorization scope in both `GET` and `PATCH`, added `10 / 300s` login rate limiting and `timingSafeEqualHex` token verification, and wired false-alarm strike progression via `evaluatePreAlertSecurity`.
+- **Supabase Migration & Edge Function Hardening (`202612180001_security_dpdp_fixes.sql`, `_shared/security.ts`, `pre-alert`, `triage-assist`, `hospital-verify`, `hospital-submit`):** Added atomic row-locked `consume_rate_limit` RPC, restricted `SECURITY DEFINER` function execute ACLs to `postgres` / `service_role` with pinned `search_path`, scheduled daily `pg_cron` 30-day DPDP audit purge (`prana108_dpdp_30d_purge`), eliminated hardcoded HMAC fallback literals, preserved returning-caller strikes/cooldowns in `pre-alert`, checked database write errors, tightened `triage-assist` to a `2200ms` server deadline + IP rate limit (`20 / 60s`), and enforced client `2500ms` (`TIMINGS_MS.networkTimeoutMs`) timeouts.
+
+### Fixed
+
+- **Clinical Triage, Routing, Outbox & Shell Bugs:** Preserved extra `initialPreFill` LVO/seizure/hypoglycemia flags and `droppedResponsiveness` instant-coach short-circuit in `PranaTriageWizard.tsx`; penalized `stabilization_only` PHCs (`pCap = 14.0`) below capable specialty centers for `HYPERACUTE_SPECIALTY` in `gh-cwr.ts`; preferred `mapsDirectionsUrl` / `telUri` and category-accurate badges in `HospitalCard.tsx`; fixed Passport thinners `'unknown'` fallback and Doctor QR clinical context in `StrokePassportCard.tsx` and `App.tsx`; synced `TopChrome` city state; added `submitVersion` retry support in `SymptomAssistantSheet.tsx`; cleaned up `SettingsSheet.tsx` save timer on unmount; cancelled outbox items on 10s retract (`cancelOutboxPreAlert`) and retained transient `401`/`408`/`429` outbox entries for retry.
+- **ER Desk Login Alert Race (`ErDeskView.tsx`):** Added monotonic `loadSeqRef` sequencing around `loadErDeskAlerts()` so initial fetch completion cannot overwrite newly simulated alerts or signed-out state.
+
+### Changed
+
+- **Build Chunking, Dataset Validation & Test Stability (`vite.config.ts`, `validate-hospitals.mjs`, `vitest.config.ts`, `scripts/run-e2e.mjs`):** Configured Vite/Rolldown `manualChunks` eliminating the `>500 kB` chunk warning (`index` `372.32 kB` / `92.91 kB` gzip; `46` precache entries), extended `validate-hospitals.mjs` across all `332` Pan-India records, stabilized Vitest (`testTimeout: 15000`, `maxWorkers: 2`), resolved the Windows Playwright `webServer` teardown hang via in-process Vite preview (`scripts/run-e2e.mjs`), and updated verified suite counts (`34` Vitest files / `195` tests; `8` Playwright specs × `2` viewports = `16` cases).
+
 ## [1.0.0] - 2026-12-17
 
 ### Added

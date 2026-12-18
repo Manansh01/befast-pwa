@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
 const PORT = process.env.PW_PORT ?? '4173';
-const BASE_URL = `http://localhost:${PORT}`;
+const BASE_URL = `http://127.0.0.1:${PORT}`;
 
 export default defineConfig({
   testDir: 'e2e',
@@ -39,7 +39,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `npm run build && npx vite preview --port ${PORT} --strictPort --bypass-lock`,
+    command: 'node scripts/e2e-webserver.mjs',
     url: BASE_URL,
     reuseExistingServer: true,
     timeout: 120000,

@@ -213,4 +213,41 @@ describe('Milestone M2 — 4-Category Triage Wizard, Live Coaches & Symptom Assi
       onStartCategoryTriage.mock.calls[0]?.[1]?.suggestedPreFillSigns?.speech,
     ).toBe('yes');
   });
+
+  it('PranaTriageWizard preserves initialPreFill LVO flags across Neuro completion', () => {
+    const onComplete = vi.fn();
+    render(
+      <PranaTriageWizard
+        category="neuro"
+        language="en"
+        ageGroup="adult_child"
+        isAloneCaller={false}
+        lkwElapsedMin={45}
+        onBloodThinners="no"
+        voiceCoachEnabled={false}
+        hapticsEnabled={false}
+        focusTrigger={1}
+        initialPreFill={{ lvoGazeOrSevereMotor: 'yes', face: 'yes' }}
+        onChangeAgeGroup={vi.fn()}
+        onChangeAlone={vi.fn()}
+        onChangeLkw={vi.fn()}
+        onChangeThinners={vi.fn()}
+        onToggleVoice={vi.fn()}
+        onInstantCoach={vi.fn()}
+        onComplete={onComplete}
+      />,
+    );
+
+    // First pending neuro step is Balance (B) since face was pre-filled. Answer remaining pending steps:
+    for (let i = 0; i < 7; i += 1) {
+      const noBtn = screen.queryByRole('button', { name: 'No' });
+      if (noBtn) fireEvent.click(noBtn);
+    }
+
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    const vector = onComplete.mock.calls[0]?.[0] as {
+      clinicalFlags: string[];
+    };
+    expect(vector.clinicalFlags).toContain('LVO_SUSPECT');
+  });
 });

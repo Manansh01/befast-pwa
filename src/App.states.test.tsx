@@ -176,10 +176,13 @@ describe('App states: wake lock, offline toast, theme & haptics toggles', () => 
     expect(releaseMock).toHaveBeenCalled();
   });
 
-  it('escalates conservatively when "Not Sure" is selected across BE-FAST steps', () => {
+  it('escalates conservatively when "Not Sure" is selected across BE-FAST steps', async () => {
     acceptPrivacyNotice();
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Skip intro' }));
+    await act(async () => {
+      await Promise.resolve();
+    });
     fireEvent.click(
       screen.getByRole('button', { name: /Face \/ Speech \/ Balance/i }),
     );

@@ -1,5 +1,10 @@
 import {
   CORS_HEADERS,
+  consumeRateLimit,
+  createServiceClient,
+  extractClientIp,
+  getAuditHmacSecret,
+  hmacSha256Hex,
   jsonResponse,
   readBoundedJson,
 } from '../_shared/security.ts';
@@ -67,13 +72,29 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: 'text is required' }, 400);
   }
 
+  try {
+    const admin = createServiceClient();
+    const auditSecret = await getAuditHmacSecret();
+    const ipHash = await hmacSha256Hex(auditSecret, extractClientIp(req));
+    const allowed = await consumeRateLimit(admin, `triage:${ipHash}`, 20, 60);
+    if (!allowed) {
+      return jsonResponse(
+        { fallback: true, fallbackReason: 'rate_limited' },
+        200,
+      );
+    }
+  } catch {
+    // If service credentials are unavailable in staging, continue bounded by timeout
+  }
+
   const langCode =
     body.language === 'hi' || body.language === 'mr' ? body.language : 'en';
   const langLabel = LANGUAGE_NAMES[langCode] ?? 'English';
   const callerText = sanitizeNote(body.text, 600);
 
+  // Strict <= 2.5s SRL budget (2200ms hard server deadline)
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 3800);
+  const timeout = setTimeout(() => controller.abort(), 2200);
 
   try {
     const prompt = [
@@ -89,13 +110,9 @@ Deno.serve(async (req: Request) => {
     const envModel = (Deno.env.get('GEMINI_MODEL') ?? '')
       .trim()
       .replace(/^['"]|['"]$/g, '');
-    const defaultFallbacks = [
-      'gemini-3.1-flash-lite',
-      'gemini-2.5-flash-lite',
-      'gemini-2.5-flash',
-    ];
+    const defaultFallbacks = ['gemini-2.5-flash-lite', 'gemini-2.5-flash'];
     const candidateModels = Array.from(
-      new Set([...defaultFallbacks, ...(envModel ? [envModel] : [])]),
+      new Set([...(envModel ? [envModel] : []), ...defaultFallbacks]),
     );
 
     const requestBody = () =>
@@ -150,7 +167,7 @@ Deno.serve(async (req: Request) => {
       controller.signal.addEventListener('abort', onParentAbort, {
         once: true,
       });
-      const perAttemptMs = i === 0 ? 3200 : 1800;
+      const perAttemptMs = i === 0 ? 1900 : 1100;
       const attemptTimer = setTimeout(
         () => attemptController.abort(),
         perAttemptMs,

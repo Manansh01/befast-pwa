@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -42,32 +42,74 @@ export function ErDeskView({ language, onExit }: ErDeskViewProps) {
   const [passcodeInput, setPasscodeInput] = useState<string>('');
   const [authLoading, setAuthLoading] = useState<boolean>(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const loadSeqRef = useRef<number>(0);
 
   const refreshQueue = useCallback(async () => {
+    if (!getErInstituteSession()) {
+      loadSeqRef.current += 1;
+      setInstituteSession(null);
+      setAlerts([]);
+      return;
+    }
+    const seq = ++loadSeqRef.current;
     setLoading(true);
+    setActionError(null);
     try {
       const items = await loadErDeskAlerts();
+      if (seq !== loadSeqRef.current) return;
+      if (!getErInstituteSession()) {
+        setInstituteSession(null);
+        setAlerts([]);
+        setAuthError('Session expired. Please sign in again.');
+        return;
+      }
       setAlerts(items);
     } finally {
-      setLoading(false);
+      if (seq === loadSeqRef.current) {
+        setLoading(false);
+      }
     }
   }, []);
 
   useEffect(() => {
+    if (!instituteSession) {
+      return;
+    }
+    const seq = ++loadSeqRef.current;
     let cancelled = false;
     void loadErDeskAlerts().then((items) => {
-      if (!cancelled && items.length > 0) {
-        setAlerts(items);
+      if (cancelled || seq !== loadSeqRef.current) return;
+      if (!getErInstituteSession()) {
+        setInstituteSession(null);
+        setAlerts([]);
+        return;
       }
+      setAlerts(items);
     });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [instituteSession]);
 
   const handleAcknowledge = async (alertId: string) => {
+    if (!instituteSession) return;
+    setActionError(null);
     const bay = selectedBayById[alertId] ?? 'Resus-1';
-    await acknowledgeErDeskAlert(alertId, bay);
+    const isSimulated = alertId.startsWith('sim-');
+    if (!isSimulated) {
+      const ok = await acknowledgeErDeskAlert(alertId, bay);
+      if (!ok) {
+        if (!getErInstituteSession()) {
+          setInstituteSession(null);
+          setAlerts([]);
+          setAuthError('Session expired. Please sign in again.');
+          return;
+        }
+        setActionError('Unable to acknowledge pre-alert. Please try again.');
+        return;
+      }
+    }
     setAlerts((prev) =>
       prev.map((a) =>
         a.alertId === alertId
@@ -78,7 +120,22 @@ export function ErDeskView({ language, onExit }: ErDeskViewProps) {
   };
 
   const handleFlagFalse = async (alertId: string) => {
-    await flagErDeskAlertFalse(alertId);
+    if (!instituteSession) return;
+    setActionError(null);
+    const isSimulated = alertId.startsWith('sim-');
+    if (!isSimulated) {
+      const ok = await flagErDeskAlertFalse(alertId);
+      if (!ok) {
+        if (!getErInstituteSession()) {
+          setInstituteSession(null);
+          setAlerts([]);
+          setAuthError('Session expired. Please sign in again.');
+          return;
+        }
+        setActionError('Unable to flag false pre-alert. Please try again.');
+        return;
+      }
+    }
     setAlerts((prev) =>
       prev.map((a) =>
         a.alertId === alertId ? { ...a, status: 'flagged_false' } : a,
@@ -87,14 +144,21 @@ export function ErDeskView({ language, onExit }: ErDeskViewProps) {
   };
 
   const handleSimulateAlert = () => {
+    if (!instituteSession) return;
+    loadSeqRef.current += 1;
     const id = `sim-${Date.now().toString(36)}`;
     const sample: ErDeskAlertItem = {
       alertId: id,
       referenceCode: `PRANA-${id.slice(-4).toUpperCase()}`,
       emergencyType: 'neuro',
       acuityTier: 'HYPERACUTE_SPECIALTY',
-      cityId: 'pune',
-      targetHospitalName: 'Ruby Hall Clinic, Sassoon Road',
+      cityId:
+        instituteSession.cityId && instituteSession.cityId !== 'all'
+          ? instituteSession.cityId
+          : 'pune',
+      targetHospitalName: instituteSession.hospitalId
+        ? instituteSession.instituteName
+        : 'Ruby Hall Clinic, Sassoon Road',
       clinicalFlags: ['BEFAST_POSITIVE', 'LVO_SUSPECT', 'IVT_WINDOW_OPEN'],
       erBriefingSummary:
         'NEURO EMERGENCY | LVO suspect (Arm+Speech) | LKW 42m (IVT <=4.5h)',
@@ -111,29 +175,28 @@ export function ErDeskView({ language, onExit }: ErDeskViewProps) {
     e.preventDefault();
     setAuthLoading(true);
     setAuthError(null);
+    setActionError(null);
     try {
       const res = await loginErInstitute(instituteIdInput, passcodeInput);
       if (!res.ok || !res.session) {
         setAuthError(res.error ?? 'Invalid Institute ID or passcode');
         return;
       }
-      setInstituteSession(res.session);
       setPasscodeInput('');
-      await refreshQueue();
+      setInstituteSession(res.session);
     } finally {
       setAuthLoading(false);
     }
   };
 
   const handleInstituteLogout = () => {
+    loadSeqRef.current += 1;
     logoutErInstitute();
     setInstituteSession(null);
-    void refreshQueue();
+    setAlerts([]);
+    setActionError(null);
+    setAuthError(null);
   };
-
-  const hasLiveRemote =
-    Boolean(instituteSession) ||
-    alerts.some((a) => a.source === 'supabase_live');
 
   return (
     <section
@@ -163,9 +226,7 @@ export function ErDeskView({ language, onExit }: ErDeskViewProps) {
           <span className="rounded-full bg-[var(--tint-teal-bg)] px-3 py-1 text-[12px] font-bold text-[var(--tint-teal-fg)]">
             {instituteSession
               ? `${instituteSession.instituteName} (${instituteSession.instituteId})`
-              : hasLiveRemote
-                ? copy.adminBadge
-                : copy.demoPreviewBadge}
+              : copy.adminBadge}
           </span>
         </div>
 
@@ -199,6 +260,7 @@ export function ErDeskView({ language, onExit }: ErDeskViewProps) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <input
                 type="text"
+                autoComplete="username"
                 value={instituteIdInput}
                 onChange={(e) => setInstituteIdInput(e.target.value)}
                 placeholder="Institute ID (e.g. RUBY-PUN-01)"
@@ -207,6 +269,7 @@ export function ErDeskView({ language, onExit }: ErDeskViewProps) {
               />
               <input
                 type="password"
+                autoComplete="current-password"
                 value={passcodeInput}
                 onChange={(e) => setPasscodeInput(e.target.value)}
                 placeholder="Institute Passcode"
@@ -224,50 +287,71 @@ export function ErDeskView({ language, onExit }: ErDeskViewProps) {
             )}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[12px] text-[var(--text-secondary)]">
-                Demo IDs: <code>RUBY-PUN-01</code> / <code>PRANA-ER-DEMO</code>
+                IDs: <code>RUBY-PUN-01</code> / <code>KEM-MUM-01</code> /{' '}
+                <code>PRANA-ER-DEMO</code>
               </span>
-              <button
-                type="submit"
-                disabled={authLoading}
-                className="min-h-[48px] rounded-xl bg-[var(--tint-teal-fg)] px-4 py-2 text-[14px] font-extrabold text-white cursor-pointer"
-              >
-                {authLoading ? 'Signing in…' : 'Sign In to Live ER DB'}
-              </button>
+              <div className="flex flex-wrap items-center gap-2 ml-auto">
+                <button
+                  type="button"
+                  onClick={onExit}
+                  className="min-h-[48px] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 text-[14px] font-bold text-[var(--text-primary)] cursor-pointer"
+                >
+                  {copy.backToCitizenCta}
+                </button>
+                <button
+                  type="submit"
+                  disabled={authLoading}
+                  className="min-h-[48px] rounded-xl bg-[var(--tint-teal-fg)] px-4 py-2 text-[14px] font-extrabold text-white cursor-pointer"
+                >
+                  {authLoading ? 'Signing in…' : 'Sign In to Live ER DB'}
+                </button>
+              </div>
             </div>
           </form>
         )}
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => void refreshQueue()}
-            disabled={loading}
-            className="min-h-[48px] inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2 text-[14px] font-bold text-[var(--text-primary)] cursor-pointer"
-          >
-            <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{copy.refreshCta}</span>
-          </button>
+        {instituteSession && (
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void refreshQueue()}
+              disabled={loading}
+              className="min-h-[48px] inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-2 text-[14px] font-bold text-[var(--text-primary)] cursor-pointer"
+            >
+              <RefreshCw className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{copy.refreshCta}</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={handleSimulateAlert}
-            className="min-h-[48px] inline-flex items-center gap-1.5 rounded-xl border border-[var(--accent-crimson)]/40 bg-[var(--tint-crimson-bg)] px-3.5 py-2 text-[14px] font-bold text-[var(--accent-crimson)] cursor-pointer"
-          >
-            <PlusCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{copy.simulatePreAlertCta}</span>
-          </button>
+            <button
+              type="button"
+              onClick={handleSimulateAlert}
+              className="min-h-[48px] inline-flex items-center gap-1.5 rounded-xl border border-[var(--accent-crimson)]/40 bg-[var(--tint-crimson-bg)] px-3.5 py-2 text-[14px] font-bold text-[var(--accent-crimson)] cursor-pointer"
+            >
+              <PlusCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{copy.simulatePreAlertCta}</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={onExit}
-            className="min-h-[48px] rounded-xl bg-[var(--text-primary)] px-3.5 py-2 text-[14px] font-bold text-[var(--bg-surface)] cursor-pointer ml-auto"
+            <button
+              type="button"
+              onClick={onExit}
+              className="min-h-[48px] rounded-xl bg-[var(--text-primary)] px-3.5 py-2 text-[14px] font-bold text-[var(--bg-surface)] cursor-pointer ml-auto"
+            >
+              {copy.backToCitizenCta}
+            </button>
+          </div>
+        )}
+
+        {instituteSession && actionError && (
+          <p
+            role="alert"
+            className="m-0 rounded-xl border border-[var(--accent-crimson)]/40 bg-[var(--tint-crimson-bg)] px-3 py-2 text-[13px] font-bold text-[var(--accent-crimson)]"
           >
-            {copy.backToCitizenCta}
-          </button>
-        </div>
+            {actionError}
+          </p>
+        )}
       </div>
 
-      {alerts.length === 0 ? (
+      {!instituteSession ? null : alerts.length === 0 ? (
         <div className="clinical-card p-5 flex flex-col gap-1.5 text-center">
           <p className="m-0 text-[18px] font-bold text-[var(--text-primary)]">
             {copy.emptyTitle}

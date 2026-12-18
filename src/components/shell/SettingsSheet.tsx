@@ -93,6 +93,7 @@ export function SettingsSheet({
   const copy = PRANA_COPY[language];
   const i18n = I18N[language];
   const closeRef = useRef<HTMLButtonElement>(null);
+  const saveTimerRef = useRef<number | null>(null);
   const [draftProfile, setDraftProfile] =
     useState<MedicalProfile>(medicalProfile);
   const [savedNotice, setSavedNotice] = useState(false);
@@ -105,13 +106,25 @@ export function SettingsSheet({
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      if (saveTimerRef.current !== null) {
+        window.clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
+    };
   }, [onClose]);
 
   const handleSaveProfile = () => {
     onSaveMedicalProfile(draftProfile);
     setSavedNotice(true);
-    window.setTimeout(() => setSavedNotice(false), 2500);
+    if (saveTimerRef.current !== null) {
+      window.clearTimeout(saveTimerRef.current);
+    }
+    saveTimerRef.current = window.setTimeout(() => {
+      setSavedNotice(false);
+      saveTimerRef.current = null;
+    }, 2500);
   };
 
   return (

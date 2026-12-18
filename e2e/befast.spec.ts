@@ -219,6 +219,40 @@ test.describe('Prana 108 — Golden Hour Emergency Care E2E Suite', () => {
       .click();
     await expect(page.getByText('110 BPM', { exact: true })).toBeVisible();
 
+    // Stub ER Desk login + live feed, then verify login -> Simulate -> Acknowledge flow on /er-desk
+    await page.route('**/functions/v1/er-desk', async (route) => {
+      const method = route.request().method();
+      if (method === 'POST') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            token: 'e2e-er-token-5',
+            institute: {
+              instituteId: 'PRANA-ER-DEMO',
+              hospitalId: null,
+              instituteName: 'Prana Demo Regional ER',
+              cityId: 'pune',
+            },
+          }),
+        });
+        return;
+      }
+      if (method === 'GET') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({ alerts: [] }),
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ status: 'ok' }),
+      });
+    });
+
     // Navigate directly to /er-desk console
     await page.goto('/er-desk');
     await skipLaunchAndPrivacy(page);
@@ -228,6 +262,10 @@ test.describe('Prana 108 — Golden Hour Emergency Care E2E Suite', () => {
         name: 'Prana 108 — Live ER Triage Desk',
       }),
     ).toBeVisible();
+
+    await page.getByLabel('Institute Login ID').fill('PRANA-ER-DEMO');
+    await page.getByLabel('Institute Passcode').fill('PranaDemo#108');
+    await page.getByRole('button', { name: 'Sign In to Live ER DB' }).click();
 
     await page.getByRole('button', { name: 'Simulate Incoming Alert' }).click();
     await expect(
@@ -325,6 +363,98 @@ test.describe('Prana 108 — Golden Hour Emergency Care E2E Suite', () => {
       'No',
     ]);
     await checkLayout();
+
+    guards.assertClean();
+  });
+
+  test('8. ER Desk keeps cards and queue actions hidden until after Institute Login', async ({
+    page,
+  }) => {
+    const guards = attachStrictGuards(page);
+    await page.route('**/functions/v1/er-desk', async (route) => {
+      const method = route.request().method();
+      if (method === 'POST') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            token: 'e2e-er-token',
+            institute: {
+              instituteId: 'RUBY-PUN-01',
+              hospitalId: 'ruby-hall-sassoon',
+              instituteName: 'Ruby Hall Clinic ER',
+              cityId: 'pune',
+            },
+          }),
+        });
+        return;
+      }
+      if (method === 'GET') {
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            alerts: [
+              {
+                alert_id: 'e2e-alert-1',
+                reference_code: 'PRANA-E2E01',
+                target_hospital_id: 'ruby-hall-sassoon',
+                target_hospital_name: 'Ruby Hall Clinic ER',
+                city_id: 'pune',
+                emergency_type: 'neuro',
+                acuity_tier: 'HYPERACUTE_SPECIALTY',
+                clinical_flags: ['BEFAST_POSITIVE'],
+                er_briefing_summary: 'NEURO EMERGENCY | LKW 35m',
+                status: 'dispatched',
+                anomaly_hold_verify: false,
+                anomaly_reasons: [],
+                acknowledged_bay: null,
+                created_at: new Date().toISOString(),
+              },
+            ],
+          }),
+        });
+        return;
+      }
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          status: 'acknowledged',
+          acknowledgedBay: 'Resus-1',
+        }),
+      });
+    });
+
+    await page.goto('/?shortcut=er-desk', { waitUntil: 'domcontentloaded' });
+    await skipLaunchAndPrivacy(page);
+    await expect(
+      page.getByRole('heading', { level: 1, name: /Live ER Triage Desk/i }),
+    ).toBeVisible();
+
+    // Before login: zero alert cards, zero empty queue cards, zero queue buttons
+    await expect(page.locator('article')).toHaveCount(0);
+    await expect(
+      page.getByRole('button', { name: 'Simulate Incoming Alert' }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole('button', { name: 'Refresh Queue' }),
+    ).toHaveCount(0);
+    await expect(page.getByText(/No Active Pre-Alerts/i)).toHaveCount(0);
+
+    await page.getByLabel('Institute Login ID').fill('RUBY-PUN-01');
+    await page.getByLabel('Institute Passcode').fill('RubyER#108');
+    await page.getByRole('button', { name: 'Sign In to Live ER DB' }).click();
+
+    await expect(page.getByText('PRANA-E2E01 · NEURO')).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Simulate Incoming Alert' }),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Sign Out' }).click();
+    await expect(page.locator('article')).toHaveCount(0);
+    await expect(
+      page.getByRole('button', { name: 'Simulate Incoming Alert' }),
+    ).toHaveCount(0);
 
     guards.assertClean();
   });

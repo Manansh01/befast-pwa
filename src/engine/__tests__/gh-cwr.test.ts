@@ -356,4 +356,41 @@ describe('Algorithm #2 — GH-CWR (Golden-Hour Capability-Window Router)', () =>
     );
     expect(cityRanked[0]?.mapsDirectionsUrl).not.toContain('[');
   });
+
+  it('penalizes stabilization_only PHCs below capable specialty centers for HYPERACUTE_SPECIALTY without bypass', () => {
+    const nearbyPhc = makeHospital({
+      id: 'phc-1km',
+      name: 'Close PHC',
+      lat: latAtKm(1),
+      facilityTier: 'chc_phc_basic',
+      capabilityTags: ['stabilization_basic'],
+      verificationState: 'er_verified',
+    });
+    const strokeHub = makeHospital({
+      id: 'hub-5km',
+      name: 'Stroke & Cath Hub',
+      lat: latAtKm(5),
+      strokeTier: 'comprehensive',
+      facilityTier: 'tertiary_comprehensive',
+      capabilityTags: ['stroke_center', 'thrombectomy_24x7', 'cath_lab_24x7'],
+      verificationState: 'er_verified',
+    });
+
+    const neuroNoBypass: ClinicalTriageVector = {
+      ...makeStemiVector(),
+      category: 'neuro',
+      acuityTier: 'HYPERACUTE_SPECIALTY',
+      bypassPrimaryClinic: false,
+      requiredCapabilities: ['stroke_center', 'thrombectomy_24x7'],
+    };
+
+    const ranked = evaluateGHCWR(
+      [nearbyPhc, strokeHub],
+      { mode: 'gps', lat: ORIGIN.lat, lng: ORIGIN.lng },
+      neuroNoBypass,
+    );
+    expect(ranked[0]?.id).toBe('hub-5km');
+    expect(ranked[1]?.id).toBe('phc-1km');
+    expect(ranked[1]?.capabilityMatch).toBe('stabilization_only');
+  });
 });

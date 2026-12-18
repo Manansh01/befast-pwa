@@ -191,3 +191,84 @@ for (const [phone, ids] of phoneToIds.entries()) {
 console.log(
   `Hospital dataset validation PASSED: ${hospitals.length} hospitals verified in Pune bounds [${PUNE_BOUNDS.minLat}-${PUNE_BOUNDS.maxLat}, ${PUNE_BOUNDS.minLng}-${PUNE_BOUNDS.maxLng}].`,
 );
+
+if (!process.argv[2]) {
+  const indiaPath = path.resolve(__dirname, '../src/data/indiaHospitals.json');
+  const indiaErrors = [];
+  let indiaHospitals = [];
+  try {
+    indiaHospitals = JSON.parse(fs.readFileSync(indiaPath, 'utf8'));
+  } catch (error) {
+    console.error(`Failed to parse ${indiaPath}: ${error.message}`);
+    process.exit(1);
+  }
+
+  if (!Array.isArray(indiaHospitals) || indiaHospitals.length === 0) {
+    indiaErrors.push('indiaHospitals.json must be a non-empty array');
+  } else {
+    const seenIndiaIds = new Set();
+    const validTiers = new Set([
+      'tertiary_comprehensive',
+      'district_secondary',
+      'chc_phc_basic',
+    ]);
+    indiaHospitals.forEach((h, idx) => {
+      const pfx = `india[${idx}] (${h?.id ?? 'unknown'})`;
+      if (!h || typeof h !== 'object') {
+        indiaErrors.push(`${pfx} must be an object`);
+        return;
+      }
+      checkNoEdgeWhitespace(h.id, `${pfx}.id`, indiaErrors);
+      if (typeof h.id === 'string' && h.id) {
+        if (seenIndiaIds.has(h.id)) {
+          indiaErrors.push(`Duplicate india hospital id: "${h.id}"`);
+        }
+        seenIndiaIds.add(h.id);
+      }
+      checkNoEdgeWhitespace(h.name, `${pfx}.name`, indiaErrors);
+      checkNoEdgeWhitespace(h.area, `${pfx}.area`, indiaErrors);
+      checkNoEdgeWhitespace(h.cityId, `${pfx}.cityId`, indiaErrors);
+      checkNoEdgeWhitespace(h.districtCode, `${pfx}.districtCode`, indiaErrors);
+      checkNoEdgeWhitespace(h.stateCode, `${pfx}.stateCode`, indiaErrors);
+      if (
+        typeof h.lat !== 'number' ||
+        Number.isNaN(h.lat) ||
+        h.lat < 6 ||
+        h.lat > 38 ||
+        typeof h.lng !== 'number' ||
+        Number.isNaN(h.lng) ||
+        h.lng < 68 ||
+        h.lng > 98
+      ) {
+        indiaErrors.push(`${pfx} coords (${h.lat}, ${h.lng}) outside India`);
+      }
+      if (
+        typeof h.emergencyPhone !== 'string' ||
+        !/^\+?\d{3,15}$/.test(h.emergencyPhone)
+      ) {
+        indiaErrors.push(
+          `${pfx}.emergencyPhone ("${h.emergencyPhone}") invalid`,
+        );
+      }
+      if (!validTiers.has(h.facilityTier)) {
+        indiaErrors.push(`${pfx}.facilityTier ("${h.facilityTier}") invalid`);
+      }
+      if (!Array.isArray(h.capabilityTags) || h.capabilityTags.length === 0) {
+        indiaErrors.push(`${pfx}.capabilityTags must be non-empty`);
+      }
+    });
+  }
+
+  if (indiaErrors.length > 0) {
+    console.error(
+      `Pan-India dataset validation FAILED (${indiaErrors.length} error${indiaErrors.length === 1 ? '' : 's'}):`,
+    );
+    for (const err of indiaErrors.slice(0, 20)) {
+      console.error(`- ${err}`);
+    }
+    process.exit(1);
+  }
+  console.log(
+    `Pan-India dataset validation PASSED: ${indiaHospitals.length} hospitals verified across India [6-38, 68-98].`,
+  );
+}

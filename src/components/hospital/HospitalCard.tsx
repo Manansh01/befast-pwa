@@ -14,6 +14,7 @@ import { I18N } from '../../data/i18n';
 import { M4_COPY } from '../../data/m4Copy';
 import { TRIAGE_UI_COPY } from '../../data/triageContent';
 import type { RankedHospital } from '../../engine/hospitalRanker';
+import type { EmergencyCategory } from '../../types/emergency';
 import type { CapableHospitalResult } from '../../types/hospital';
 import type { Language } from '../../types/stroke';
 import { buildSafeMapsUrl, buildSafeTelUri } from '../../utils/passport';
@@ -27,10 +28,53 @@ interface HospitalCardProps {
   onCallPress: (hospitalId: string) => void;
   onVerifyClick?:
     ((hospitalId: string, hospitalName: string) => void) | undefined;
+  emergencyCategory?: EmergencyCategory | undefined;
+}
+
+function resolveTierBadge(
+  hospital: RankedHospital | CapableHospitalResult,
+  ghResult: CapableHospitalResult | null,
+  language: Language,
+  emergencyCategory?: EmergencyCategory,
+): { label: string; isPriority: boolean } {
+  const copy = I18N[language];
+  const headers = TRIAGE_UI_COPY[language].categoryHeaders;
+  const tags = ghResult?.rationaleTags ?? [];
+
+  if (tags.includes('CATH_LAB_PRIORITY')) {
+    return { label: `${headers.cardiac.title} · Cath Lab`, isPriority: true };
+  }
+  if (tags.includes('RESPIRATORY_ICU_MATCH')) {
+    return { label: `${headers.airway.title} · ICU`, isPriority: true };
+  }
+  if (tags.includes('TRAUMA_LEVEL_1_MATCH')) {
+    return { label: `${headers.trauma.title} · Level-1`, isPriority: true };
+  }
+  if (emergencyCategory && emergencyCategory !== 'neuro') {
+    return {
+      label: headers[emergencyCategory].title,
+      isPriority: ghResult?.capabilityMatch === 'full',
+    };
+  }
+  if (
+    tags.includes('NEAREST_STABILIZATION') &&
+    !tags.includes('STROKE_CENTER_MATCH') &&
+    !tags.includes('THROMBECTOMY_WINDOW_MATCH')
+  ) {
+    return { label: 'Emergency Stabilization ER', isPriority: false };
+  }
+
+  const isComprehensive = hospital.strokeTier === 'comprehensive';
+  return {
+    label: isComprehensive
+      ? copy.escalation.comprehensiveCenter
+      : copy.escalation.primaryCenter,
+    isPriority: isComprehensive,
+  };
 }
 
 /**
- * Renders a single Pune stroke center card with max 2 primary CTAs (Maps &
+ * Renders a single emergency hospital card with max 2 primary CTAs (Maps &
  * Emergency Desk tel link) and non-shifting distance badge skeleton while GPS resolves.
  */
 export const HospitalCard = memo(function HospitalCard({
@@ -41,12 +85,18 @@ export const HospitalCard = memo(function HospitalCard({
   isCallPressed,
   onCallPress,
   onVerifyClick,
+  emergencyCategory,
 }: HospitalCardProps) {
   const copy = I18N[language];
   const escCopy = TRIAGE_UI_COPY[language].escalation;
   const hubCopy = M4_COPY[language].hospitalHub;
-  const isComprehensive = hospital.strokeTier === 'comprehensive';
   const ghResult = 'capabilityMatch' in hospital ? hospital : null;
+  const tierBadge = resolveTierBadge(
+    hospital,
+    ghResult,
+    language,
+    emergencyCategory,
+  );
   const hasPmjay = ghResult?.rationaleTags.includes('PMJAY_AVAILABLE') ?? false;
   const hasGovtFree = ghResult?.rationaleTags.includes('GOVT_FREE_ER') ?? false;
 
@@ -57,14 +107,12 @@ export const HospitalCard = memo(function HospitalCard({
           <div className="flex flex-wrap items-center gap-2">
             <span
               className={`inline-flex items-center rounded-full px-3 py-1 text-[20px] font-bold leading-tight ${
-                isComprehensive
+                tierBadge.isPriority
                   ? 'bg-[var(--color-emergency-soft)] border border-[var(--color-emergency)]/40 text-[var(--color-emergency-text)]'
                   : 'bg-[var(--color-surface-muted)] text-[var(--color-text)]'
               }`}
             >
-              {isComprehensive
-                ? copy.escalation.comprehensiveCenter
-                : copy.escalation.primaryCenter}
+              {tierBadge.label}
             </span>
 
             {hospital.distanceKm !== null && isApproximate && (
@@ -139,7 +187,10 @@ export const HospitalCard = memo(function HospitalCard({
 
       <div className="flex flex-col gap-3">
         <a
-          href={buildSafeMapsUrl(hospital.lat, hospital.lng)}
+          href={
+            hospital.mapsDirectionsUrl ||
+            buildSafeMapsUrl(hospital.lat, hospital.lng)
+          }
           target="_blank"
           rel="noopener noreferrer"
           className="w-full min-h-[56px] min-w-[48px] inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--color-text)] px-4 py-3 text-[22px] font-bold leading-tight text-[var(--color-surface)] no-underline shadow-sm active:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-emergency)]"
@@ -151,7 +202,7 @@ export const HospitalCard = memo(function HospitalCard({
         </a>
 
         <a
-          href={buildSafeTelUri(hospital.emergencyPhone)}
+          href={hospital.telUri || buildSafeTelUri(hospital.emergencyPhone)}
           onClick={() => onCallPress(hospital.id)}
           className={`w-full min-h-[56px] min-w-[48px] inline-flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-[22px] font-bold leading-tight no-underline transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-text)] ${
             isCallPressed

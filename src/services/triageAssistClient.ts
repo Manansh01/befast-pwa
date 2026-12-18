@@ -1,3 +1,4 @@
+import { TIMINGS_MS } from '../constants/app';
 import { ALLOWLISTED_CLINICAL_FLAGS } from '../engine/cmp-sfl';
 import type {
   EmergencyCategory,
@@ -94,7 +95,10 @@ export async function fetchOnlineSymptomPrior(
 
   if (EXPLICIT_ASSIST_URL) {
     const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 6500);
+    const timeoutId = window.setTimeout(
+      () => controller.abort(),
+      TIMINGS_MS.networkTimeoutMs,
+    );
     try {
       const response = await fetch(EXPLICIT_ASSIST_URL, {
         method: 'POST',
@@ -120,7 +124,7 @@ export async function fetchOnlineSymptomPrior(
     {
       method: 'POST',
       body: { text: trimmed.slice(0, 600), language },
-      timeoutMs: 6500,
+      timeoutMs: TIMINGS_MS.networkTimeoutMs,
     },
   );
   if (!res.data) {

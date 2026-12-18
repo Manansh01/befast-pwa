@@ -85,6 +85,9 @@ function buildPcdmInput(
         droppedResponsiveness: resp,
         absentOrAgonalBreathing: resp === 'yes' ? 'unsure' : 'no',
         worstHeadacheNeckStiff: s('worstHeadacheNeckStiff'),
+        lvoGazeOrSevereMotor: s('lvoGazeOrSevereMotor'),
+        activeSeizure: s('activeSeizure'),
+        suspectedHypoglycemia: s('suspectedHypoglycemia'),
       },
     };
   }
@@ -173,8 +176,15 @@ export function PranaTriageWizard({
 
   const [signs, setSigns] = useState<Record<string, SignAnswer>>(() => {
     const init: Record<string, SignAnswer> = {};
+    if (initialPreFill) {
+      for (const [key, val] of Object.entries(initialPreFill)) {
+        if (val !== undefined) {
+          init[key] = val;
+        }
+      }
+    }
     for (const step of steps) {
-      init[step.signKey] = initialPreFill?.[step.signKey] ?? 'unanswered';
+      init[step.signKey] = init[step.signKey] ?? 'unanswered';
     }
     return init;
   });
@@ -255,6 +265,7 @@ export function PranaTriageWizard({
     if (
       answer === 'yes' &&
       (currentStep.signKey === 'unresponsiveNotBreathing' ||
+        currentStep.signKey === 'droppedResponsiveness' ||
         currentStep.signKey === 'silentChoking' ||
         currentStep.signKey === 'massiveArterialBleed') &&
       nextVector.coachMode !== 'none'
